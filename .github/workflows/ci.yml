@@ -343,6 +343,12 @@ jobs:
           $said = ./target/release/ara.exe --version | Out-String
           if ($LASTEXITCODE -ne 0 -or $said -notmatch '^arara \d') { throw "it said: $said" }
           $said
+          # What Explorer and the Task Manager show, from build.rs's resources.
+          $details = (Get-Item target/release/ara.exe).VersionInfo
+          $details | Format-List FileDescription, CompanyName, FileVersion, ProductVersion
+          if ($said.Trim() -ne "arara $($details.ProductVersion)" -or $details.FileDescription -ne 'Arara') {
+            throw 'the version details are missing or wrong'
+          }
 
       # Trained on 1 MiB, enough to prove each step works on Windows. dist
       # falls back to a plain build, so what it built is checked too.

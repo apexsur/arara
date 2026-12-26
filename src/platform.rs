@@ -42,8 +42,20 @@ pub(crate) fn identify(attributes: WindowAttributes) -> WindowAttributes {
 	WindowAttributesExtX11::with_name(attributes, id, id)
 }
 
+/// Gives windows the icon in the executable (`build/windows_resources.rs`):
+/// Windows does not put it on the title bar and the taskbar by itself.
+#[cfg(windows)]
+pub(crate) fn identify(attributes: WindowAttributes) -> WindowAttributes {
+	use winit::platform::windows::{IconExtWindows, WindowAttributesExtWindows};
+	let icon = winit::window::Icon::from_resource(1, None).ok();
+	attributes
+		.with_window_icon(icon.clone())
+		.with_taskbar_icon(icon)
+}
+
 /// Other platforms identify windows by their app bundle.
 #[cfg(not(any(
+	windows,
 	target_os = "linux",
 	target_os = "dragonfly",
 	target_os = "freebsd",
