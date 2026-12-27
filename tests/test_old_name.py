@@ -43,8 +43,8 @@ ALLOWED = [
     ('src/theme.rs', r'\bpoop\b', READ),
     ('src/config.rs', r'# Poopterm configuration', READ),
     ('shell-integration/released/*', r'.*', 'the scripts as 26.12.5 printed them, which people have in their startup files'),
-    ('shell-integration/*', r'__POOPTERM_INTEGRATION_LOADED|_?_poopterm_(?:precmd|prompt|before\w*)|'
-                            r'POOPTERM_SSH_KEEP_TERM|xterm-poopterm', READ),
+    ('shell-integration/*', r'__POOPTERM_INTEGRATION_LOADED|_?_poopterm_(?:precmd|prompt|before\w*)', READ),
+    ('shell-integration/*', r'POOPTERM_SSH_KEEP_TERM|xterm-poopterm', READ),
     ('terminfo/arara.terminfo', r'\|xterm-poopterm\|poopterm\|', READ),
     ('src/terminfo.rs', r'(?:xterm-)?poopterm', TESTS),
     ('src/variables_tests.rs', r'POOPTERM_\w*', TESTS),
@@ -123,7 +123,7 @@ class OldName(unittest.TestCase):
 
 
 class LeftOver(unittest.TestCase):
-    LIST = [('src/*', r'poopterm_entry', 'x'), ('a.md', r'`poopterm`', 'x')]
+    LIST = (('src/*', r'poopterm_entry', 'x'), ('a.md', r'`poopterm`', 'x'))
 
     def check(self, path, text):
         return left_over(path, text, self.LIST)
