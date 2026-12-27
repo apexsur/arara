@@ -90,14 +90,8 @@ sudo apt install arara
 
 The package includes the desktop launcher, icons and terminfo entry.
 
-If you installed it as `poopterm`, its name before the rename,
-`sudo apt upgrade` replaces that with `arara`. `apt-get upgrade` keeps the old
-one, because it never installs a package you did not have; use
-`sudo apt-get dist-upgrade` instead.
-
-If you added the feed at its old address, which ended in
-`/pooplabs-apt-repo/`, [remove that one](https://apexsur.github.io/packages/#moving).
-It gets no more updates and is no longer part of this project.
+If you had it under its old name, see
+[upgrading from before the rename](docs/configuration.md#upgrading-the-debian-package).
 
 Without the feed, take the `.deb` for your processor from the
 [releases page](https://github.com/apexsur/arara/releases):

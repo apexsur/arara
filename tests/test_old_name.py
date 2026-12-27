@@ -40,7 +40,6 @@ ALLOWED = [
 
     ('src/variables.rs', r'POOPTERM_', READ),
     ('src/user_dirs.rs', r'poopterm(?:-state|-cache)?|Poopterm', READ),
-    ('src/theme.rs', r'\bpoop\b', READ),
     ('src/config.rs', r'# Poopterm configuration|directories still called `poopterm`', READ),
     ('shell-integration/released/*', r'.*', 'the scripts as 26.12.5 printed them, which people have in their startup files'),
     ('shell-integration/*', r'__POOPTERM_INTEGRATION_LOADED|_?_poopterm_(?:precmd|prompt|before\w*)', READ),
@@ -51,8 +50,7 @@ ALLOWED = [
     ('src/user_dirs_tests.rs', r'[Pp]oopterm', TESTS),
     ('src/config_dirs_tests.rs', r'[Pp]oopterm', TESTS),
     ('src/files_and_folders_tests.rs', r'"poopterm"', TESTS),
-    ('src/theme.rs', r'\bPoop\b|\bpooped\b', TESTS),
-    ('src/theme_arara_tests.rs', r'"poop"', TESTS),
+    ('src/theme_arara_tests.rs', r'"poop\\?"', TESTS),
     ('src/inproc/tests.rs', r'POOPTERM_PKG_SOURCE|Library/poopterm', TESTS),
     ('src/shell_integration/released_tests.rs', r'_*poopterm\w*|_*POOPTERM_\w+', TESTS),
 
@@ -64,9 +62,8 @@ ALLOWED = [
     ('.github/workflows/ci.yml', r'dist/poopterm_\*\.deb', PACKAGES),
     ('scripts/install.sh', r'poopterm', 'uninstalls what an older version installed'),
     ('AGENTS.md', r'`poopterm`', PACKAGES),
-    ('README.md', r'`poopterm`', 'tells those who have the old package what happens'),
     ('docs/configuration.md', r'\b(?:poopterm|xterm-poopterm|Poopterm|POOPTERM_\w+)\b|"poop"|poopterm-to-arara', 'tells people what the rename means for them'),
-    ('README.md', r'/pooplabs-apt-repo/', 'the old address of the package feed, to be removed'),
+    ('docs/configuration.md', r'/pooplabs-apt-repo/', 'the old address of the package feed, to be removed'),
     ('tests/test_formula.py', r'poopterm', TESTS),
     ('tests/test_nix_flake.py', r'poopterm', TESTS),
     ('tests/test_pkgbuild.py', r'poopterm', TESTS),

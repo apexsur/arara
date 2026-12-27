@@ -92,8 +92,7 @@ impl ThemeKind {
 			"catppuccin-macchiato" => Some(Self::CatppuccinMacchiato),
 			"bark" => Some(Self::Bark),
 			"amoled-black" | "amoled" => Some(Self::AmoledBlack),
-			// `poop` before the rename.
-			"arara" | "harpia" | "poop" => Some(Self::Arara),
+			"arara" | "harpia" => Some(Self::Arara),
 			"arara-light" | "harpia-light" => Some(Self::AraraLight),
 			"cocoa" => Some(Self::Cocoa),
 			"dracula" => Some(Self::Dracula),
@@ -570,15 +569,11 @@ mod tests {
 		}
 	}
 
-	/// Configs written before the rename say `poop`.
 	#[test]
-	fn the_arara_theme_keeps_its_old_name_and_cocoa_its_old_colors() {
-		assert_eq!(ThemeKind::parse("poop"), Some(ThemeKind::Arara));
-		assert_eq!(ThemeKind::parse(" Poop "), Some(ThemeKind::Arara));
+	fn the_arara_theme_has_its_own_name_and_cocoa_its_old_colors() {
 		let theme = Theme::from_kind(ThemeKind::parse("cocoa").unwrap());
 		assert_eq!((theme.fg, theme.bg), (0xE8D5B0, 0x24170B));
 		assert_eq!(ThemeKind::Arara.name(), "arara", "saved by the new name");
-		assert_eq!(ThemeKind::parse("pooped"), None);
 	}
 	#[test]
 	fn next_cycles_through_nord_and_every_rose_pine_variant() {

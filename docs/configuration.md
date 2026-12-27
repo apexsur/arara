@@ -606,8 +606,8 @@ name keeps working:
   Arara and rename it, for example `mv ~/.config/arara ~/.config/poopterm`.
 - **Variables.** `POOPTERM_CONFIG`, `POOPTERM_THEME` and the others are read
   where the `ARARA_` one is not set. Each prints one warning, with its new name.
-- **Theme.** `theme = "poop"` is the `arara` theme, now steel. The browns it
-  had are `theme = "cocoa"`.
+- **Theme.** `theme = "poop"` is gone. A configuration that still says it opens
+  in the default, steel. The browns it had are `theme = "cocoa"`.
 - **Shell hooks.** A block you added to a startup file before the rename may
   stay. It and the new hooks notice each other, so prompts are marked once.
 
@@ -622,3 +622,13 @@ These changed, and may need you:
   installs. A remote host that has only `xterm-poopterm` matters if you set
   `ARARA_SSH_KEEP_TERM=1`: install the entry there again, or put
   `term = "xterm-poopterm"` in `config.toml`.
+
+### Upgrading the Debian package
+
+`sudo apt upgrade` replaces the `poopterm` package with `arara`. `apt-get
+upgrade` keeps the old one, because it never installs a package you did not
+have; use `sudo apt-get dist-upgrade` instead.
+
+If you added the package feed at its old address, which ended in
+`/pooplabs-apt-repo/`, [remove that one](https://apexsur.github.io/packages/#moving).
+It gets no more updates and is no longer part of this project.

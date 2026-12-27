@@ -100,10 +100,9 @@ fn cocoa_keeps_the_browns_arara_opened_in_before() {
 }
 
 #[test]
-fn the_config_names_each_theme_and_reads_the_old_names() {
+fn the_config_names_each_theme() {
 	for (name, kind) in [
 		("arara", ThemeKind::Arara),
-		("poop", ThemeKind::Arara),
 		("harpia", ThemeKind::Arara),
 		("arara-light", ThemeKind::AraraLight),
 		("harpia-light", ThemeKind::AraraLight),
@@ -113,6 +112,14 @@ fn the_config_names_each_theme_and_reads_the_old_names() {
 		let config = Theme::from_config(&format!("theme = \"{name}\""), None, None);
 		assert_eq!(config.kind, kind, "{name} in the config");
 	}
+}
+
+/// The theme was called that before the rename. The name is gone, and steel is what opens without one.
+#[test]
+fn a_config_with_the_removed_name_opens_in_steel() {
+	assert_eq!(ThemeKind::parse("poop"), None);
+	let old = Theme::from_config("theme = \"poop\"", None, None);
+	assert_eq!((old.kind, old.bg), (ThemeKind::Arara, HARPIA.bg));
 }
 
 #[test]
