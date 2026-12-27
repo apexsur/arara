@@ -339,3 +339,25 @@ fn margins_the_shell_had_set_end_with_a_resize_behind_a_program() {
 	feed(&mut t, b"\x1b[2;4r\x1b[?1049h\x1b[?1049l");
 	assert_eq!((t.scroll_top, t.scroll_bottom), (1, 3));
 }
+
+#[test]
+fn history_survives_new_lines_after_narrowing_beside_a_double_size_line() {
+	let mut t = terminal(40, 4);
+	t.set_scrollback_limit(100);
+	for n in 0..66 {
+		feed(&mut t, format!("{n:02}{}\r\n", "-".repeat(38)).as_bytes());
+	}
+	// A double-size line on screen: rows are cut to the new width, not reflowed.
+	feed(&mut t, b"\x1b#6title\r\n");
+	assert_eq!(history(&t).len(), 64);
+	t.resize(5, 4);
+	for n in 66..90 {
+		feed(&mut t, format!("{n}\r\n").as_bytes());
+	}
+	let history = history(&t);
+	assert_eq!(history.len(), 88);
+	for (n, line) in history[..64].iter().enumerate() {
+		assert_eq!(line, &format!("{n:02}---"), "history line {n}");
+	}
+	assert_eq!(history[66..69], ["ti", "66", "67"]);
+}
