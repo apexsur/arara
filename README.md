@@ -88,8 +88,12 @@ has the commands to add it. Then:
 sudo apt install arara
 ```
 
-The package includes the desktop launcher, icons and terminfo entry. It
-replaces `poopterm`, its name before the rename, on the next upgrade.
+The package includes the desktop launcher, icons and terminfo entry.
+
+If you installed it as `poopterm`, its name before the rename,
+`sudo apt upgrade` replaces that with `arara`. `apt-get upgrade` keeps the old
+one, because it never installs a package you did not have; use
+`sudo apt-get dist-upgrade` instead.
 
 If you added the feed at its old address, which ended in
 `/pooplabs-apt-repo/`, [remove that one](https://apexsur.github.io/packages/#moving).
