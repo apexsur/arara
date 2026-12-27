@@ -41,7 +41,8 @@ pub(crate) fn parse_color(value: &[u8]) -> Option<u32> {
 		});
 	}
 	if let Some(digits) = text.strip_prefix('#') {
-		if !matches!(digits.len(), 3 | 6 | 9 | 12) {
+		// Cut by bytes below, which only ASCII text allows everywhere.
+		if !digits.is_ascii() || !matches!(digits.len(), 3 | 6 | 9 | 12) {
 			return None;
 		}
 		let width = digits.len() / 3;
@@ -158,6 +159,19 @@ mod tests {
 		assert_eq!(parse_color(b"#ffff00008000"), Some(0xff_00_80));
 		for bad in ["#", "#12", "#1234", "#12345g"] {
 			assert_eq!(parse_color(bad.as_bytes()), None, "{bad}");
+		}
+	}
+
+	#[test]
+	fn hash_forms_refuse_characters_of_several_bytes() {
+		for len in [3, 6, 9, 12] {
+			for wide in ["é", "अ"] {
+				for before in 0..=len - wide.len() {
+					let after = len - wide.len() - before;
+					let bad = format!("#{}{wide}{}", "a".repeat(before), "f".repeat(after));
+					assert_eq!(parse_color(bad.as_bytes()), None, "{bad}");
+				}
+			}
 		}
 	}
 
