@@ -41,7 +41,8 @@ pub(crate) fn parse_color(value: &[u8]) -> Option<u32> {
 		});
 	}
 	if let Some(digits) = text.strip_prefix('#') {
-		if !matches!(digits.len(), 3 | 6 | 9 | 12) {
+		// Cut by bytes below, which only ASCII text allows everywhere.
+		if !digits.is_ascii() || !matches!(digits.len(), 3 | 6 | 9 | 12) {
 			return None;
 		}
 		let width = digits.len() / 3;
