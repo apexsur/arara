@@ -116,20 +116,20 @@ fn strings_carry_their_text_both_ways() {
 #[test]
 fn messages_carry_arguments_and_return_objects_the_caller_retains() {
 	let _pool = Pool::new();
-	let (left, right) = (string("arara").unwrap(), string("term").unwrap());
+	let (left, right) = (string("bird").unwrap(), string("song").unwrap());
 	// SAFETY: `stringByAppendingString:` takes a string and returns an
 	// autoreleased one; `isEqualToString:` takes a string and returns a
 	// `BOOL`; `characterAtIndex:` an index and returns a `unichar`.
 	unsafe {
 		let joined: Raw = left.send(c"stringByAppendingString:", (right.raw(),));
 		let joined = Object::retained(joined).unwrap();
-		assert_eq!(text(&joined), "arara");
-		let same: Bool = joined.send(c"isEqualToString:", (string("arara").unwrap().raw(),));
+		assert_eq!(text(&joined), "birdsong");
+		let same: Bool = joined.send(c"isEqualToString:", (string("birdsong").unwrap().raw(),));
 		assert_ne!(same, 0);
 		let other: Bool = joined.send(c"isEqualToString:", (left.raw(),));
 		assert_eq!(other, 0);
 		let fourth: u16 = joined.send(c"characterAtIndex:", (4usize,));
-		assert_eq!(fourth, u16::from(b't'));
+		assert_eq!(fourth, u16::from(b's'));
 	}
 }
 
