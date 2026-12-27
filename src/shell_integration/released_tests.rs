@@ -24,7 +24,8 @@ const BASH: Hooked = Hooked {
 	args: &["--norc", "-c"],
 	today: "shell-integration/bash.sh",
 	released: "shell-integration/released/bash.sh",
-	prompt: "eval \"$PROMPT_COMMAND\"; printf %s \"${PS1@P}\"",
+	// PS1 unexpanded: macOS's bash 3.2 has no ${PS1@P}.
+	prompt: "eval \"$PROMPT_COMMAND\"; printf %s \"$PS1\"",
 };
 const ZSH: Hooked = Hooked {
 	shell: "zsh",
@@ -120,7 +121,7 @@ impl Hooked {
 
 #[test]
 fn bash_marks_a_prompt_once_beside_an_older_script() {
-	BASH.prints_once(&["\x1b]133;D;", "\x1b]133;A;", "\x1b]7;", "\x1b]133;B"]);
+	BASH.prints_once(&["\x1b]133;D;", "\x1b]133;A;", "\x1b]7;", "\\e]133;B"]);
 }
 
 #[test]
