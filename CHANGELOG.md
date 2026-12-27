@@ -1,5 +1,33 @@
 # Changelog
 
+## 26.12.6 "Frosty Firefly" — 2026-12-27
+
+### Security
+
+- Tell programs nothing about local files kitty images fail on (#509).
+- Bound what kitty graphics commands can make Poopterm do (#512).
+
+### Added
+
+- Accept arara names beside poopterm's (#521) (config).
+
+### Fixed
+
+- Do not crash on text wrapped past a double-width line's end (#513) (parser).
+- Scroll the whole screen again after a resize behind a program (#514) (term).
+- Keep the cursor inside the margins when origin mode comes back (#515) (term).
+- Answer feature queries by value and without ending an upload (#507) (kitty).
+- Honor the quiet key on later chunks (#508) (kitty).
+- Do not let an unfinished upload swallow the next command (#510) (kitty).
+- Show the placement a Unicode placeholder names (#511) (kitty).
+
+### Maintenance
+
+- Retry runs that GitHub found no runner for (#518).
+- Let a mac owner sign off a release (#519).
+- Make install builds what releases ship (#520) (install).
+- Point to the new package feed (#522) (install).
+
 ## 26.12.5 "Frosty Firefly" — 2026-12-24
 
 ### Added
