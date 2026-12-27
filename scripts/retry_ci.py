@@ -9,8 +9,8 @@ import sys
 # GitHub's annotation on a job it gave up finding a runner for.
 NOT_ACQUIRED = 'was not acquired by Runner'
 MAX_ATTEMPTS = 3
-# Fails whenever another job does; it says nothing of its own.
-SUMMARY = 'CI passed'
+# Fail whenever a job they wait for does; they say nothing of their own.
+SUMMARIES = ('CI passed', 'mac-checked')
 # The jobs pushes to main share a concurrency group for (ci.yml): a newer
 # push's job replaces an older one's, and so would a rerun of the older.
 SHARED = ('macos', 'windows', 'ios')
@@ -30,7 +30,7 @@ def should_rerun(jobs, annotations, attempt):
     `annotations` maps job ids to their annotation messages."""
     if attempt >= MAX_ATTEMPTS:
         return False
-    failed = [job for job in jobs if job['id'] in unfinished(jobs) and job['name'] != SUMMARY]
+    failed = [job for job in jobs if job['id'] in unfinished(jobs) and job['name'] not in SUMMARIES]
     return bool(failed) and all(stranded(annotations.get(job['id'], [])) for job in failed)
 
 
