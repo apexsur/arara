@@ -1,5 +1,11 @@
 # Changelog
 
+## 26.12.7 "Frosty Firefly" — 2026-12-27
+
+### Breaking changes
+
+- Rename poopterm to arara (#523). The command is `ara`, the packages are called `arara`, and `TERM` is `xterm-arara`. The Wayland app id and X11 class are `arara`, so window rules for `poopterm` no longer match and pinned icons must be pinned again; `ara --app-id poopterm` keeps the old one.
+
 ## 26.12.6 "Frosty Firefly" — 2026-12-27
 
 ### Security

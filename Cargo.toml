@@ -1,6 +1,6 @@
 [package]
 name = "arara"
-version = "26.12.6"
+version = "26.12.7"
 edition = "2024"
 license = "AGPL-3.0-or-later"
 
@@ -13,6 +13,7 @@ path = "src/main.rs"
 # Versions are YEAR.MONTH.PATCH; each month gets a random codename, patches keep it.
 # next-codename, when set, is the next month's codename instead; the release removes it.
 codename = "Frosty Firefly"
+first-version = "26.12.7"
 
 [features]
 # The facade the `cargo-fuzz` targets in `fuzz/` drive, with vte as their
