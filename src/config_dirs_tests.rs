@@ -144,18 +144,19 @@ fn renaming_goes_through_every_directory_and_then_the_config() {
 	for kind in ["config", "data"] {
 		fs::create_dir_all(base.join(kind).join("poopterm")).unwrap();
 	}
-	let line = |path: &str| {
-		let path = base.join(path).join("sea.png");
+	// Joined one by one: Windows would keep a slash inside a part as it is.
+	let line = |name: &str| {
+		let path = base.join("data").join(name).join("sea.png");
 		format!(
 			"wallpaper = {}\n",
 			quote_config_string(&path.display().to_string())
 		)
 	};
 	let find = || config().unwrap().join("config.toml");
-	fs::write(find(), line("data/poopterm")).unwrap();
+	fs::write(find(), line("poopterm")).unwrap();
 	// The same directory twice, as on macOS, and one that is not there.
 	rename_dirs(&[config, config, data, || None], &find);
 	assert_eq!(find(), base.join("config/arara/config.toml"));
-	assert_eq!(fs::read_to_string(find()).unwrap(), line("data/arara"));
+	assert_eq!(fs::read_to_string(find()).unwrap(), line("arara"));
 	assert!(!base.join("data/poopterm").exists());
 }
