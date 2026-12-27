@@ -275,12 +275,12 @@ pub(crate) struct App {
 	pane_frames: Vec<Frame>,
 	/// Back buffer holding the last frame, for partial redraws.
 	canvas: canvas::Canvas,
-	/// `PICA_FULL_REDRAW` set: never redraw partially (for visual checks).
+	/// `ARARA_FULL_REDRAW` set: never redraw partially (for visual checks).
 	full_redraw_only: bool,
 	/// Whether the renderer shows the frames' alpha, so the background is
 	/// drawn at the window's opacity (`render::translucency`).
 	shows_alpha: bool,
-	/// `PICA_FRAME_STATS` set: frame timings, saved on exit.
+	/// `ARARA_FRAME_STATS` set: frame timings, saved on exit.
 	frame_stats: Option<frame_stats::Recorder>,
 	/// How the last frames were drawn, for the Diagnostics page.
 	recent_frames: crate::ui::recent_frames::RecentFrames,
@@ -632,7 +632,7 @@ pub(crate) fn run() -> Result<(), Box<dyn Error>> {
 		frame: Frame::default(),
 		pane_frames: Vec::new(),
 		canvas: canvas::Canvas::new(),
-		full_redraw_only: crate::variables::os("PICA_FULL_REDRAW").is_some(),
+		full_redraw_only: crate::variables::os("ARARA_FULL_REDRAW").is_some(),
 		shows_alpha: false,
 		recent_frames: Default::default(),
 		frame_stats: frame_stats::Recorder::from_env(crate::variables::os(frame_stats::VARIABLE)),

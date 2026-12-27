@@ -327,12 +327,12 @@ impl Theme {
 	/// it (see `theme_follow`).
 	pub(crate) fn load_for(appearance: Option<crate::theme_follow::Appearance>) -> Self {
 		let text = std::fs::read_to_string(crate::config::config_path()).unwrap_or_default();
-		let env = crate::variables::text("PICA_THEME");
+		let env = crate::variables::text("ARARA_THEME");
 		Self::from_config(&text, env.as_deref(), appearance)
 	}
 
 	/// [`Self::load_for`] from the config file's `text` and the
-	/// environment's `PICA_THEME`.
+	/// environment's `ARARA_THEME`.
 	pub(crate) fn from_config(
 		text: &str,
 		env: Option<&str>,

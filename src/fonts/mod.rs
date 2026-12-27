@@ -136,14 +136,14 @@ pub(crate) const DEFAULT_WEIGHT: u16 = 400;
 
 pub(crate) fn load_fonts() -> (Font, Vec<Font>, Styles) {
 	let source = font_source(
-		crate::variables::text("PICA_FONT"),
+		crate::variables::text("ARARA_FONT"),
 		read_config_value("font_path"),
 		read_config_value("font_family"),
 	);
 	load_fonts_source(source, configured_weight())
 }
 
-/// The fonts for `family`, ignoring `font_path` and `PICA_FONT`: for the
+/// The fonts for `family`, ignoring `font_path` and `ARARA_FONT`: for the
 /// Settings preview of a family that is not saved yet. An empty family is
 /// the bundled font.
 #[cfg(test)]
@@ -283,7 +283,7 @@ fn file_name(path: &Path) -> String {
 		.unwrap_or_else(|| path.display().to_string())
 }
 
-/// Where the terminal font comes from, by precedence: `PICA_FONT`,
+/// Where the terminal font comes from, by precedence: `ARARA_FONT`,
 /// `font_path`, then `font_family` looked up in the font database.
 #[derive(Debug, PartialEq, Eq)]
 enum FontSource {

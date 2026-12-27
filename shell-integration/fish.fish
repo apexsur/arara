@@ -2,11 +2,11 @@
 # Source this file from ~/.config/fish/config.fish to enable OSC 133 and OSC 7.
 
 # Remote hosts rarely have our terminfo entry; connect with a common TERM
-# instead. Set PICA_SSH_KEEP_TERM=1 (or POOPTERM_SSH_KEEP_TERM=1) to keep
+# instead. Set ARARA_SSH_KEEP_TERM=1 (or POOPTERM_SSH_KEEP_TERM=1) to keep
 # ours. This comes before the guard: an older script, loaded first, knows
 # only xterm-poopterm.
-if contains -- "$TERM" xterm-pica xterm-poopterm
-	and not set -q PICA_SSH_KEEP_TERM
+if contains -- "$TERM" xterm-arara xterm-poopterm
+	and not set -q ARARA_SSH_KEEP_TERM
 	and not set -q POOPTERM_SSH_KEEP_TERM
 	and not functions -q ssh
 	function ssh --wraps ssh
@@ -16,12 +16,12 @@ end
 
 # Loaded once, under either name: a second script would mark prompts twice.
 # Older ones set no variable, and look for __poopterm_prompt.
-if set -q __PICA_INTEGRATION_LOADED
+if set -q __ARARA_INTEGRATION_LOADED
 	or set -q __POOPTERM_INTEGRATION_LOADED
 	or functions -q __poopterm_prompt
 	return
 end
-set -g __PICA_INTEGRATION_LOADED 1
+set -g __ARARA_INTEGRATION_LOADED 1
 set -g __POOPTERM_INTEGRATION_LOADED 1
 
 # fish 4 marks prompts and commands itself (its mark-prompt feature) and

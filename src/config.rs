@@ -263,10 +263,10 @@ fn at_path(operation: &str, path: &Path, error: io::Error) -> io::Error {
 	)
 }
 
-/// Config file location: `$PICA_CONFIG`, then the platform config
+/// Config file location: `$ARARA_CONFIG`, then the platform config
 /// directory, then `./poopterm/config.toml` as a last resort.
 pub fn config_path() -> PathBuf {
-	let override_path = crate::variables::os("PICA_CONFIG").map(PathBuf::from);
+	let override_path = crate::variables::os("ARARA_CONFIG").map(PathBuf::from);
 	let home = home_dir();
 	if let Some(path) = config_override(override_path, home.as_deref(), cfg!(target_os = "ios")) {
 		return path;
@@ -844,7 +844,7 @@ mod tests {
 	#[cfg(windows)]
 	#[test]
 	fn the_config_file_is_config_toml_under_the_config_directory() {
-		if crate::variables::os("PICA_CONFIG").is_some() {
+		if crate::variables::os("ARARA_CONFIG").is_some() {
 			return; // the environment names the file itself
 		}
 		let path = config_path();

@@ -2,21 +2,21 @@
 # Source this file from ~/.zshrc to enable OSC 133 and OSC 7 integration.
 
 # Remote hosts rarely have our terminfo entry; connect with a common TERM
-# instead. Set PICA_SSH_KEEP_TERM=1 (or POOPTERM_SSH_KEEP_TERM=1) to keep
+# instead. Set ARARA_SSH_KEEP_TERM=1 (or POOPTERM_SSH_KEEP_TERM=1) to keep
 # ours. This comes before the guard: an older script, loaded first, knows
 # only xterm-poopterm.
-if [[ $TERM == (xterm-pica|xterm-poopterm) && -z ${PICA_SSH_KEEP_TERM-}${POOPTERM_SSH_KEEP_TERM-} ]] &&
+if [[ $TERM == (xterm-arara|xterm-poopterm) && -z ${ARARA_SSH_KEEP_TERM-}${POOPTERM_SSH_KEEP_TERM-} ]] &&
 	(( ! $+functions[ssh] )); then
 	ssh() { TERM=xterm-256color command ssh "$@"; }
 fi
 
 # Loaded once, under either name: a second script would mark prompts twice.
 # Older ones set no variable, and look for _poopterm_precmd.
-if [[ -n ${__PICA_INTEGRATION_LOADED-}${__POOPTERM_INTEGRATION_LOADED-} ]] ||
+if [[ -n ${__ARARA_INTEGRATION_LOADED-}${__POOPTERM_INTEGRATION_LOADED-} ]] ||
 	(( $+functions[_poopterm_precmd] )); then
 	return
 fi
-typeset -g __PICA_INTEGRATION_LOADED=1 __POOPTERM_INTEGRATION_LOADED=1
+typeset -g __ARARA_INTEGRATION_LOADED=1 __POOPTERM_INTEGRATION_LOADED=1
 
 autoload -Uz add-zsh-hook add-zle-hook-widget
 

@@ -67,7 +67,12 @@ impl SettingsEditor {
 		let text = std::fs::read_to_string(config_path()).unwrap_or_default();
 		let value = |key| config::value(&text, key);
 		Self {
-			theme: Theme::from_config(&text, crate::variables::text("PICA_THEME").as_deref(), None).kind,
+			theme: Theme::from_config(
+				&text,
+				crate::variables::text("ARARA_THEME").as_deref(),
+				None,
+			)
+			.kind,
 			palette_overrides: palette_overrides(&text),
 			preferences: Preferences::parse(&text),
 			picked_style: None,
@@ -99,7 +104,7 @@ impl SettingsEditor {
 		self.copied.clear();
 		if page == SettingsPage::Fonts && self.fonts.families.is_empty() {
 			self.fonts.families = crate::fonts::system_fonts().monospace_families();
-			if crate::variables::os("PICA_FONT").is_some()
+			if crate::variables::os("ARARA_FONT").is_some()
 				|| read_config_value("font_path").is_some_and(|path| !path.trim().is_empty())
 			{
 				self.status = "POOPTERM_FONT or font_path overrides the font chosen here.".into();

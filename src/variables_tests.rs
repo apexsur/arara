@@ -7,19 +7,19 @@ use std::collections::BTreeMap;
 use std::ffi::OsString;
 
 /// Every variable a user can set that the app itself reads. The shell
-/// scripts read `PICA_SSH_KEEP_TERM`; their tests cover it.
+/// scripts read `ARARA_SSH_KEEP_TERM`; their tests cover it.
 const ALL: [&str; 11] = [
-	"PICA_CONFIG",
-	"PICA_THEME",
-	"PICA_RENDERER",
-	"PICA_FONT",
-	"PICA_FULL_REDRAW",
-	"PICA_FRAME_STATS",
-	"PICA_VULKAN_DISABLE",
-	"PICA_COMMANDS",
-	"PICA_LOADER",
-	"PICA_IN_PROCESS",
-	"PICA_PKG_SOURCE",
+	"ARARA_CONFIG",
+	"ARARA_THEME",
+	"ARARA_RENDERER",
+	"ARARA_FONT",
+	"ARARA_FULL_REDRAW",
+	"ARARA_FRAME_STATS",
+	"ARARA_VULKAN_DISABLE",
+	"ARARA_COMMANDS",
+	"ARARA_LOADER",
+	"ARARA_IN_PROCESS",
+	"ARARA_PKG_SOURCE",
 ];
 
 /// `name` looked up in an environment of `set`.
@@ -44,7 +44,7 @@ fn every_variable_is_read_by_its_new_name() {
 #[test]
 fn every_variable_is_still_read_by_its_old_name() {
 	for name in ALL {
-		let old = name.replace("PICA_", "POOPTERM_");
+		let old = name.replace("ARARA_", "POOPTERM_");
 		assert_eq!(
 			found(name, &[(&old, "old")]).as_deref(),
 			Some("old"),
@@ -56,7 +56,7 @@ fn every_variable_is_still_read_by_its_old_name() {
 #[test]
 fn the_new_name_wins_over_the_old_one() {
 	for name in ALL {
-		let old = name.replace("PICA_", "POOPTERM_");
+		let old = name.replace("ARARA_", "POOPTERM_");
 		let both = [(old.as_str(), "old"), (name, "new")];
 		assert_eq!(found(name, &both).as_deref(), Some("new"), "{name}");
 		// Set to nothing is set: it turns off what a parent process asked for.
@@ -68,15 +68,15 @@ fn the_new_name_wins_over_the_old_one() {
 #[test]
 fn only_these_two_names_are_read() {
 	let near = [
-		("PICA_CONFIGS", "x"),
-		("PICA", "x"),
+		("ARARA_CONFIGS", "x"),
+		("ARARA", "x"),
 		("CONFIG", "x"),
-		("XPICA_CONFIG", "x"),
+		("XARARA_CONFIG", "x"),
 		("POOPTERM_CONFIG_PATH", "x"),
-		("pica_config", "x"),
+		("arara_config", "x"),
 	];
-	assert_eq!(found("PICA_CONFIG", &near), None);
-	assert_eq!(found("PICA_CONFIG", &[]), None);
+	assert_eq!(found("ARARA_CONFIG", &near), None);
+	assert_eq!(found("ARARA_CONFIG", &[]), None);
 }
 
 #[test]
@@ -84,15 +84,15 @@ fn the_new_name_is_looked_up_first_and_the_old_one_only_without_it() {
 	let asked = std::cell::RefCell::new(Vec::new());
 	let look = |set: &'static str| {
 		asked.borrow_mut().clear();
-		let _ = find("PICA_FONT", |name| {
+		let _ = find("ARARA_FONT", |name| {
 			asked.borrow_mut().push(name.to_owned());
 			(name == set).then_some(())
 		});
 		asked.borrow().clone()
 	};
-	assert_eq!(look("PICA_FONT"), ["PICA_FONT"]);
-	assert_eq!(look("POOPTERM_FONT"), ["PICA_FONT", "POOPTERM_FONT"]);
-	assert_eq!(look("neither"), ["PICA_FONT", "POOPTERM_FONT"]);
+	assert_eq!(look("ARARA_FONT"), ["ARARA_FONT"]);
+	assert_eq!(look("POOPTERM_FONT"), ["ARARA_FONT", "POOPTERM_FONT"]);
+	assert_eq!(look("neither"), ["ARARA_FONT", "POOPTERM_FONT"]);
 }
 
 /// Runs this test binary's `child_reads_its_environment` with `set`, for the
@@ -103,7 +103,7 @@ fn child(set: &[(&str, OsString)]) -> String {
 	let output = std::process::Command::new(std::env::current_exe().unwrap())
 		.args(["--exact", "--nocapture", "--include-ignored"])
 		.arg("variables_tests::child_reads_its_environment")
-		.env_remove("PICA_THEME")
+		.env_remove("ARARA_THEME")
 		.env_remove("POOPTERM_THEME")
 		.envs(set.iter().map(|(name, value)| (name, value)))
 		.output()
@@ -119,21 +119,21 @@ fn child(set: &[(&str, OsString)]) -> String {
 #[test]
 #[ignore = "a child process of the tests below"]
 fn child_reads_its_environment() {
-	println!("read<{:?} {:?}>", os("PICA_THEME"), text("PICA_THEME"));
+	println!("read<{:?} {:?}>", os("ARARA_THEME"), text("ARARA_THEME"));
 }
 
 #[cfg(unix)]
 #[test]
 fn the_process_environment_is_read_by_either_name() {
 	assert_eq!(child(&[]), "None None");
-	for name in ["PICA_THEME", "POOPTERM_THEME"] {
+	for name in ["ARARA_THEME", "POOPTERM_THEME"] {
 		assert_eq!(
 			child(&[(name, "nord".into())]),
 			r#"Some("nord") Some("nord")"#
 		);
 	}
 	let both = [
-		("PICA_THEME", "nord".into()),
+		("ARARA_THEME", "nord".into()),
 		("POOPTERM_THEME", "bark".into()),
 	];
 	assert_eq!(child(&both), r#"Some("nord") Some("nord")"#);
@@ -146,7 +146,7 @@ fn the_process_environment_is_read_by_either_name() {
 fn a_value_that_is_not_text_is_no_text() {
 	use std::os::unix::ffi::OsStringExt;
 	let bytes = OsString::from_vec(b"\xff".to_vec());
-	let set = [("PICA_THEME", bytes), ("POOPTERM_THEME", "bark".into())];
+	let set = [("ARARA_THEME", bytes), ("POOPTERM_THEME", "bark".into())];
 	assert_eq!(child(&set), r#"Some("\xFF") None"#);
 }
 
@@ -168,7 +168,7 @@ fn uses() -> (std::collections::BTreeSet<String>, Vec<String>) {
 				continue;
 			}
 			let text = std::fs::read_to_string(&path).unwrap();
-			for (at, _) in text.match_indices("\"PICA_") {
+			for (at, _) in text.match_indices("\"ARARA_") {
 				let name = text[at + 1..].split('"').next().unwrap();
 				let before = &text[..at];
 				if before.ends_with("env::var(") || before.ends_with("env::var_os(") {

@@ -2,19 +2,19 @@
 # Source this file from ~/.bashrc to enable OSC 133 and OSC 7 integration.
 
 # Remote hosts rarely have our terminfo entry; connect with a common TERM
-# instead. Set PICA_SSH_KEEP_TERM=1 (or POOPTERM_SSH_KEEP_TERM=1) to keep
+# instead. Set ARARA_SSH_KEEP_TERM=1 (or POOPTERM_SSH_KEEP_TERM=1) to keep
 # ours. This comes before the guard: an older script, loaded first, knows
 # only xterm-poopterm.
-if [[ ( $TERM == xterm-pica || $TERM == xterm-poopterm ) &&
-	-z ${PICA_SSH_KEEP_TERM-}${POOPTERM_SSH_KEEP_TERM-} ]] && ! declare -F ssh >/dev/null; then
+if [[ ( $TERM == xterm-arara || $TERM == xterm-poopterm ) &&
+	-z ${ARARA_SSH_KEEP_TERM-}${POOPTERM_SSH_KEEP_TERM-} ]] && ! declare -F ssh >/dev/null; then
 	ssh() { TERM=xterm-256color command ssh "$@"; }
 fi
 
 # Loaded once, under either name: a second script would mark prompts twice.
-if [[ -n ${__PICA_INTEGRATION_LOADED-}${__POOPTERM_INTEGRATION_LOADED-} ]]; then
+if [[ -n ${__ARARA_INTEGRATION_LOADED-}${__POOPTERM_INTEGRATION_LOADED-} ]]; then
 	return
 fi
-__PICA_INTEGRATION_LOADED=1
+__ARARA_INTEGRATION_LOADED=1
 # shellcheck disable=SC2034 # scripts of older releases read it
 __POOPTERM_INTEGRATION_LOADED=1
 

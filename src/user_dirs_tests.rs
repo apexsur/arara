@@ -16,16 +16,16 @@ type Find = fn(&Path) -> PathBuf;
 /// Every user directory: its two names under a folder, and the function that
 /// finds it there.
 const EVERY: [(&str, &str, Find); 7] = [
-	("pica", "poopterm", |base| USER.inside(base)),
-	("pica-state", "poopterm-state", |base| STATE.inside(base)),
-	("pica-cache", "poopterm-cache", |base| CACHE.inside(base)),
-	("Pica", "Poopterm", |base| IOS_SUPPORT.inside(base)),
-	("pica", "poopterm", |base| IOS_LIBRARY.inside(base)),
-	("Library/pica", "Library/poopterm", |home| {
+	("arara", "poopterm", |base| USER.inside(base)),
+	("arara-state", "poopterm-state", |base| STATE.inside(base)),
+	("arara-cache", "poopterm-cache", |base| CACHE.inside(base)),
+	("Arara", "Poopterm", |base| IOS_SUPPORT.inside(base)),
+	("arara", "poopterm", |base| IOS_LIBRARY.inside(base)),
+	("Library/arara", "Library/poopterm", |home| {
 		pkg::library(home)
 	}),
 	(
-		"Library/pica/packages",
+		"Library/arara/packages",
 		"Library/poopterm/packages",
 		|home| pkg::root(home),
 	),
@@ -81,12 +81,12 @@ fn a_link_to_a_directory_counts_and_a_broken_one_does_not() {
 	use std::os::unix::fs::symlink;
 	let base = Scratch::new("dirs", "links");
 	fs::create_dir(base.join("dotfiles")).unwrap();
-	symlink(base.join("gone"), base.join("pica")).unwrap();
+	symlink(base.join("gone"), base.join("arara")).unwrap();
 	symlink(base.join("dotfiles"), base.join("poopterm")).unwrap();
 	assert_eq!(USER.inside(&base), base.join("poopterm"));
-	fs::remove_file(base.join("pica")).unwrap();
-	symlink(base.join("dotfiles"), base.join("pica")).unwrap();
-	assert_eq!(USER.inside(&base), base.join("pica"));
+	fs::remove_file(base.join("arara")).unwrap();
+	symlink(base.join("dotfiles"), base.join("arara")).unwrap();
+	assert_eq!(USER.inside(&base), base.join("arara"));
 }
 
 /// Config, data, state and cache share one folder on macOS and iOS. Choosing
@@ -105,7 +105,7 @@ fn directories_sharing_a_folder_always_agree() {
 			fs::create_dir_all(dir.join("cache")).unwrap();
 			assert!(dir.join("config.toml").is_file(), "{dir:?}");
 		}
-		assert!(!base.join("pica").exists());
+		assert!(!base.join("arara").exists());
 	}
 }
 
@@ -142,6 +142,6 @@ fn this_platforms_directories_carry_one_of_the_names() {
 			.unwrap()
 			.to_owned();
 		let base = name.trim_end_matches("-state").trim_end_matches("-cache");
-		assert!(["pica", "poopterm"].contains(&base), "{name}");
+		assert!(["arara", "poopterm"].contains(&base), "{name}");
 	}
 }

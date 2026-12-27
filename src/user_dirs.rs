@@ -16,24 +16,24 @@ pub(crate) struct Names {
 
 /// Config, data and, except on Windows, state and cache.
 pub(crate) const USER: Names = Names {
-	new: "pica",
+	new: "arara",
 	old: "poopterm",
 };
 /// State on Windows, where it is beside the data.
 #[cfg(any(windows, test))]
 pub(crate) const STATE: Names = Names {
-	new: "pica-state",
+	new: "arara-state",
 	old: "poopterm-state",
 };
 /// The cache on Windows.
 #[cfg(any(windows, test))]
 pub(crate) const CACHE: Names = Names {
-	new: "pica-cache",
+	new: "arara-cache",
 	old: "poopterm-cache",
 };
 /// In an iOS app's `Library/Application Support`.
 pub(crate) const IOS_SUPPORT: Names = Names {
-	new: "Pica",
+	new: "Arara",
 	old: "Poopterm",
 };
 /// In `Library`: the in-process shell's packages and ssh host key.

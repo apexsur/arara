@@ -1,11 +1,11 @@
 //! Device extensions the renderer uses when a device has them and does
-//! without otherwise. `PICA_VULKAN_DISABLE` turns any of them off by
+//! without otherwise. `ARARA_VULKAN_DISABLE` turns any of them off by
 //! its short name (comma-separated, or `all`), for drivers that offer one
 //! but get it wrong.
 use std::ffi::CStr;
 
 /// The environment variable naming extensions not to use.
-pub(crate) const VARIABLE: &str = "PICA_VULKAN_DISABLE";
+pub(crate) const VARIABLE: &str = "ARARA_VULKAN_DISABLE";
 
 /// `VK_KHR_incremental_present`: the present names the regions that
 /// changed, so the compositor redraws only those.
@@ -49,7 +49,7 @@ type Field = fn(&mut Optional) -> &mut Option<&'static CStr>;
 struct Extension {
 	/// Its names, the preferred first.
 	names: &'static [&'static CStr],
-	/// What `PICA_VULKAN_DISABLE` calls it.
+	/// What `ARARA_VULKAN_DISABLE` calls it.
 	short: &'static str,
 	field: Field,
 	/// The type of the one-flag structure turning on the feature it is

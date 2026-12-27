@@ -152,7 +152,7 @@ pub(crate) fn data_value(dir: &Path, marker: &str, names_file: bool) -> String {
 	value.display().to_string()
 }
 
-/// Where the shell looks for programs: `PICA_COMMANDS` when set, else
+/// Where the shell looks for programs: `ARARA_COMMANDS` when set, else
 /// the app's `Frameworks` directory, then packages installed under `home`.
 pub(crate) fn command_path(exe_dir: Option<&Path>, home: &Path, chosen: Option<&str>) -> String {
 	if let Some(chosen) = chosen {
@@ -185,7 +185,7 @@ pub(crate) fn start_directory(cwd: PathBuf, home: &Path) -> PathBuf {
 /// packages.
 pub(crate) fn login_shell(cwd: PathBuf, home: PathBuf, support: PathBuf) -> Shell {
 	let exe = std::env::current_exe().ok();
-	let chosen = crate::variables::text("PICA_COMMANDS");
+	let chosen = crate::variables::text("ARARA_COMMANDS");
 	let path = command_path(
 		exe.as_deref().and_then(Path::parent),
 		&support,

@@ -73,7 +73,7 @@ impl Hooked {
 			let output = shell_command(self.shell)
 				.args(self.args)
 				.arg(&script)
-				.env_remove("PICA_SSH_KEEP_TERM")
+				.env_remove("ARARA_SSH_KEEP_TERM")
 				.env_remove("POOPTERM_SSH_KEEP_TERM")
 				.envs(env.iter().copied())
 				.output()?;
@@ -152,7 +152,10 @@ fn powershell_marks_a_prompt_once_beside_an_older_script() {
 /// hooks must not load.
 #[test]
 fn either_guard_keeps_the_hooks_from_loading() {
-	for guard in ["__PICA_INTEGRATION_LOADED", "__POOPTERM_INTEGRATION_LOADED"] {
+	for guard in [
+		"__ARARA_INTEGRATION_LOADED",
+		"__POOPTERM_INTEGRATION_LOADED",
+	] {
 		for (hooked, set) in [
 			(&BASH, format!("{guard}=1")),
 			(&ZSH, format!("{guard}=1")),
@@ -182,19 +185,19 @@ fn the_hooks_set_both_guards() {
 	for (hooked, show) in [
 		(
 			&BASH,
-			"echo \"$__PICA_INTEGRATION_LOADED $__POOPTERM_INTEGRATION_LOADED\"",
+			"echo \"$__ARARA_INTEGRATION_LOADED $__POOPTERM_INTEGRATION_LOADED\"",
 		),
 		(
 			&ZSH,
-			"echo \"$__PICA_INTEGRATION_LOADED $__POOPTERM_INTEGRATION_LOADED\"",
+			"echo \"$__ARARA_INTEGRATION_LOADED $__POOPTERM_INTEGRATION_LOADED\"",
 		),
 		(
 			&FISH,
-			"echo \"$__PICA_INTEGRATION_LOADED $__POOPTERM_INTEGRATION_LOADED\"",
+			"echo \"$__ARARA_INTEGRATION_LOADED $__POOPTERM_INTEGRATION_LOADED\"",
 		),
 		(
 			&POWERSHELL,
-			"\"$env:__PICA_INTEGRATION_LOADED $env:__POOPTERM_INTEGRATION_LOADED\"",
+			"\"$env:__ARARA_INTEGRATION_LOADED $env:__POOPTERM_INTEGRATION_LOADED\"",
 		),
 	] {
 		if let Some(output) = hooked.load(&[hooked.today], show, &[]) {
@@ -224,7 +227,7 @@ fn ssh_gets_a_common_term_under_either_name_beside_an_older_script() {
 	let scratch = Scratch::new("released-ssh-common");
 	let path = fake_ssh(&scratch.0);
 	for hooked in [&BASH, &ZSH, &FISH] {
-		for term in ["xterm-pica", "xterm-poopterm"] {
+		for term in ["xterm-arara", "xterm-poopterm"] {
 			for order in hooked.orders() {
 				if let Some(output) = ssh_term(hooked, &path, &order, &[("TERM", term)]) {
 					assert_eq!(
@@ -244,8 +247,8 @@ fn ssh_keeps_the_term_when_either_variable_asks_or_it_is_not_ours() {
 	let path = fake_ssh(&scratch.0);
 	for hooked in [&BASH, &ZSH, &FISH] {
 		let scripts = [hooked.today];
-		for keep in ["PICA_SSH_KEEP_TERM", "POOPTERM_SSH_KEEP_TERM"] {
-			for term in ["xterm-pica", "xterm-poopterm"] {
+		for keep in ["ARARA_SSH_KEEP_TERM", "POOPTERM_SSH_KEEP_TERM"] {
+			for term in ["xterm-arara", "xterm-poopterm"] {
 				if let Some(output) = ssh_term(hooked, &path, &scripts, &[("TERM", term), (keep, "1")]) {
 					let kept = format!("ssh-term={term}");
 					assert_eq!(output, kept, "{} with {keep}", hooked.shell);
@@ -253,7 +256,7 @@ fn ssh_keeps_the_term_when_either_variable_asks_or_it_is_not_ours() {
 			}
 		}
 		// Names that only resemble ours, and other terminals'.
-		for term in ["xterm-picard", "xterm-256color", "tmux-256color"] {
+		for term in ["xterm-araras", "xterm-256color", "tmux-256color"] {
 			if let Some(output) = ssh_term(hooked, &path, &scripts, &[("TERM", term)]) {
 				assert_eq!(output, format!("ssh-term={term}"), "{}", hooked.shell);
 			}
@@ -274,13 +277,13 @@ fn nu_terms(scripts: &[&str], env: &[(&str, &str)]) -> Option<String> {
 
 #[test]
 fn nushell_lends_ssh_a_common_term_under_either_name_beside_an_older_script() {
-	for term in ["xterm-pica", "xterm-poopterm"] {
+	for term in ["xterm-arara", "xterm-poopterm"] {
 		for order in NU.orders() {
 			if let Some(terms) = nu_terms(&order, &[("TERM", term)]) {
 				assert_eq!(terms, format!("xterm-256color {term}"), "loading {order:?}");
 			}
 		}
-		for keep in ["PICA_SSH_KEEP_TERM", "POOPTERM_SSH_KEEP_TERM"] {
+		for keep in ["ARARA_SSH_KEEP_TERM", "POOPTERM_SSH_KEEP_TERM"] {
 			if let Some(terms) = nu_terms(&[NU.today], &[("TERM", term), (keep, "1")]) {
 				assert_eq!(terms, format!("{term} {term}"), "with {keep}");
 			}
