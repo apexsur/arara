@@ -1,12 +1,12 @@
 //! Benchmarks over a corpus of real-world workloads.
 //!
-//! `poopterm --benchmark` feeds every workload through the parser and
+//! `ara --benchmark` feeds every workload through the parser and
 //! terminal, with and without rendering frames, several times, and prints
 //! the median MB/s with its spread. It needs no window, so it is also the
 //! training run for profile-guided optimization. Other stages send the same
-//! bytes through a real PTY, Poopterm's own PTY pipeline, or (`--terminal`)
+//! bytes through a real PTY, Arara's own PTY pipeline, or (`--terminal`)
 //! whatever terminal it runs in, so every terminal is measured on identical
-//! input. `poopterm --bench-corpus NAME` prints a workload's bytes.
+//! input. `ara --bench-corpus NAME` prints a workload's bytes.
 pub(crate) mod ceiling;
 #[cfg(test)]
 mod ceiling_tests;
@@ -146,7 +146,7 @@ fn fonts() -> FontSet {
 /// A terminal of `size` whose history is full, as after real use: costs
 /// that grow with history (copying it, say) show up only when there is some.
 pub(crate) fn primed(size: Size) -> Term {
-	let theme = Theme::from_kind(ThemeKind::Poop);
+	let theme = Theme::from_kind(ThemeKind::Arara);
 	let mut term = Term::new(size.cols, size.rows, theme, "/".into());
 	(term.cell_width, term.cell_height) = CELL;
 	let line = format!("{}\r\n", "x".repeat(size.cols / 2));
@@ -165,7 +165,7 @@ pub(crate) fn measure(
 	feed_by: Feed,
 	mut fonts: Option<&mut FontSet>,
 ) -> f64 {
-	let theme = Theme::from_kind(ThemeKind::Poop);
+	let theme = Theme::from_kind(ThemeKind::Arara);
 	let mut term = primed(size);
 	let mut parser = Parser::new();
 	let mut frame = Frame::default();
@@ -232,7 +232,7 @@ fn selected(options: &Options) -> impl Iterator<Item = &'static Workload> + '_ {
 	})
 }
 
-/// `poopterm --benchmark [--mib N] [--size COLSxROWS] [--only a,b] [--read BYTES]
+/// `ara --benchmark [--mib N] [--size COLSxROWS] [--only a,b] [--read BYTES]
 /// [--frame-every BYTES] [--repeat N] [--stages LIST] [--terminal] [--no-render]
 /// [--markdown] [--list]`
 pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<(), Box<dyn Error>> {
@@ -293,7 +293,7 @@ fn benchmark(
 	}
 	Ok(table)
 }
-/// `poopterm --bench-corpus NAME [--mib N | --kib N] [--size COLSxROWS]`: the bytes of one workload.
+/// `ara --bench-corpus NAME [--mib N | --kib N] [--size COLSxROWS]`: the bytes of one workload.
 pub(crate) fn print_corpus(mut args: impl Iterator<Item = String>) -> Result<(), Box<dyn Error>> {
 	let name = args
 		.next()
@@ -311,7 +311,7 @@ mod tests {
 
 	/// Parser and terminal only, every workload. Run with
 	/// `cargo test --release -- --ignored --nocapture parser_throughput`;
-	/// `poopterm --benchmark` reports the same plus rendering.
+	/// `ara --benchmark` reports the same plus rendering.
 	#[test]
 	#[ignore = "benchmark; run explicitly in release mode"]
 	fn parser_throughput() {
@@ -486,7 +486,7 @@ mod tests {
 		);
 	}
 
-	/// A quick benchmark of `log` through Poopterm's own terminal on a PTY
+	/// A quick benchmark of `log` through Arara's own terminal on a PTY
 	/// of 93×27, with `more` options.
 	fn in_a_terminal(more: &[&str]) -> (table::Table, terminal::tests::Emulator) {
 		let pid = Some(std::process::id());
@@ -555,7 +555,7 @@ mod tests {
 		let (table, emulator) = in_a_terminal(&[]);
 		assert!(table.title.contains(", 93x27, 16 KiB"), "{}", table.title);
 		let version = env!("CARGO_PKG_VERSION");
-		assert_eq!(table.notes[0], format!("measured in poopterm {version}"));
+		assert_eq!(table.notes[0], format!("measured in arara {version}"));
 		assert_eq!(
 			table.columns,
 			["pty", "pty raw", "terminal", "terminal raw"]
@@ -625,7 +625,7 @@ mod tests {
 	/// The cursor column at each frame drawn while `len` bytes arrive in
 	/// reads of `read`.
 	fn frames(len: usize, read: usize, frame_every: usize) -> Vec<usize> {
-		let theme = Theme::from_kind(ThemeKind::Poop);
+		let theme = Theme::from_kind(ThemeKind::Arara);
 		let mut term = Term::new(30, 4, theme, "/".into());
 		let mut drawn = Vec::new();
 		let data = vec![b'x'; len];
@@ -652,7 +652,7 @@ mod tests {
 
 	#[test]
 	fn replies_are_dropped_after_every_read() {
-		let theme = Theme::from_kind(ThemeKind::Poop);
+		let theme = Theme::from_kind(ThemeKind::Arara);
 		let mut term = Term::new(30, 4, theme, "/".into());
 		let feed_once = Feed {
 			read: 4,
@@ -679,7 +679,7 @@ mod tests {
 		{
 			let data = workload.build(8 << 10, size);
 			let screen = |read| {
-				let theme = Theme::from_kind(ThemeKind::Poop);
+				let theme = Theme::from_kind(ThemeKind::Arara);
 				let mut term = Term::new(size.cols, size.rows, theme, "/".into());
 				let mut parser = Parser::new();
 				feed(
@@ -846,9 +846,7 @@ mod option_tests {
 		let markdown = table.render(Style::Markdown);
 		let version = env!("CARGO_PKG_VERSION");
 		assert!(
-			markdown.starts_with(&format!(
-				"**poopterm {version}, 120x40, 4 KiB per workload**"
-			)),
+			markdown.starts_with(&format!("**arara {version}, 120x40, 4 KiB per workload**")),
 			"{markdown}"
 		);
 		assert!(

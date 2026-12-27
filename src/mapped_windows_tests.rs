@@ -4,7 +4,7 @@ use super::Mapped;
 use std::io;
 
 fn scratch(name: &str, bytes: &[u8]) -> std::path::PathBuf {
-	let path = std::env::temp_dir().join(format!("poopterm-mapped-{}-{name}", std::process::id()));
+	let path = std::env::temp_dir().join(format!("arara-mapped-{}-{name}", std::process::id()));
 	std::fs::write(&path, bytes).unwrap();
 	path
 }
@@ -25,7 +25,7 @@ fn empty_missing_and_directory_paths_are_refused() {
 		Mapped::open(&empty).err().expect("empty refused").kind(),
 		io::ErrorKind::InvalidInput
 	);
-	let missing = std::env::temp_dir().join("poopterm-mapped-no-such-file.bin");
+	let missing = std::env::temp_dir().join("arara-mapped-no-such-file.bin");
 	assert!(Mapped::open(&missing).is_err());
 	assert_eq!(
 		Mapped::open(&std::env::temp_dir())
@@ -93,7 +93,7 @@ fn a_file_bigger_than_a_megabyte_maps_whole() {
 
 #[test]
 fn a_mapping_outlives_its_deleted_directory() {
-	let dir = std::env::temp_dir().join(format!("poopterm-mapped-dir-{}", std::process::id()));
+	let dir = std::env::temp_dir().join(format!("arara-mapped-dir-{}", std::process::id()));
 	std::fs::create_dir_all(&dir).unwrap();
 	let path = dir.join("font.bin");
 	std::fs::write(&path, b"kept alive").unwrap();
@@ -173,8 +173,8 @@ fn a_mapping_keeps_its_length_when_the_file_grows_after_it() {
 
 #[test]
 fn a_mapping_keeps_reading_after_its_directory_is_renamed() {
-	let dir = std::env::temp_dir().join(format!("poopterm-mapped-renamed-{}", std::process::id()));
-	let moved = std::env::temp_dir().join(format!("poopterm-mapped-moved-{}", std::process::id()));
+	let dir = std::env::temp_dir().join(format!("arara-mapped-renamed-{}", std::process::id()));
+	let moved = std::env::temp_dir().join(format!("arara-mapped-moved-{}", std::process::id()));
 	let _ = std::fs::remove_dir_all(&dir);
 	let _ = std::fs::remove_dir_all(&moved);
 	std::fs::create_dir_all(&dir).unwrap();

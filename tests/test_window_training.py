@@ -88,7 +88,7 @@ class Session(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.folder = Path(temporary.name).resolve() / 'my build'
         self.folder.mkdir()
-        self.binary = self.program('poopterm', TERMINAL)
+        self.binary = self.program('arara', TERMINAL)
         self.program('Xvfb', XVFB)
         self.env = {'PATH': f"{self.folder}:{os.environ['PATH']}", 'LLVM_PROFILE_FILE': '/profiles/%p', 'HOME': '/home/someone',
                     'WAYLAND_DISPLAY': 'wayland-1', 'DISPLAY': ':0', 'XDG_CONFIG_HOME': '/home/someone/.config'}
@@ -144,7 +144,7 @@ class Session(unittest.TestCase):
         self.assertEqual(around['DISPLAY'], ':77')
         self.assertNotIn('someone', ' '.join(around.values()))
         home = Path(around['HOME'])
-        for name in ['XDG_RUNTIME_DIR', 'POOPTERM_CONFIG', 'SHELL']:
+        for name in ['XDG_RUNTIME_DIR', 'ARARA_CONFIG', 'SHELL']:
             self.assertEqual(Path(around[name]).parent, home)
         self.assertIn(str(home), around['DBUS_SESSION_BUS_ADDRESS'])
         self.assertEqual(Path(around['cwd']).resolve(), home.resolve())
@@ -157,19 +157,19 @@ class Session(unittest.TestCase):
     def test_the_renderer_and_its_driver_are_chosen(self):
         self.session('gpu', '/drivers/lvp.json')
         around = self.environment()
-        self.assertEqual((around['POOPTERM_RENDERER'], around['VK_DRIVER_FILES']), ('gpu', '/drivers/lvp.json'))
+        self.assertEqual((around['ARARA_RENDERER'], around['VK_DRIVER_FILES']), ('gpu', '/drivers/lvp.json'))
         (self.folder / 'end').unlink()
         self.session()
-        self.assertEqual(self.environment()['POOPTERM_RENDERER'], 'software')
+        self.assertEqual(self.environment()['ARARA_RENDERER'], 'software')
         self.assertNotIn('VK_DRIVER_FILES', self.environment())
 
     def test_a_binary_named_from_here_is_found_from_the_session(self):
         before = os.getcwd()
         self.addCleanup(os.chdir, before)
-        # With a folder in its name, as `target/release/poopterm`: a bare one
+        # With a folder in its name, as `target/release/ara`: a bare one
         # would be looked up in PATH.
         os.chdir(self.folder.parent)
-        self.binary = Path(self.folder.name, 'poopterm')
+        self.binary = Path(self.folder.name, 'arara')
         self.session()
         self.assertTrue((self.folder / 'shown').exists())
 
@@ -249,11 +249,11 @@ class Surroundings(unittest.TestCase):
         return window_training.surroundings(env, self.HOME, ':5', 'software', driver)
 
     def test_only_what_it_needs_to_run_is_passed_on(self):
-        env = {'PATH': '/bin', 'LD_LIBRARY_PATH': '/lib', 'POOPTERM_FONT': '/mine.ttf', 'POOPTERM_THEME': 'nord', 'SHELL': '/bin/fish'}
+        env = {'PATH': '/bin', 'LD_LIBRARY_PATH': '/lib', 'ARARA_FONT': '/mine.ttf', 'ARARA_THEME': 'nord', 'SHELL': '/bin/fish'}
         around = self.around(env)
         self.assertEqual((around['PATH'], around['LD_LIBRARY_PATH']), ('/bin', '/lib'))
-        self.assertNotIn('POOPTERM_FONT', around)
-        self.assertNotIn('POOPTERM_THEME', around)
+        self.assertNotIn('ARARA_FONT', around)
+        self.assertNotIn('ARARA_THEME', around)
         self.assertEqual(around['SHELL'], str(self.HOME / 'shell'))
 
     def test_what_is_not_set_is_not_made_up(self):
@@ -298,9 +298,9 @@ class Needs(unittest.TestCase):
         for driver, renderers in [(None, ['software']), ('/lvp.json', ['software', 'gpu'])]:
             window_training.software_gpu = lambda driver=driver: driver
             runs = []
-            trained = window_training.train('poopterm', {}, None, lambda *run, runs=runs: runs.append(run))
+            trained = window_training.train('arara', {}, None, lambda *run, runs=runs: runs.append(run))
             self.assertEqual(trained, renderers)
-            self.assertEqual(runs, [('poopterm', renderer, {}, None, driver) for renderer in renderers])
+            self.assertEqual(runs, [('arara', renderer, {}, None, driver) for renderer in renderers])
 
 
 KEYS = {b'space': 65, b'Control_L': 37, b'Shift_L': 50, b'c': 54}

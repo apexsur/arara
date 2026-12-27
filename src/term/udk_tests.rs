@@ -9,7 +9,7 @@ use crate::{
 use winit::keyboard::{Key, NamedKey};
 
 fn terminal() -> Term {
-	Term::new(10, 3, Theme::from_kind(ThemeKind::Poop), "/".into())
+	Term::new(10, 3, Theme::from_kind(ThemeKind::Arara), "/".into())
 }
 
 fn feed(term: &mut Term, bytes: &[u8]) {

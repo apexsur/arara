@@ -117,4 +117,4 @@
 #define HAVE_ISNAN 1
 #define HAVE_DIRFD 1
 #define HAVE_FLOCK 1
-#define MODIFIED_BY "Poopterm"
+#define MODIFIED_BY "Arara"

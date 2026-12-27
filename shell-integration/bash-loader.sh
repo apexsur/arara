@@ -1,6 +1,6 @@
 # Loaded by bash --rcfile. Read the usual login startup files before hooks.
 # --rcfile is ignored by bash -l, so this interactive shell loads them here.
-unset POOPTERM_BASH_RCFILE
+unset ARARA_BASH_RCFILE
 if [[ -r /etc/profile ]]; then
 	source /etc/profile
 fi

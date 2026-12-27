@@ -1,20 +1,20 @@
 #!/bin/sh
-# Builds Poopterm for iPhone and iPad devices as an IPA, ready to sign and
+# Builds Arara for iPhone and iPad devices as an IPA, ready to sign and
 # install (a sideloading tool, or Xcode with your team, signs it):
 #
-#   ios/bundle-ipa.sh            # target/ios/Poopterm.ipa
+#   ios/bundle-ipa.sh            # target/ios/Arara.ipa
 #
 # The app carries its bundled command frameworks (ios/commands) and the base
 # packages of ios/packages, so they work from the first launch, signed with
 # the app; packages installed later with `pkg` need the JIT a debugger gives. Its
 # icon is assets/icon.icon, compiled by actool, light and dark; each port's
-# license sits in Poopterm.app/licenses/<package>.
+# license sits in Arara.app/licenses/<package>.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/.." && pwd)
 cd "$root"
 out=target/ios
-app="$out/Payload/Poopterm.app"
+app="$out/Payload/Arara.app"
 
 # The app's minimum iOS, for Rust and the C its crates compile (mimalloc's
 # optimised code needs what older targets lack).
@@ -24,18 +24,18 @@ export IPHONEOS_DEPLOYMENT_TARGET=17.0
 python3 -I "$here/ports/fetch.py"
 cargo build --release --target aarch64-apple-ios
 # CI restores the commands and packages from a cache keyed on everything they
-# are built from, and only then sets POOPTERM_REUSE_PORTS=1.
-if [ "${POOPTERM_REUSE_PORTS:-}" = 1 ] && [ -d target/ios-commands/iphoneos ] && [ -f target/ios-packages/iphoneos/base ]; then
+# are built from, and only then sets ARARA_REUSE_PORTS=1.
+if [ "${ARARA_REUSE_PORTS:-}" = 1 ] && [ -d target/ios-commands/iphoneos ] && [ -f target/ios-packages/iphoneos/base ]; then
 	echo "reusing the built commands and packages" >&2
 else
 	"$here/commands/build.sh" iphoneos
 	"$here/packages/build.sh" iphoneos
 fi
 
-rm -rf "$out/Payload" "$out/Poopterm.ipa" "$out/icon"
+rm -rf "$out/Payload" "$out/Arara.ipa" "$out/icon"
 mkdir -p "$app/Frameworks" "$app/licenses" "$out/icon"
 "$here/terminfo.sh" "$app/terminfo" >/dev/null
-cp target/aarch64-apple-ios/release/poopterm "$app/Poopterm"
+cp target/aarch64-apple-ios/release/ara "$app/Arara"
 embed_command() {
 	command=$1
 	name=$(basename "$command")
@@ -76,7 +76,7 @@ for package in target/ios-packages/work-iphoneos/*/; do
 	for command in "$package"bin/*; do
 		embed_command "$command"
 	done
-	# Its data (tcc's headers, FIGlet's fonts): Poopterm.app/<folder>,
+	# Its data (tcc's headers, FIGlet's fonts): Arara.app/<folder>,
 	# where the shell points the program (DATA_DIRS in src/inproc).
 	for data in "$package"share/*/; do
 		[ -d "$data" ] && [ "$(basename "$data")" != doc ] || continue
@@ -100,6 +100,6 @@ plutil -replace CFBundleShortVersionString -string "$(sed -n 's/^version = "\(.*
 for framework in "$app"/Frameworks/*.framework; do
 	codesign --force --sign - "$framework" 2>/dev/null
 done
-codesign --force --sign - --entitlements "$here/Poopterm.entitlements" "$app" 2>/dev/null
-(cd "$out" && COPYFILE_DISABLE=1 zip -qr -X Poopterm.ipa Payload)
-echo "built $out/Poopterm.ipa: $(find "$app/Frameworks" -name '*.framework' -type d | wc -l | tr -d ' ') command frameworks, $(du -h "$out/Poopterm.ipa" | cut -f1)"
+codesign --force --sign - --entitlements "$here/Arara.entitlements" "$app" 2>/dev/null
+(cd "$out" && COPYFILE_DISABLE=1 zip -qr -X Arara.ipa Payload)
+echo "built $out/Arara.ipa: $(find "$app/Frameworks" -name '*.framework' -type d | wc -l | tr -d ' ') command frameworks, $(du -h "$out/Arara.ipa" | cut -f1)"

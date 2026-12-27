@@ -14,5 +14,5 @@ fn main() {
 	let manifest = fs::read_to_string("Cargo.toml").expect("read Cargo.toml");
 	let codename =
 		codename::package_codename(&manifest).expect("package metadata must define a codename");
-	println!("cargo:rustc-env=POOPTERM_CODENAME={codename}");
+	println!("cargo:rustc-env=ARARA_CODENAME={codename}");
 }

@@ -10,7 +10,7 @@ use crate::{
 const BRIGHT_BOLD: u8 = style::BOLD | style::BRIGHTENED;
 
 fn terminal() -> Term {
-	Term::new(8, 3, Theme::from_kind(ThemeKind::Poop), "/".into())
+	Term::new(8, 3, Theme::from_kind(ThemeKind::Arara), "/".into())
 }
 
 fn feed(term: &mut Term, bytes: &str) {

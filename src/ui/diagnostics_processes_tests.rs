@@ -179,10 +179,10 @@ fn a_cgroup_reports_the_use_it_knows() {
 fn delegation_says_where_the_shells_cgroups_are() {
 	assert_eq!(Delegation::Unsupported.line(), None);
 	assert_eq!(
-		Delegation::Tree("/user.slice/app-poopterm-terminal-1.scope".into())
+		Delegation::Tree("/user.slice/app-arara-terminal-1.scope".into())
 			.line()
 			.as_deref(),
-		Some("systemd scope /user.slice/app-poopterm-terminal-1.scope")
+		Some("systemd scope /user.slice/app-arara-terminal-1.scope")
 	);
 	assert_eq!(
 		Delegation::FallingBack.line().as_deref(),

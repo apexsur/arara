@@ -7,7 +7,7 @@ use crate::{
 };
 
 fn terminal() -> Term {
-	Term::new(10, 3, Theme::from_kind(ThemeKind::Poop), "/".into())
+	Term::new(10, 3, Theme::from_kind(ThemeKind::Arara), "/".into())
 }
 
 fn replies(term: &mut Term, bytes: &[u8]) -> Vec<String> {
@@ -48,14 +48,14 @@ fn mode_2031_is_reported_and_starts_reset() -> Result<(), &'static str> {
 fn a_theme_change_reports_only_while_the_mode_is_set() -> Result<(), &'static str> {
 	let mut t = terminal();
 	let dark = t.color_scheme() == 1;
-	let mut theme = Theme::from_kind(ThemeKind::Poop);
+	let mut theme = Theme::from_kind(ThemeKind::Arara);
 	theme.bg = if dark { 0xff_ffff } else { 0x000000 };
 	t.set_theme(theme);
 	if !t.responses.is_empty() {
 		return Err("without mode 2031 a theme change is silent");
 	}
 	// A second theme change, with the mode on, flips the category back.
-	let mut theme = Theme::from_kind(ThemeKind::Poop);
+	let mut theme = Theme::from_kind(ThemeKind::Arara);
 	theme.bg = if dark { 0x000000 } else { 0xff_ffff };
 	Parser::new().advance(&mut t, b"\x1b[?2031h");
 	let _ = replies(&mut t, b"");
@@ -106,7 +106,7 @@ fn the_report_uses_c1_when_asked() -> Result<(), &'static str> {
 fn a_theme_change_with_the_mode_off_is_silent_and_keeps_the_mode_off() -> Result<(), &'static str> {
 	let mut t = terminal();
 	let dark = t.color_scheme() == 1;
-	let mut theme = Theme::from_kind(ThemeKind::Poop);
+	let mut theme = Theme::from_kind(ThemeKind::Arara);
 	theme.bg = if dark { 0xff_ffff } else { 0x000000 };
 	t.set_theme(theme);
 	if !t.responses.is_empty() {
@@ -127,7 +127,7 @@ fn a_program_set_background_is_not_overridden_by_the_theme() -> Result<(), &'sta
 	let scheme = t.color_scheme();
 	Parser::new().advance(&mut t, b"\x1b[?2031h");
 	let _ = replies(&mut t, b"");
-	let mut theme = Theme::from_kind(ThemeKind::Poop);
+	let mut theme = Theme::from_kind(ThemeKind::Arara);
 	theme.bg = 0x000000;
 	t.set_theme(theme);
 	if t.default_bg != set || t.color_scheme() != scheme {
@@ -145,7 +145,7 @@ fn every_crossing_reports_once() -> Result<(), &'static str> {
 	t.default_bg = 0x000000;
 	t.theme_bg = 0x000000;
 	Parser::new().advance(&mut t, b"\x1b[?2031h");
-	let mut theme = Theme::from_kind(ThemeKind::Poop);
+	let mut theme = Theme::from_kind(ThemeKind::Arara);
 	theme.bg = 0xff_ffff;
 	t.set_theme(theme);
 	theme.bg = 0x000000;
@@ -164,7 +164,7 @@ fn resetting_the_mode_stops_the_reports() -> Result<(), &'static str> {
 	let mut t = terminal();
 	t.default_bg = 0x000000;
 	Parser::new().advance(&mut t, b"\x1b[?2031h\x1b[?2031l");
-	let mut theme = Theme::from_kind(ThemeKind::Poop);
+	let mut theme = Theme::from_kind(ThemeKind::Arara);
 	theme.bg = 0xff_ffff;
 	t.set_theme(theme);
 	if !t.responses.is_empty() {
@@ -177,7 +177,7 @@ fn resetting_the_mode_stops_the_reports() -> Result<(), &'static str> {
 fn a_hard_reset_turns_the_reports_off() -> Result<(), &'static str> {
 	let mut t = terminal();
 	Parser::new().advance(&mut t, b"\x1b[?2031h\x1bc");
-	let mut theme = Theme::from_kind(ThemeKind::Poop);
+	let mut theme = Theme::from_kind(ThemeKind::Arara);
 	theme.bg = 0x000000;
 	t.set_theme(theme);
 	if !t.responses.is_empty() {

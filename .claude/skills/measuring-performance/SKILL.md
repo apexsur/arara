@@ -1,6 +1,6 @@
 ---
 name: measuring-performance
-description: Use when making or reviewing a change meant to make Poopterm faster (parser, SIMD, rendering, decoding, PTY), when a throughput regression is suspected, or before writing a perf(...) pull request title.
+description: Use when making or reviewing a change meant to make Arara faster (parser, SIMD, rendering, decoding, PTY), when a throughput regression is suspected, or before writing a perf(...) pull request title.
 ---
 
 # Measuring performance
@@ -11,20 +11,20 @@ gain is dropped, however clever. Full details: `docs/performance.md`.
 ## Workflow
 
 1. **Baseline first.** Build the unchanged code and keep the binary:
-   `cargo build --release && cp target/release/poopterm /tmp/poopterm-before`.
+   `cargo build --release && cp target/release/ara /tmp/arara-before`.
 2. **Pick the benchmark that isolates the change:**
 
 | Changed | Benchmark |
 |---------|-----------|
-| Parser, terminal state | `poopterm --benchmark --only <workloads>` (headless) or `cargo test --release -- --ignored --nocapture parser_throughput` |
-| Interactive paths (echo, prompts) | `poopterm --benchmark --kib 64 --read 16 --frame-every 64` |
+| Parser, terminal state | `ara --benchmark --only <workloads>` (headless) or `cargo test --release -- --ignored --nocapture parser_throughput` |
+| Interactive paths (echo, prompts) | `ara --benchmark --kib 64 --read 16 --frame-every 64` |
 | Rendering, damage | `highlight_rendering_throughput`; `--benchmark` with frames |
 | Inflate | `inflate_throughput` |
 | Fonts | `font_engine_speed`, `font_engine_stages` |
-| End to end, in a window | `poopterm --benchmark --terminal`, run inside the window |
-| PTY ceiling, reader and parser threads | `poopterm --benchmark --stages pty,pty-raw,pipeline,pipeline-raw` |
+| End to end, in a window | `ara --benchmark --terminal`, run inside the window |
+| PTY ceiling, reader and parser threads | `ara --benchmark --stages pty,pty-raw,pipeline,pipeline-raw` |
 
-   `poopterm --benchmark --list` lists the workloads. Report every workload,
+   `ara --benchmark --list` lists the workloads. Report every workload,
    not just the one that improved: a regression elsewhere counts.
 3. **Alternate builds** A B B A A B …, at least three runs each, on the same
    machine, and report medians with min–max. Noise is a few percent.
@@ -32,7 +32,7 @@ gain is dropped, however clever. Full details: `docs/performance.md`.
    builds; instruction counts barely vary between runs.
 5. **Profile to find work**, not to prove gains:
    `cargo build --profile profiling && perf record -e cycles:u --
-   ./target/profiling/poopterm --benchmark --only emoji && perf report --sort sym`
+   ./target/profiling/ara --benchmark --only emoji && perf report --sort sym`
    (callgrind when perf is unavailable).
 
 ## Safety and correctness come first

@@ -16,7 +16,7 @@ Closes #
 Delete what does not apply:
 - Performance: before and after numbers from the same machine (docs/performance.md).
 - Rendering: screenshots before and after, and partial redraws compared
-  with POOPTERM_FULL_REDRAW=1 (docs/testing.md#visual-checks).
+  with ARARA_FULL_REDRAW=1 (docs/testing.md#visual-checks).
 - Escape sequences: the exact bytes, and the spec section they follow.
 -->
 

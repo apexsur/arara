@@ -15,13 +15,13 @@ struct World {
 	root: PathBuf,
 	files: BTreeMap<String, Vec<u8>>,
 	asked: RefCell<Vec<String>>,
-	/// Poopterm's own source for the platform, if it has one.
+	/// Arara's own source for the platform, if it has one.
 	default: Option<String>,
 }
 
 impl World {
 	fn new(name: &str) -> Self {
-		let root = std::env::temp_dir().join(format!("poopterm-pkgcmd-{name}-{}", std::process::id()));
+		let root = std::env::temp_dir().join(format!("arara-pkgcmd-{name}-{}", std::process::id()));
 		let _ = std::fs::remove_dir_all(&root);
 		Self {
 			root,
@@ -121,10 +121,9 @@ fn a_source_set_once_is_remembered_and_shown() {
 	assert_eq!((status, out.as_str()), (0, "1 package available\n"));
 }
 
-const OWN: &str =
-	"https://raw.githubusercontent.com/poopware-laboratories/poopterm/packages-index/ios-index";
+const OWN: &str = "https://raw.githubusercontent.com/apexsur/arara/packages-index/ios-index";
 
-/// A world whose platform has Poopterm's own packages (`OWN`), and a
+/// A world whose platform has Arara's own packages (`OWN`), and a
 /// server with one package there and another at `SOURCE`.
 fn with_a_default(name: &str) -> World {
 	let mut world = World::new(name);
@@ -135,7 +134,7 @@ fn with_a_default(name: &str) -> World {
 }
 
 #[test]
-fn without_a_source_set_pkg_uses_poopterms_own() {
+fn without_a_source_set_pkg_uses_araras_own() {
 	let world = with_a_default("default");
 	assert_eq!(
 		world.pkg_from(&["source"], None),
@@ -195,7 +194,7 @@ fn source_default_needs_a_platform_with_packages() {
 	world.pkg_from(&["source", SOURCE], None);
 	let (out, status) = world.pkg_from(&["source", "default"], None);
 	assert_eq!(status, 1);
-	assert!(out.contains("no packages of Poopterm's own"), "{out}");
+	assert!(out.contains("no packages of Arara's own"), "{out}");
 	assert_eq!(
 		world.pkg_from(&["source"], None),
 		(format!("{SOURCE}\n"), 0),

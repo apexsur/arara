@@ -1,7 +1,7 @@
 //! The presenter against the system's libxcb and a running X server:
 //! frames put in a window of our own, through shared memory and through
 //! `PutImage` requests, read back with `GetImage`. Skipped without
-//! `DISPLAY`, unless `POOPTERM_REQUIRE_X11` is set, as in CI (Xvfb).
+//! `DISPLAY`, unless `ARARA_REQUIRE_X11` is set, as in CI (Xvfb).
 use super::client::{Client, Connection, Cookie, Extension, ExtensionReply};
 use super::presenter::{Presented, Presenter};
 use crate::sys::dl::Library;
@@ -105,9 +105,9 @@ fn on_real_window<R>(
 	share: bool,
 	f: impl FnOnce(&mut Presenter, &dyn Fn() -> Vec<u32>) -> R,
 ) -> Option<R> {
-	let required = std::env::var_os("POOPTERM_REQUIRE_X11").is_some();
+	let required = std::env::var_os("ARARA_REQUIRE_X11").is_some();
 	if std::env::var_os("DISPLAY").is_none() {
-		assert!(!required, "POOPTERM_REQUIRE_X11 is set, but DISPLAY is not");
+		assert!(!required, "ARARA_REQUIRE_X11 is set, but DISPLAY is not");
 		return None;
 	}
 	let extra = extra();

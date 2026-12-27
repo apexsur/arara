@@ -25,7 +25,7 @@ done
 
 level=
 if [ "$(uname -s)" = Darwin ] && [ -z "${CI:-}" ] && [ -z "${DESTDIR:-}" ] &&
-	[ "${POOPTERM_PORTABLE:-0}" != 1 ] && [ -n "$host" ] && [ "$target" = "$host" ]; then
+	[ "${ARARA_PORTABLE:-0}" != 1 ] && [ -n "$host" ] && [ "$target" = "$host" ]; then
 	level=-Ctarget-cpu=native
 elif [ "${RUSTFLAGS+x}${CARGO_ENCODED_RUSTFLAGS+x}" ]; then
 	case $target in

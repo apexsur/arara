@@ -3,7 +3,7 @@ Third-party notices
 
 Catppuccin color palette
 -----------------------
-Poopterm includes color values adapted from the Catppuccin palette:
+Arara includes color values adapted from the Catppuccin palette:
 https://github.com/catppuccin/palette
 
 MIT License
@@ -31,7 +31,7 @@ SOFTWARE.
 
 Nord color palette
 ------------------
-Poopterm includes colors adapted from the Nord palette:
+Arara includes colors adapted from the Nord palette:
 https://github.com/nordtheme/nord
 
 MIT License (MIT)
@@ -58,7 +58,7 @@ SOFTWARE.
 
 Rosé Pine color palette
 -----------------------
-Poopterm includes colors adapted from the Rosé Pine palette:
+Arara includes colors adapted from the Rosé Pine palette:
 https://github.com/rose-pine/rose-pine-palette
 
 MIT License
@@ -86,7 +86,7 @@ SOFTWARE.
 
 Dracula color palette
 ---------------------
-Poopterm includes color values adapted from the Dracula and Alucard palettes:
+Arara includes color values adapted from the Dracula and Alucard palettes:
 https://github.com/dracula/spec
 
 MIT License
@@ -114,7 +114,7 @@ SOFTWARE.
 
 Gruvbox color palette
 ---------------------
-Poopterm includes color values adapted from the Gruvbox palette:
+Arara includes color values adapted from the Gruvbox palette:
 https://github.com/morhetz/gruvbox
 
 The project has no license file: its README and package.json declare the MIT
@@ -145,7 +145,7 @@ SOFTWARE.
 
 Bark color scheme
 -----------------
-Poopterm includes colors adapted from the bark color scheme:
+Arara includes colors adapted from the bark color scheme:
 https://github.com/if-not-nil/bark
 
 prod. lung notification
@@ -157,7 +157,7 @@ or "contributors: ..." or whatever
 
 Tokyo Night color theme
 -----------------------
-Poopterm includes color values adapted from the Tokyo Night theme:
+Arara includes color values adapted from the Tokyo Night theme:
 https://github.com/enkia/tokyo-night-vscode-theme
 
 MIT License
@@ -185,7 +185,7 @@ SOFTWARE.
 
 Solarized color theme
 ---------------------
-Poopterm includes color values adapted from the Solarized theme:
+Arara includes color values adapted from the Solarized theme:
 https://github.com/altercation/solarized
 
 MIT License
@@ -213,7 +213,7 @@ SOFTWARE.
 
 One Dark color theme
 --------------------
-Poopterm includes color values adapted from the One Dark theme:
+Arara includes color values adapted from the One Dark theme:
 https://github.com/joshdick/onedark.vim
 
 MIT License
@@ -241,7 +241,7 @@ SOFTWARE.
 
 One Half color theme
 --------------------
-Poopterm includes color values adapted from the One Half theme:
+Arara includes color values adapted from the One Half theme:
 https://github.com/sonph/onehalf
 
 MIT License
@@ -269,7 +269,7 @@ SOFTWARE.
 
 Kanagawa color theme
 --------------------
-Poopterm includes color values adapted from the Kanagawa theme:
+Arara includes color values adapted from the Kanagawa theme:
 https://github.com/rebelot/kanagawa.nvim
 
 MIT License
@@ -297,7 +297,7 @@ SOFTWARE.
 
 Everforest color theme
 ----------------------
-Poopterm includes color values adapted from the Everforest theme:
+Arara includes color values adapted from the Everforest theme:
 https://github.com/sainnhe/everforest
 
 MIT License
@@ -325,7 +325,7 @@ SOFTWARE.
 
 Ayu color theme
 ---------------
-Poopterm includes color values adapted from the Ayu theme:
+Arara includes color values adapted from the Ayu theme:
 https://github.com/ayu-theme/vscode-ayu
 https://github.com/ayu-theme/ayu-colors
 
@@ -355,7 +355,7 @@ SOFTWARE.
 
 Sonokai color theme
 -------------------
-Poopterm includes color values adapted from the Sonokai theme:
+Arara includes color values adapted from the Sonokai theme:
 https://github.com/sainnhe/sonokai
 
 MIT License
@@ -383,7 +383,7 @@ SOFTWARE.
 
 Night Owl color theme
 ---------------------
-Poopterm includes color values adapted from the Night Owl theme:
+Arara includes color values adapted from the Night Owl theme:
 https://github.com/sdras/night-owl-vscode-theme
 
 MIT License

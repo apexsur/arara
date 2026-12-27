@@ -13,7 +13,7 @@ pub(crate) fn set_app_id(id: String) {
 	let _ = APP_ID.set(id);
 }
 
-/// The app id windows get: the one set, or `poopterm`.
+/// The app id windows get: the one set, or `arara`.
 #[cfg(any(
 	target_os = "linux",
 	target_os = "dragonfly",
@@ -22,11 +22,11 @@ pub(crate) fn set_app_id(id: String) {
 	target_os = "openbsd"
 ))]
 fn app_id() -> &'static str {
-	APP_ID.get().map_or("poopterm", String::as_str)
+	APP_ID.get().map_or("arara", String::as_str)
 }
 
-/// Tags windows with Wayland app_id and X11 WM_CLASS `poopterm`, or the
-/// `--app-id` given. Desktops match `poopterm` to `poopterm.desktop` for
+/// Tags windows with Wayland app_id and X11 WM_CLASS `arara`, or the
+/// `--app-id` given. Desktops match `arara` to `arara.desktop` for
 /// the window's icon, name, and dock pinning.
 #[cfg(any(
 	target_os = "linux",
@@ -111,8 +111,8 @@ mod tests {
 
 	// The only test that sets the app id, so the order below holds.
 	#[test]
-	fn windows_take_the_first_app_id_set_or_poopterm() {
-		assert_eq!(app_id(), "poopterm", "nothing set yet");
+	fn windows_take_the_first_app_id_set_or_arara() {
+		assert_eq!(app_id(), "arara", "nothing set yet");
 		set_app_id("dropdown".into());
 		assert_eq!(app_id(), "dropdown");
 		set_app_id("later".into());

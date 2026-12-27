@@ -393,7 +393,7 @@ fn drawing(api: u32) -> Described {
 
 /// An instance on `driver`, and its first device.
 fn open(driver: Driver) -> (Rc<super::instance::Instance>, RawPhysicalDevice) {
-	let instance = Rc::new(install(driver).create_instance(c"poopterm").unwrap());
+	let instance = Rc::new(install(driver).create_instance(c"arara").unwrap());
 	let physical = instance.physical_devices().unwrap()[0];
 	(instance, physical)
 }
@@ -626,7 +626,7 @@ fn the_instance_lives_until_its_last_device_is_destroyed() {
 	let devices = [drawing(api_version(1, 3)), drawing(api_version(1, 4))];
 	let instance = Rc::new(
 		install(with_devices(&devices))
-			.create_instance(c"poopterm")
+			.create_instance(c"arara")
 			.unwrap(),
 	);
 	let physical = instance.physical_devices().unwrap();

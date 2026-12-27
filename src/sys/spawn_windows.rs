@@ -456,10 +456,10 @@ mod tests {
 
 	#[test]
 	fn the_environment_block_ends_with_two_nuls_and_keeps_overrides() {
-		let command = Command::new("cmd.exe").env("POOPTERM_TEST", "kept");
+		let command = Command::new("cmd.exe").env("ARARA_TEST", "kept");
 		let block = environment_block(&command);
 		assert!(block.ends_with(&[0, 0]));
-		let entry: Vec<u16> = "POOPTERM_TEST=kept\0".encode_utf16().collect();
+		let entry: Vec<u16> = "ARARA_TEST=kept\0".encode_utf16().collect();
 		assert!(block.windows(entry.len()).any(|window| window == entry));
 	}
 
@@ -608,9 +608,7 @@ mod tests {
 
 	#[test]
 	fn an_ordinary_program_arguments_and_environment_validate() {
-		let command = Command::new("cmd.exe")
-			.arg("/d")
-			.env("POOPTERM_TEST", "kept");
+		let command = Command::new("cmd.exe").arg("/d").env("ARARA_TEST", "kept");
 		assert!(validate(&command).is_ok());
 	}
 
@@ -1069,7 +1067,7 @@ mod hardening_tests {
 	#[test]
 	fn contains_nul_only_finds_u16_zero() {
 		assert!(!contains_nul(&OsString::from("")));
-		assert!(!contains_nul(&OsString::from("poopterm")));
+		assert!(!contains_nul(&OsString::from("arara")));
 		assert!(!contains_nul(&OsString::from("é")));
 		assert!(contains_nul(&os(&[b'a' as u16, 0])));
 	}
@@ -1089,10 +1087,10 @@ mod hardening_tests {
 	fn environment_overrides_are_checked_under_their_names() {
 		let mut command = command("cmd.exe");
 		for index in 0..32 {
-			command = command.env(format!("POOPTERM_{index}"), "value");
+			command = command.env(format!("ARARA_{index}"), "value");
 		}
 		assert!(validate(&command).is_ok());
-		command = command.env("POOPTERM_BAD\0NAME", "value");
+		command = command.env("ARARA_BAD\0NAME", "value");
 		assert!(validate(&command).is_err());
 	}
 

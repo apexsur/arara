@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds zstd (https://github.com/facebook/zstd, BSD-3-Clause or GPL-2.0)
-# as a Poopterm command library: the zstd program and its library, its
+# as an Arara command library: the zstd program and its library, its
 # sources as they come, single-threaded (each command runs alone).
 #
 #   ios/packages/zstd/build.sh <iphonesimulator|iphoneos|macosx> <output>

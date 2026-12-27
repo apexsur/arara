@@ -3,7 +3,7 @@
 ## Measuring
 
 All benchmarks share one deterministic corpus (`src/bench/corpus.rs`) of
-what programs actually send a terminal; `poopterm --benchmark --list` shows
+what programs actually send a terminal; `ara --benchmark --list` shows
 it: build logs, colored compiler output with hyperlinks, `ls --color`,
 highlighted source, accented/Greek/Cyrillic prose, CJK, emoji with ZWJ
 sequences and combining marks, full-screen TUI redraws in synchronized
@@ -19,10 +19,10 @@ with history show up:
 
 ```sh
 cargo build --release
-./target/release/poopterm --benchmark                      # 16 MiB per workload, 120×40
-./target/release/poopterm --benchmark --mib 64 --only log,tui --size 200x50
-./target/release/poopterm --benchmark --kib 64 --read 16 --frame-every 64  # interactive
-./target/release/poopterm --benchmark --repeat 5 --markdown   # for a pull request
+./target/release/ara --benchmark                      # 16 MiB per workload, 120×40
+./target/release/ara --benchmark --mib 64 --only log,tui --size 200x50
+./target/release/ara --benchmark --kib 64 --read 16 --frame-every 64  # interactive
+./target/release/ara --benchmark --repeat 5 --markdown   # for a pull request
 ```
 
 Each stage of each workload runs once untimed on an eighth of its bytes,
@@ -41,7 +41,7 @@ device's goal. For images it counts only reading the escape strings, not
 decoding them. `parse` and `render` are headless: the parser fed from
 memory, then with frames drawn. `pty` is the kernel's
 ceiling: `cat` writes the workload through a real PTY at `--size` and
-nothing is parsed. `pipeline` sends the same bytes through Poopterm's own
+nothing is parsed. `pipeline` sends the same bytes through Arara's own
 reader thread, output queue and parser thread, as a window would, without
 drawing. Each comes cooked (the terminal's default settings, so the kernel
 turns `\n` into `\r\n`) and raw (`stty -opost`), so you can tell the
@@ -51,7 +51,7 @@ PTY ceiling in the same mode: those are kernel-bound, and a faster parser
 will not show there.
 
 ```sh
-./target/release/poopterm --benchmark --stages all --markdown
+./target/release/ara --benchmark --stages all --markdown
 ```
 
 `--read` sets the bytes per parser call (default 64 KiB, one PTY read) and
@@ -63,9 +63,9 @@ most writes.
 benchmark inside it with `--terminal`:
 
 ```sh
-./target/release/poopterm --benchmark --terminal                # 16 MiB × 3 runs per workload
-./target/release/poopterm --benchmark --terminal --mib 64 --repeat 5 --only log,emoji
-./target/release/poopterm --benchmark --terminal --markdown     # for a pull request
+./target/release/ara --benchmark --terminal                # 16 MiB × 3 runs per workload
+./target/release/ara --benchmark --terminal --mib 64 --repeat 5 --only log,emoji
+./target/release/ara --benchmark --terminal --markdown     # for a pull request
 ```
 
 It writes each workload to the terminal it runs in, cooked and raw, beside
@@ -86,7 +86,7 @@ processing on or off per mode, and everything restored afterwards, also
 after an error or Ctrl-C, which stops the run. The screen is cleared at the
 end, kitty images included. Every write, including the warm-up, ends on a
 whole escape sequence and UTF-8 character: a DA1 query that lands inside an
-unfinished `CSI` is answered by Poopterm and xterm, but dropped by kitty.
+unfinished `CSI` is answered by Arara and xterm, but dropped by kitty.
 
 A last note gives the terminal's resident memory (RSS) at the start and the
 end, and its peak (`VmHWM`, Linux only). The terminal is the first ancestor
@@ -94,11 +94,11 @@ not attached to the benchmark's own terminal; under tmux or screen that is
 the multiplexer's server. Compare memory only between runs with the same
 workloads, size and scrollback limit.
 
-**Frames and typing latency**, in Poopterm's own windows:
-`POOPTERM_FRAME_STATS=<file>` makes a run write its samples as JSON on
+**Frames and typing latency**, in Arara's own windows:
+`ARARA_FRAME_STATS=<file>` makes a run write its samples as JSON on
 exit (frame kinds, then every frame's paint, show and whole-frame time and
 every key-to-frame latency, in µs). Pick the renderer with
-`POOPTERM_RENDERER=software` or `gpu`, give the window a fixed size, and
+`ARARA_RENDERER=software` or `gpu`, give the window a fixed size, and
 have its shell paint full screens (waiting for a DA1 reply after each) or
 echo typed keys in raw mode. `scripts/bench-frames.py` does all of it on
 sway (windows floated and sized with `swaymsg`, keys typed with `wtype`),
@@ -106,8 +106,8 @@ alternating renderers and builds, and prints the medians of the run
 medians with their spread as a Markdown table:
 
 ```sh
-POOPTERM_RENDERER=gpu POOPTERM_FRAME_STATS=/tmp/gpu.json ./target/release/poopterm
-python3 scripts/bench-frames.py --runs 5 --binary /tmp/poopterm-before --binary target/release/poopterm
+ARARA_RENDERER=gpu ARARA_FRAME_STATS=/tmp/gpu.json ./target/release/ara
+python3 scripts/bench-frames.py --runs 5 --binary /tmp/arara-before --binary target/release/ara
 ```
 
 **Parser only**, without rendering: `cargo test --release -- --ignored
@@ -130,7 +130,7 @@ kernel.perf_event_paranoid=1 kernel.kptr_restrict=0`.
 
 ```sh
 cargo build --profile profiling
-perf record -e cycles:u -- ./target/profiling/poopterm --benchmark --only emoji
+perf record -e cycles:u -- ./target/profiling/ara --benchmark --only emoji
 perf report --sort sym
 ```
 
@@ -138,7 +138,7 @@ Where `perf` is unavailable, callgrind works on the same build (slower, but
 exact instruction counts):
 
 ```sh
-valgrind --tool=callgrind ./target/profiling/poopterm --benchmark --only kitty-png --mib 4 --no-render
+valgrind --tool=callgrind ./target/profiling/ara --benchmark --only kitty-png --mib 4 --no-render
 callgrind_annotate --inclusive=yes callgrind.out.<pid> | head -40
 ```
 
@@ -164,7 +164,7 @@ make pgo-clean-all   # forget the PGO and BOLT builds too
 make doctor          # the LLVM tools found and their versions; changes nothing
 ```
 
-Training has three parts. `poopterm --benchmark` needs no window and covers
+Training has three parts. `ara --benchmark` needs no window and covers
 every workload, the parser, terminal state and rendering (`PGO_MIB`, default
 8, sets its size). A second run feeds every workload in 16-byte reads with a
 frame every 64 bytes, so interactive paths (key echo, prompts, frequent
@@ -197,7 +197,7 @@ for a bug of Cortex-A53 CPUs (erratum 843419), which many phones and boards
 have, and refuses a binary that holds it. The release jobs run `scripts/pgo.py dist` in an Ubuntu
 22.04 container on a machine of that architecture
 (`scripts/package-deb-container.sh ARCH dist`). It instruments, trains and
-rebuilds, then puts the result at `target/release/poopterm`. It ships the
+rebuilds, then puts the result at `target/release/ara`. It ships the
 best build that worked and warns about the rest: PGO without BOLT if BOLT
 fails, a plain release build if PGO does. `target/pgo/manifest.json` records
 which one, with the tools' versions and the binary's hash, and the release
@@ -224,7 +224,7 @@ emoji −2.5%. Fed interactively (`--read 16 --frame-every 64`) it is 13%
 faster.
 
 Those runs predate BOLT and the window training. The whole pipeline on a Ryzen
-5 5600XT, in CPU cycles of Poopterm's own code (`perf stat` and `perf record`,
+5 5600XT, in CPU cycles of Arara's own code (`perf stat` and `perf record`,
 `cycles:u`, medians of seven alternating runs), against the PGO + BOLT build
 of 26.12.4, whose profile matched none of that code: fed interactively −12.6%,
 a frame in a window −8.3% drawn in software and −11% on the GPU (lavapipe's own
@@ -257,9 +257,9 @@ The instrumented and the optimized build must share every cargo profile
 setting (`strip`, `lto`, …): cargo hashes them into each symbol, a profile
 finds functions by symbol, and the compiler ignores one that matches nothing
 without a word. On Linux the script checks that the profile knows some of
-Poopterm's functions, says how many, and refuses it otherwise. From #75 until
+Arara's functions, says how many, and refuses it otherwise. From #75 until
 that check, the Linux builds kept symbols for BOLT in the optimized build
-only, so PGO reached none of Poopterm's own code.
+only, so PGO reached none of Arara's own code.
 
 Instrumentation works everywhere, CI VMs included, which have no LBR. On
 hardware with branch records, `scripts/pgo.py bolt --lbr` samples them with
@@ -279,7 +279,7 @@ workload, five runs each,
 median MB/s with the slowest and fastest run; the overall row is total
 bytes over total time.
 
-**Headless and through a PTY**, `poopterm --benchmark --stages all
+**Headless and through a PTY**, `ara --benchmark --stages all
 --repeat 5` at 120×40. `parse` feeds the parser from memory, `+render` adds
 a frame every MiB, `pty` is `cat` through a real PTY (the kernel's
 ceiling), and `+pipeline` is our reader and parser threads behind that PTY,
@@ -310,8 +310,8 @@ Kernel-bound (`+pipeline` at 90% or more of `pty`): cooked, log, compiler,
 ls, source, unicode, cjk, emoji, editor, progress, truecolor and shell;
 raw, kitty-rgba.
 
-**End to end in a window**, `poopterm --benchmark --terminal --repeat 5`
-as the shell of a Poopterm window (GPU renderer) of 86×42 cells, beside
+**End to end in a window**, `ara --benchmark --terminal --repeat 5`
+as the shell of an Arara window (GPU renderer) of 86×42 cells, beside
 the PTY ceiling measured in the same run. Its `pty raw` column predates the
 faster end-mark search and reads about 20% low: the reader timing the PTY
 stages spent half its time looking for the mark that ends the output.
@@ -343,7 +343,7 @@ kitty-rgba. Resident memory went from 67 to 143 MiB over the run.
 
 Cooked, as programs normally write, the kernel's newline translation sets
 the pace: text workloads arrive at 63–120 MB/s whatever the terminal does,
-and Poopterm reaches 90% of that ceiling on 13 of 17 workloads. Raw, the
+and Arara reaches 90% of that ceiling on 13 of 17 workloads. Raw, the
 parser is the limit again, and the window runs within a few percent of the
 headless pipeline (206 against 204 MB/s overall). Below 200 MB/s even
 headless are emoji, kitty-png, unicode and sixel; through the raw pipeline
@@ -354,12 +354,12 @@ end-mark search; with it fixed, `cat` raw reaches 430 MB/s.
 ### 26.10 results
 
 The same machine, plain release builds.
-**Headless** is `poopterm --benchmark --mib 16 --no-render` at 120×40,
+**Headless** is `ara --benchmark --mib 16 --no-render` at 120×40,
 starting from a full scrollback, median of 3 runs: first at 26.10.3 plus
 the synchronized-output and combining-mark changes below (`d48ebd6`), then
 at 26.10.42 with our own inflate (#57), and at 26.10.93 (after the
 regression recovery, runtime CPU dispatch and the emoji work). **End to end** is
-`scripts/bench-throughput.py --mib 16 --repeat 3` in a Poopterm window of
+`scripts/bench-throughput.py --mib 16 --repeat 3` in an Arara window of
 100×30 cells (median MB/s), at `d48ebd6` and again at 26.10.137 (the
 median of three alternated runs on sway, from the
 [mimalloc purge comparison](#eager-mimalloc-purging-2026-10-31)).
@@ -480,7 +480,7 @@ ranged 89–97 MB/s over the day).
 The TODO throughput work was implemented and validated with the parser and
 terminal equivalence tests: UTF-8 decoding and width handling for common
 ranges, scrollback row reuse, the empty-image fast path, and bounded parsing
-for common CSI sequences. Poopterm preserves incomplete UTF-8 input across
+for common CSI sequences. Arara preserves incomplete UTF-8 input across
 feeds, including when a multibyte character is split between reads.
 
 The PTY producer ceiling was measured on an Apple M4 with the discard-reader
@@ -707,7 +707,7 @@ so try it with a static binary there.
 `make`, `make install` and local PGO builds use `-Ctarget-cpu=native` on
 macOS. Rustc detects the processor and tunes dependencies as well as the
 terminal. CI, cross compilation, staged packages and `pgo.py dist` default
-to portable architecture builds; `POOPTERM_PORTABLE=1` opts out locally.
+to portable architecture builds; `ARARA_PORTABLE=1` opts out locally.
 Explicit `target-cpu` flags take precedence. This is a source-build policy,
 not compilation at app startup.
 
@@ -777,7 +777,7 @@ than measuring keyboard-to-pixel latency.
 Rejected tuning: a 16 KiB / 50 μs target improved default-settings ASCII
 241→270 MB/s but reduced grapheme throughput 225→199 MB/s. The 100 μs variant
 also added more post-flood reply delay. Those larger targets are not retained.
-This experiment compares Poopterm against itself; it does not establish a win
+This experiment compares Arara against itself; it does not establish a win
 over Ghostty. Ghostty still led the separately measured matching-history ASCII
 and common-width Unicode tests.
 
@@ -873,7 +873,7 @@ frame. Linux, Intel N-series (ADL-N) with its integrated GPU, sway,
 `JetBrainsMono Nerd Font Mono` 18 pt, release build. Five alternating runs
 per renderer, each a window floated and sized with `swaymsg`, whose shell
 paints 300 different full screens about 30 times a second, then echoes 40
-keys typed with `wtype` 120 ms apart; `POOPTERM_FRAME_STATS` samples, medians
+keys typed with `wtype` 120 ms apart; `ARARA_FRAME_STATS` samples, medians
 of the run medians with min–max, ms. Paint is software drawing, show is the
 GPU's recording, upload, submission and presentation (or the software
 presenter), frame is all of `draw`; latency runs from the key event to the
@@ -1005,7 +1005,7 @@ and resident memory at the end of each workload, MiB:
 
 The parser still bounds floods, so both renderers stay within a few
 percent; the GPU path holds 40–50 MiB more, mostly the Vulkan driver's.
-Headless (`poopterm --benchmark`, 120×40, five runs) is unchanged by the
+Headless (`ara --benchmark`, 120×40, five runs) is unchanged by the
 renderer: 253 (251–254) MB/s overall.
 
 ## Transparent huge pages off (2026-11-10)
@@ -1033,7 +1033,7 @@ Linux, Intel N-series (ADL-N), sway, THP `[always]`, release builds of
 | private after `ESC [3J` | 34.1–37.3 | 16.7–17.2 | 42.7–45.5 | 23.5–24.5 |
 | anonymous huge pages | 12–44 | 0 | 12–44 | 0 |
 
-Headless, `poopterm --benchmark --repeat 5` (120×40, 16 MiB a workload),
+Headless, `ara --benchmark --repeat 5` (120×40, 16 MiB a workload),
 three runs each alternated, medians across runs with min–max, MB/s. Peak
 RSS 56 MiB on `main`, 45 MiB with the change, in every run:
 

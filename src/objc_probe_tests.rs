@@ -146,7 +146,7 @@ fn probe() -> Class {
 				c"c@:Cd{Six=QQQQQQ}qf{Quad=dddd}",
 			),
 		];
-		register(c"PooptermProbe", &methods).raw() as usize
+		register(c"AraraProbe", &methods).raw() as usize
 	});
 	class_named(raw)
 }
@@ -156,7 +156,7 @@ fn refusing() -> Class {
 	static REFUSING: OnceLock<usize> = OnceLock::new();
 	let raw = *REFUSING.get_or_init(|| {
 		register(
-			c"PooptermRefusing",
+			c"AraraRefusing",
 			&[(c"init", refuse as *const c_void, c"@@:")],
 		)
 		.raw() as usize
@@ -179,7 +179,7 @@ fn silent_object() -> Object {
 			(c"localizedDescription", silent as *const c_void, c"@@:"),
 			(c"UTF8String", silent as *const c_void, c"r*@:"),
 		];
-		register(c"PooptermSilent", &methods).raw() as usize
+		register(c"AraraSilent", &methods).raw() as usize
 	});
 	// SAFETY: a subclass of `NSObject`, whose `init` is `NSObject`'s.
 	unsafe { class_named(raw).instance() }.unwrap()
@@ -325,7 +325,7 @@ fn six_arguments_with_structures_by_value_arrive_whole() {
 fn an_object_answers_for_the_methods_its_class_was_given_and_no_others() {
 	// The class registered is the one looked up by its name.
 	let registered = probe();
-	assert_eq!(class(c"PooptermProbe"), Ok(registered));
+	assert_eq!(class(c"AraraProbe"), Ok(registered));
 	let object = probed();
 	assert!(object.responds(c"six:b:c:d:e:f:"));
 	assert!(object.responds(c"description"));
@@ -495,7 +495,7 @@ fn an_error_s_own_description_comes_back_exactly_in_any_script() {
 	// `NSInteger` and that dictionary, returning an autoreleased error.
 	let described = unsafe {
 		let info: Raw = dictionary.send(c"dictionaryWithObject:forKey:", (value.raw(), key.raw()));
-		let domain = super::string("Poopterm").unwrap();
+		let domain = super::string("Arara").unwrap();
 		let made: Raw = error.send(
 			c"errorWithDomain:code:userInfo:",
 			(domain.raw(), -1isize, info),

@@ -67,7 +67,7 @@ pub(crate) const GPU_API: &str = if cfg!(target_vendor = "apple") {
 /// Why the main window is drawn in software.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Reason {
-	/// `renderer = "software"`, or `POOPTERM_RENDERER`.
+	/// `renderer = "software"`, or `ARARA_RENDERER`.
 	Asked,
 	/// No GPU renderer for this platform or kind of window yet.
 	Unsupported,
@@ -85,7 +85,7 @@ pub(crate) enum Reason {
 impl Reason {
 	fn describe(&self) -> String {
 		clean(&match self {
-			Self::Asked => "renderer = \"software\" in config.toml or POOPTERM_RENDERER".into(),
+			Self::Asked => "renderer = \"software\" in config.toml or ARARA_RENDERER".into(),
 			Self::Unsupported => "No GPU renderer for this platform or window system yet".into(),
 			Self::Unavailable(error) => format!("{GPU_API} unavailable: {error}"),
 			Self::Abandoned(error) => format!("The GPU failed while drawing: {error}"),
@@ -190,7 +190,7 @@ fn row(out: &mut String, label: &str, value: &str) {
 
 /// The plain-text report: every section, for pasting into an issue.
 pub(crate) fn report(diagnostics: &Diagnostics) -> String {
-	let mut out = format!("Poopterm {} diagnostics\n\nGraphics\n", diagnostics.version);
+	let mut out = format!("Arara {} diagnostics\n\nGraphics\n", diagnostics.version);
 	for status in statuses(&diagnostics.drawing, diagnostics.limited) {
 		let how = status.how();
 		row(

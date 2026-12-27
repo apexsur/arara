@@ -99,7 +99,7 @@ pub(crate) fn error(said: &str) -> Raw {
 	// `NSInteger` and that dictionary, and returns an autoreleased error.
 	unsafe {
 		let info: Raw = dictionary.send(c"dictionaryWithObject:forKey:", (value.raw(), key.raw()));
-		let domain = string("PooptermFake").unwrap();
+		let domain = string("AraraFake").unwrap();
 		error.send(
 			c"errorWithDomain:code:userInfo:",
 			(domain.raw(), 1isize, info),
@@ -208,7 +208,7 @@ fn encoder_class() -> usize {
 			),
 			(c"endEncoding", end as *const c_void, c"v@:"),
 		];
-		register(c"PooptermFakeEncoder", &methods).raw() as usize
+		register(c"AraraFakeEncoder", &methods).raw() as usize
 	})
 }
 
@@ -280,7 +280,7 @@ fn commands_class() -> usize {
 			(c"status", status as *const c_void, c"Q@:"),
 			(c"error", command_error as *const c_void, c"@@:"),
 		];
-		register(c"PooptermFakeCommands", &methods).raw() as usize
+		register(c"AraraFakeCommands", &methods).raw() as usize
 	})
 }
 
@@ -297,7 +297,7 @@ pub(crate) fn queue() -> Raw {
 	let raw = *QUEUE_CLASS.get_or_init(|| {
 		let methods: [(&CStr, *const c_void, &CStr); 1] =
 			[(c"commandBuffer", command_buffer as *const c_void, c"@@:")];
-		register(c"PooptermFakeQueue", &methods).raw() as usize
+		register(c"AraraFakeQueue", &methods).raw() as usize
 	});
 	made(raw, false)
 }

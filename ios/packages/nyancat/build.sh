@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds nyancat (https://github.com/klange/nyancat, NCSA) as a Poopterm
+# Builds nyancat (https://github.com/klange/nyancat, NCSA) as an Arara
 # command library, its source as it comes.
 #
 #   ios/packages/nyancat/build.sh <iphonesimulator|iphoneos|macosx> <output>

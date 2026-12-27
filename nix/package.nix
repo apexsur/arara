@@ -1,4 +1,4 @@
-# Poopterm's Nix package, called by flake.nix with the pinned nightly.
+# Arara's Nix package, called by flake.nix with the pinned nightly.
 #
 # Built from Cargo.lock, so no vendor hash needs bumping; installed by
 # scripts/install.sh like every other package (desktop entry, icons, the
@@ -54,15 +54,15 @@ let
   # scripts/pgo.py's outputs; the plain build is cargo's own.
   binary =
     if enableBolt then
-      "target/pgo/bolt/poopterm"
+      "target/pgo/bolt/ara"
     else if enablePgo then
-      "target/pgo/optimized/${stdenv.hostPlatform.rust.rustcTarget}/release/poopterm"
+      "target/pgo/optimized/${stdenv.hostPlatform.rust.rustcTarget}/release/ara"
     else
-      "target/${stdenv.hostPlatform.rust.cargoShortTarget}/release/poopterm";
+      "target/${stdenv.hostPlatform.rust.cargoShortTarget}/release/ara";
 in
 assert lib.assertMsg (
   enableBolt -> enablePgo
-) "poopterm: BOLT lays out the PGO build; it needs enablePgo = true";
+) "arara: BOLT lays out the PGO build; it needs enablePgo = true";
 rustPlatform.buildRustPackage {
   pname = manifest.package.name;
   inherit (manifest.package) version;
@@ -84,7 +84,7 @@ rustPlatform.buildRustPackage {
       ../shaders
       ../shell-integration
       ../terminfo
-      ../packaging/poopterm.desktop
+      ../packaging/arara.desktop
       ../scripts/install.sh
       ../scripts/pgo.py
       ../scripts/llvm_tools.py
@@ -114,7 +114,7 @@ rustPlatform.buildRustPackage {
     export HOME="$TMPDIR/home" XDG_CACHE_HOME="$TMPDIR/cache"
     mkdir -p "$HOME"
     # Never tuned to the builder's CPU: the x86-64-v2 baseline, as releases.
-    export POOPTERM_PORTABLE=1
+    export ARARA_PORTABLE=1
     python3 scripts/pgo.py all
     ${lib.optionalString enableBolt "python3 scripts/pgo.py bolt"}
     runHook postBuild
@@ -131,25 +131,25 @@ rustPlatform.buildRustPackage {
     runHook preInstall
     mkdir -p "$out"
     PREFIX="$out" DESTDIR= \
-      POOPTERM_BIN="${binary}" \
+      ARARA_BIN="${binary}" \
       sh scripts/install.sh --no-build
-    install -Dm644 LICENSE "$out/share/licenses/poopterm/LICENSE"
-    install -Dm644 THIRD_PARTY_NOTICES "$out/share/doc/poopterm/THIRD_PARTY_NOTICES"
+    install -Dm644 LICENSE "$out/share/licenses/arara/LICENSE"
+    install -Dm644 THIRD_PARTY_NOTICES "$out/share/doc/arara/THIRD_PARTY_NOTICES"
     runHook postInstall
   '';
 
   # After fixupPhase's shrinking of the run path, which would drop these:
   # nothing in the binary names them as needed.
   postFixup = ''
-    patchelf --add-rpath "${lib.makeLibraryPath runtimeLibraries}" "$out/bin/poopterm"
+    patchelf --add-rpath "${lib.makeLibraryPath runtimeLibraries}" "$out/bin/ara"
   '';
 
   doInstallCheck = true;
   installCheckPhase = ''
     runHook preInstallCheck
-    "$out/bin/poopterm" --version | grep -qx "poopterm ${manifest.package.version}"
-    test -f "$out/share/terminfo/x/xterm-poopterm"
-    grep -qx "Exec=$out/bin/poopterm" "$out/share/applications/poopterm.desktop"
+    "$out/bin/ara" --version | grep -qx "arara ${manifest.package.version}"
+    test -f "$out/share/terminfo/x/xterm-arara"
+    grep -qx "Exec=$out/bin/ara" "$out/share/applications/arara.desktop"
     runHook postInstallCheck
   '';
 
@@ -164,10 +164,10 @@ rustPlatform.buildRustPackage {
 
   meta = {
     description = "Hardware-accelerated terminal emulator";
-    homepage = "https://github.com/poopware-laboratories/poopterm";
-    changelog = "https://github.com/poopware-laboratories/poopterm/blob/main/CHANGELOG.md";
+    homepage = "https://github.com/apexsur/arara";
+    changelog = "https://github.com/apexsur/arara/blob/main/CHANGELOG.md";
     license = lib.licenses.agpl3Plus;
-    mainProgram = "poopterm";
+    mainProgram = "ara";
     platforms = lib.platforms.linux;
   };
 }

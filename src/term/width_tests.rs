@@ -7,7 +7,7 @@ use crate::{
 };
 
 fn terminal(cols: usize) -> Term {
-	Term::new(cols, 2, Theme::from_kind(ThemeKind::Poop), "/".into())
+	Term::new(cols, 2, Theme::from_kind(ThemeKind::Arara), "/".into())
 }
 
 /// The terminal after `text`, through the batched parser and per character.

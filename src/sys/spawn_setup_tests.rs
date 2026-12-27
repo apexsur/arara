@@ -18,7 +18,7 @@ fn strings(pointers: &[*const libc::c_char]) -> Vec<Vec<u8>> {
 
 /// A directory of our own under the temporary directory, emptied first.
 fn scratch(name: &str) -> PathBuf {
-	let dir = std::env::temp_dir().join(format!("poopterm-spawn-{}-{name}", std::process::id()));
+	let dir = std::env::temp_dir().join(format!("arara-spawn-{}-{name}", std::process::id()));
 	let _ = fs::remove_dir_all(&dir);
 	fs::create_dir_all(&dir).unwrap();
 	dir
@@ -47,16 +47,16 @@ fn a_relative_program_is_made_absolute_from_our_directory() {
 #[test]
 fn a_program_found_through_a_relative_path_entry_is_absolute() {
 	let dir = scratch("relative-entry");
-	file(&dir.join("poopterm-relative"), b"#!/bin/sh\n", 0o755);
+	file(&dir.join("arara-relative"), b"#!/bin/sh\n", 0o755);
 	let ours = std::env::current_dir().unwrap();
 	// The same directory, named relative to ours.
 	let up: PathBuf = ours.components().skip(1).map(|_| "..").collect();
 	let entry = up.join(dir.strip_prefix("/").unwrap());
-	let command = Command::new("poopterm-relative").env("PATH", &entry);
+	let command = Command::new("arara-relative").env("PATH", &entry);
 	let prepared = Prepared::new(&command).unwrap();
 	let path = Path::new(OsStr::from_bytes(prepared.path.as_bytes()));
 	assert!(path.is_absolute(), "{path:?}");
-	let expected = dir.join("poopterm-relative").canonicalize().unwrap();
+	let expected = dir.join("arara-relative").canonicalize().unwrap();
 	assert_eq!(path.canonicalize().unwrap(), expected);
 	fs::remove_dir_all(dir).unwrap();
 }
@@ -105,13 +105,11 @@ fn the_environment_starts_as_ours() {
 #[test]
 fn a_new_variable_is_added_once_and_the_rest_kept() {
 	let ours = std::env::vars_os().count();
-	let vars = Command::new("sh")
-		.env("POOPTERM_SETUP_NEW", "1")
-		.environment();
+	let vars = Command::new("sh").env("ARARA_SETUP_NEW", "1").environment();
 	assert_eq!(vars.len(), ours + 1);
 	assert_eq!(
 		vars.last().unwrap(),
-		&("POOPTERM_SETUP_NEW".into(), "1".into())
+		&("ARARA_SETUP_NEW".into(), "1".into())
 	);
 }
 
@@ -129,25 +127,25 @@ fn a_variable_of_ours_is_replaced_not_repeated() {
 #[test]
 fn a_variable_set_twice_keeps_the_later_value_once() {
 	let vars = Command::new("sh")
-		.env("POOPTERM_TWICE", "first")
-		.env("POOPTERM_TWICE", "second")
+		.env("ARARA_TWICE", "first")
+		.env("ARARA_TWICE", "second")
 		.environment();
 	let set: Vec<_> = vars
 		.iter()
-		.filter(|(name, _)| name == "POOPTERM_TWICE")
+		.filter(|(name, _)| name == "ARARA_TWICE")
 		.collect();
-	assert_eq!(set, [&("POOPTERM_TWICE".into(), "second".into())]);
+	assert_eq!(set, [&("ARARA_TWICE".into(), "second".into())]);
 	assert_eq!(vars.len(), std::env::vars_os().count() + 1);
 }
 
 #[test]
 fn names_differing_only_in_case_are_different_variables() {
 	let vars = Command::new("sh")
-		.env("POOPTERM_CASE", "upper")
-		.env("poopterm_case", "lower")
+		.env("ARARA_CASE", "upper")
+		.env("arara_case", "lower")
 		.environment();
-	assert!(vars.contains(&("POOPTERM_CASE".into(), "upper".into())));
-	assert!(vars.contains(&("poopterm_case".into(), "lower".into())));
+	assert!(vars.contains(&("ARARA_CASE".into(), "upper".into())));
+	assert!(vars.contains(&("arara_case".into(), "lower".into())));
 }
 
 #[test]
@@ -168,24 +166,24 @@ fn bytes_that_are_not_utf8_reach_argv_unchanged() {
 #[test]
 fn envp_holds_name_equals_value_for_each_variable() {
 	let command = Command::new("/bin/sh")
-		.env("POOPTERM_EQUALS", "a=b=c")
-		.env("POOPTERM_EMPTY", "");
+		.env("ARARA_EQUALS", "a=b=c")
+		.env("ARARA_EMPTY", "");
 	let prepared = Prepared::new(&command).unwrap();
 	let envp = strings(&prepared.envp);
-	assert!(envp.contains(&b"POOPTERM_EQUALS=a=b=c".to_vec()));
-	assert!(envp.contains(&b"POOPTERM_EMPTY=".to_vec()));
+	assert!(envp.contains(&b"ARARA_EQUALS=a=b=c".to_vec()));
+	assert!(envp.contains(&b"ARARA_EMPTY=".to_vec()));
 	assert_eq!(envp.len(), command.environment().len());
 }
 
 #[test]
 fn the_program_is_looked_for_in_the_commands_own_path() {
 	let dir = scratch("own-path");
-	file(&dir.join("poopterm-own"), b"#!/bin/sh\n", 0o755);
-	let command = Command::new("poopterm-own").env("PATH", &dir);
+	file(&dir.join("arara-own"), b"#!/bin/sh\n", 0o755);
+	let command = Command::new("arara-own").env("PATH", &dir);
 	let prepared = Prepared::new(&command).unwrap();
 	assert_eq!(
 		prepared.path.as_bytes(),
-		dir.join("poopterm-own").as_os_str().as_bytes()
+		dir.join("arara-own").as_os_str().as_bytes()
 	);
 	fs::remove_dir_all(dir).unwrap();
 }
@@ -204,13 +202,13 @@ fn a_program_missing_from_the_commands_path_is_not_found() {
 fn a_file_in_path_that_is_not_executable_is_passed_over() {
 	let first = scratch("plain-first");
 	let second = scratch("plain-second");
-	file(&first.join("poopterm-twice"), b"#!/bin/sh\n", 0o644);
-	file(&second.join("poopterm-twice"), b"#!/bin/sh\n", 0o700);
+	file(&first.join("arara-twice"), b"#!/bin/sh\n", 0o644);
+	file(&second.join("arara-twice"), b"#!/bin/sh\n", 0o700);
 	let search = std::env::join_paths([&first, &second]).unwrap();
-	let prepared = Prepared::new(&Command::new("poopterm-twice").env("PATH", search)).unwrap();
+	let prepared = Prepared::new(&Command::new("arara-twice").env("PATH", search)).unwrap();
 	assert_eq!(
 		prepared.path.as_bytes(),
-		second.join("poopterm-twice").as_os_str().as_bytes()
+		second.join("arara-twice").as_os_str().as_bytes()
 	);
 	fs::remove_dir_all(first).unwrap();
 	fs::remove_dir_all(second).unwrap();
@@ -221,8 +219,8 @@ fn a_nul_byte_anywhere_is_invalid_input() {
 	let commands = [
 		Command::new("/bin/sh").arg("a\0b"),
 		Command::new("/bin/sh").arg0("s\0h"),
-		Command::new("/bin/sh").env("POOPTERM_NUL", "a\0b"),
-		Command::new("/bin/sh").env("POOPTERM\0NUL", "a"),
+		Command::new("/bin/sh").env("ARARA_NUL", "a\0b"),
+		Command::new("/bin/sh").env("ARARA\0NUL", "a"),
 		Command::new("/bin/sh").cwd("/tmp\0x"),
 		Command::new("/bin/s\0h"),
 	];

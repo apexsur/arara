@@ -77,7 +77,7 @@ impl GpuWindow {
 		software: bool,
 		atlas: (usize, usize),
 	) -> Result<Self, Error> {
-		let instance = Rc::new(entry.create_window_instance(c"poopterm", window.platform())?);
+		let instance = Rc::new(entry.create_window_instance(c"arara", window.platform())?);
 		// SAFETY: as the caller vouches.
 		let surface = Rc::new(unsafe { Surface::new(&instance, window) }?);
 		let handles = instance.physical_devices()?;

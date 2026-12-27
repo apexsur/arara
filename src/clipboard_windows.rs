@@ -319,7 +319,7 @@ mod tests {
 		let Some(previous) = with_retries(read) else {
 			return;
 		};
-		let text = "poopterm: héllo ☃ 𝄞 ".repeat(500);
+		let text = "arara: héllo ☃ 𝄞 ".repeat(500);
 		if with_retries(|| write(&text)).is_none() {
 			return;
 		}
@@ -338,7 +338,7 @@ mod tests {
 		let Some(previous) = with_retries(read) else {
 			return;
 		};
-		let unit = "poopterm: héllo ☃ 𝄞 南 ";
+		let unit = "arara: héllo ☃ 𝄞 南 ";
 		let text = unit.repeat((256 << 10) / unit.len());
 		assert!(text.len() >= 128 << 10);
 		if with_retries(|| write(&text)).is_none() {
@@ -416,7 +416,7 @@ mod tests {
 		};
 		// A private format: unlike CF_TEXT, Windows has nothing to convert
 		// it to, so there is no CF_UNICODETEXT to read.
-		let name = wide("PooptermTestFormat");
+		let name = wide("AraraTestFormat");
 		// SAFETY: registers a name for this process; the name outlives the call.
 		let format = unsafe { RegisterClipboardFormatW(name.as_ptr()) };
 		assert_ne!(format, 0);

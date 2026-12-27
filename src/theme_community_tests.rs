@@ -169,12 +169,12 @@ fn near_misses_and_empty_names_are_no_theme() {
 }
 
 #[test]
-fn the_cycle_runs_through_them_between_gruvbox_and_poop() {
+fn the_cycle_runs_through_them_between_gruvbox_and_arara() {
 	assert_eq!(ThemeKind::GruvboxLight.next(), NAMES[0].0);
 	for pair in NAMES.windows(2) {
 		assert_eq!(pair[0].0.next(), pair[1].0, "{}", pair[0].1);
 	}
-	assert_eq!(ThemeKind::LightOwl.next(), ThemeKind::Poop);
+	assert_eq!(ThemeKind::LightOwl.next(), ThemeKind::Arara);
 }
 
 #[test]

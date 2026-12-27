@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds ncdu (https://dev.yorhel.nl/ncdu, MIT) as a Poopterm command
+# Builds ncdu (https://dev.yorhel.nl/ncdu, MIT) as an Arara command
 # library: its C sources (the 1.x series) as they come, with the
 # hand-written config.h of this directory, over our own ncurses.
 #

@@ -8,7 +8,7 @@
 # Needs docker (or DOCKER=podman) on a machine of that architecture. Linked
 # on the runners' own, newer Ubuntu, the package would need a glibc that
 # Debian 12 lacks; the container's works there. The binary is left at
-# target/release/poopterm, for scripts/package-rpm.sh.
+# target/release/ara, for scripts/package-rpm.sh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -27,7 +27,7 @@ if [[ ${1:-} == --inside ]]; then
 	rustup toolchain install --profile minimal
 	if [[ ${2:-release} == dist ]]; then
 		rustup component add llvm-tools
-		# An X server, what Poopterm opens a window with, and Mesa's software
+		# An X server, what Arara opens a window with, and Mesa's software
 		# GPU: training uses the terminal in a real window.
 		apt-get install -qy --no-install-recommends xvfb libxtst6 libx11-xcb1 libxcursor1 libxi6 libxrandr2 \
 			libxkbcommon-x11-0 libvulkan1 mesa-vulkan-drivers
@@ -63,24 +63,25 @@ esac
 
 # Made here, so it belongs to us and not to the container's root.
 mkdir -p dist
-"$docker" run --rm --platform "linux/$arch" -e CARGO_INCREMENTAL=0 -v "$PWD:/poopterm" -w /poopterm \
+"$docker" run --rm --platform "linux/$arch" -e CARGO_INCREMENTAL=0 -v "$PWD:/arara" -w /arara \
 	ubuntu:22.04 bash scripts/package-deb-container.sh --inside "$build"
 
 shopt -s nullglob
-debs=(dist/poopterm_*-1_"$arch".deb)
+debs=(dist/arara_*-1_"$arch".deb)
 if ((${#debs[@]} != 1)); then
 	echo "package-deb-container.sh: expected one $arch package in dist/, found ${#debs[@]}" >&2
 	exit 1
 fi
 
 # A clean Debian 13, with nothing but what the package's own dependencies
-# bring: apt refuses it if they cannot be met, and the binary must start.
+# bring, and the transitional package beside it: apt refuses them if they
+# cannot be met, and the binary must start.
 # shellcheck disable=SC2016 # expanded in the container
 "$docker" run --rm --platform "linux/$arch" -v "$PWD/dist:/dist:ro" debian:13 sh -euc '
 	apt-get update -q
-	apt-get install -qy --no-install-recommends "/$1"
-	test "$(poopterm --version)" = "poopterm $(dpkg-query -W -f "\${Version}" poopterm | sed "s/-1\$//")"
-	poopterm --version
-	infocmp xterm-poopterm >/dev/null
+	apt-get install -qy --no-install-recommends "/$1" /dist/poopterm_*_all.deb
+	test "$(ara --version)" = "arara $(dpkg-query -W -f "\${Version}" arara | sed "s/-1\$//")"
+	ara --version
+	infocmp xterm-arara >/dev/null
 ' sh "${debs[0]}"
 echo "${debs[0]} installs and runs on Debian 13."

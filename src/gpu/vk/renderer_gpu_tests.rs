@@ -63,7 +63,7 @@ pub(super) fn unlike_software(device: &Rc<Device>) -> Result<Vec<String>, Error>
 #[test]
 fn every_grid_scene_drawn_by_the_gpu_paints_what_software_paints() {
 	let Some(entry) = entry() else { return };
-	let instance = Rc::new(entry.create_instance(c"poopterm tests").expect("instance"));
+	let instance = Rc::new(entry.create_instance(c"arara tests").expect("instance"));
 	let device = Rc::new(offscreen(instance).expect("device"));
 	assert_eq!(unlike_software(&device), Ok(vec![]));
 }

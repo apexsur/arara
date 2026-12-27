@@ -20,7 +20,7 @@ class BuildScript(unittest.TestCase):
         self.log = self.directory / 'cargo.json'
         self.env = dict(os.environ)
         for name in ('CI', 'DESTDIR', 'RUSTFLAGS', 'CARGO_ENCODED_RUSTFLAGS',
-                     'CARGO_BUILD_TARGET', 'POOPTERM_PORTABLE'):
+                     'CARGO_BUILD_TARGET', 'ARARA_PORTABLE'):
             self.env.pop(name, None)
         self.env.update(PATH=f'{self.directory}:{self.env["PATH"]}',
                         BUILD_LOG=str(self.log), TEST_OS='Darwin',
@@ -83,7 +83,7 @@ class NativeBuildTests(BuildScript):
         self.assertIsNone(built['flags'])
 
     def test_portable_opt_out_is_available_for_local_release_builds(self):
-        built = self.build('--release', POOPTERM_PORTABLE='1')
+        built = self.build('--release', ARARA_PORTABLE='1')
         self.assertIsNone(built['flags'])
         self.assertEqual(built['args'], ['build', '--release'])
 
@@ -169,17 +169,17 @@ class NativeBuildTests(BuildScript):
         self.assertEqual(built['args'], ['build', '--target-dir', '/tmp/my build dir', '--release'])
 
     def test_make_install_respects_a_portable_build_request(self):
-        result = subprocess.run(['make', '-n', 'install', 'POOPTERM_PORTABLE=1'],
+        result = subprocess.run(['make', '-n', 'install', 'ARARA_PORTABLE=1'],
                                 cwd=ROOT, capture_output=True, text=True, check=False)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertRegex(result.stdout, r'(?m)^POOPTERM_PORTABLE=1 .*sh scripts/pgo\.sh dist')
+        self.assertRegex(result.stdout, r'(?m)^ARARA_PORTABLE=1 .*sh scripts/pgo\.sh dist')
 
     def test_make_run_builds_with_the_shared_wrapper_before_launching(self):
         result = subprocess.run(['make', '-n', 'run'], cwd=ROOT,
                                 capture_output=True, text=True, check=False)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.splitlines(),
-                         ['sh scripts/build.sh --release --locked', './target/release/poopterm'])
+                         ['sh scripts/build.sh --release --locked', './target/release/ara'])
 
 
 class X86_64BaselineTests(BuildScript):

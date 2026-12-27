@@ -1,11 +1,11 @@
-# Maintainer: Poopterm Labs <poopterm-labs@users.noreply.github.com>
+# Maintainer: apexsur <apexsur@users.noreply.github.com>
 # Builds the tagged release from source; each release bumps pkgver.
-pkgname=poopterm
+pkgname=arara
 pkgver=26.12.6
 pkgrel=1
 pkgdesc='Fast software-rendered terminal emulator'
 arch=('x86_64' 'aarch64')
-url='https://github.com/poopware-laboratories/poopterm'
+url='https://github.com/apexsur/arara'
 license=('AGPL-3.0-or-later')
 # winit loads the display libraries at run time; xkbcommon serves both.
 depends=('gcc-libs' 'glibc' 'libxkbcommon')
@@ -16,6 +16,10 @@ optdepends=('wayland: Wayland support'
 	'libxi: X11 input'
 	'libxrandr: X11 scaling')
 makedepends=('git' 'rustup' 'ncurses')
+# The package's name before the rename.
+replaces=('poopterm')
+conflicts=('poopterm')
+provides=("poopterm=$pkgver")
 # GCC LTO objects from mimalloc's C code break rust-lld; Cargo's LTO still applies.
 options=('!lto')
 source=("$pkgname::git+$url.git#tag=v$pkgver")
@@ -39,12 +43,12 @@ build() {
 }
 
 check() {
-	"$srcdir/$pkgname/target/release/poopterm" --version | grep -qx "poopterm $pkgver"
+	"$srcdir/$pkgname/target/release/ara" --version | grep -qx "arara $pkgver"
 }
 
 package() {
 	cd "$pkgname"
-	DESTDIR="$pkgdir" PREFIX=/usr POOPTERM_BIN=target/release/poopterm sh scripts/install.sh --no-build
+	DESTDIR="$pkgdir" PREFIX=/usr ARARA_BIN=target/release/ara sh scripts/install.sh --no-build
 	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 	install -Dm644 THIRD_PARTY_NOTICES "$pkgdir/usr/share/doc/$pkgname/THIRD_PARTY_NOTICES"
 }

@@ -7,7 +7,7 @@ use crate::{
 };
 
 fn terminal(cols: usize) -> Term {
-	Term::new(cols, 6, Theme::from_kind(ThemeKind::Poop), "/".into())
+	Term::new(cols, 6, Theme::from_kind(ThemeKind::Arara), "/".into())
 }
 
 /// The replies to `bytes`, in order.

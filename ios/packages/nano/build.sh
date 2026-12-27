@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds nano (https://nano-editor.org, GPL-3.0-or-later) as a Poopterm
+# Builds nano (https://nano-editor.org, GPL-3.0-or-later) as an Arara
 # command library: its sources as they come, with the hand-written
 # config.h of this directory, over our own ncurses.
 #

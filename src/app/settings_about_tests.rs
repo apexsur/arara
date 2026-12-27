@@ -35,7 +35,7 @@ fn every_theme() -> Vec<Theme> {
 
 #[test]
 fn the_page_draws_every_line_the_model_lists_in_order() {
-	let expected: Vec<_> = about_lines(env!("CARGO_PKG_VERSION"), env!("POOPTERM_CODENAME"))
+	let expected: Vec<_> = about_lines(env!("CARGO_PKG_VERSION"), env!("ARARA_CODENAME"))
 		.into_iter()
 		.map(|line| line.text)
 		.collect();
@@ -50,7 +50,7 @@ fn the_page_draws_every_line_the_model_lists_in_order() {
 
 #[test]
 fn each_line_sits_on_its_row_at_every_scale() {
-	let lines = about_lines(env!("CARGO_PKG_VERSION"), env!("POOPTERM_CODENAME"));
+	let lines = about_lines(env!("CARGO_PKG_VERSION"), env!("ARARA_CODENAME"));
 	for scale in [1, 2] {
 		let shown = texts(&drawn(scale, MIN_SIZE));
 		for (line, (_, at)) in lines.iter().zip(&shown) {
@@ -64,7 +64,7 @@ fn every_line_fits_inside_the_window_with_a_margin() {
 	for scale in [1, 2] {
 		let mut widest = 0;
 		let _ = record(scale, |pen, _, _| {
-			for line in about_lines(env!("CARGO_PKG_VERSION"), env!("POOPTERM_CODENAME")) {
+			for line in about_lines(env!("CARGO_PKG_VERSION"), env!("ARARA_CODENAME")) {
 				widest = widest.max(pen.width(&line.text, line.size));
 			}
 		});

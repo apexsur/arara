@@ -32,7 +32,7 @@ esac
 ''')
         docker.chmod(0o755)
 
-    def run_script(self, *args, arch='arm64', debs='poopterm_26.12.1-1_arm64.deb', **env):
+    def run_script(self, *args, arch='arm64', debs='arara_26.12.1-1_arm64.deb', **env):
         return subprocess.run(['bash', 'scripts/package-deb-container.sh', arch, *args], cwd=self.root, capture_output=True,
                               text=True, check=False,
                               env=dict(os.environ, DOCKER=str(self.root / 'docker'), FAKE_DEBS=debs, **env))
@@ -56,7 +56,9 @@ esac
         self.assertIn(' ubuntu:22.04 ', build)
         self.assertTrue(build.rstrip().endswith('--inside release'), build)
         self.assertIn(' debian:13 ', trial)
-        self.assertTrue(trial.rstrip().endswith('dist/poopterm_26.12.1-1_arm64.deb'), trial)
+        self.assertTrue(trial.rstrip().endswith('dist/arara_26.12.1-1_arm64.deb'), trial)
+        # With the package that brings it to those who installed `poopterm`.
+        self.assertIn(' install -qy --no-install-recommends "/$1" /dist/poopterm_*_all.deb ', trial)
 
     def test_both_containers_are_of_the_packages_architecture(self):
         for arch in ['arm64', 'amd64']:
@@ -64,7 +66,7 @@ esac
                 (self.root / 'docker.log').unlink(missing_ok=True)
                 for old in (self.root / 'dist').iterdir():
                     old.unlink()
-                result = self.run_script(arch=arch, debs=f'poopterm_26.12.1-1_{arch}.deb')
+                result = self.run_script(arch=arch, debs=f'arara_26.12.1-1_{arch}.deb')
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(len(self.containers()), 2)
                 for container in self.containers():
@@ -97,7 +99,7 @@ esac
         self.assertNotIn('installs and runs', result.stdout)
 
     def test_anything_but_one_arm64_package_is_refused_before_the_trial(self):
-        for debs in ['', 'poopterm_26.12.1-1_amd64.deb', 'poopterm_1.0.0-1_arm64.deb poopterm_1.0.1-1_arm64.deb']:
+        for debs in ['', 'arara_26.12.1-1_amd64.deb', 'arara_1.0.0-1_arm64.deb arara_1.0.1-1_arm64.deb']:
             with self.subTest(debs=debs):
                 for old in [*(self.root / 'dist').iterdir(), self.root / 'docker.log']:
                     old.unlink(missing_ok=True)

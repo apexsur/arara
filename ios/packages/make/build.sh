@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds GNU make 4.4.1 (GPL-3.0-or-later) as a Poopterm command library:
+# Builds GNU make 4.4.1 (GPL-3.0-or-later) as an Arara command library:
 # its sources as they come, with the hand-written config.h of this
 # directory, on Darwin's own glob and fnmatch. Recipes start other
 # commands through vfork and exec, which the command shim runs in the

@@ -137,7 +137,7 @@ fn a_wide_character_fills_both_its_cells_and_selects_whole() {
 		term::Term,
 		theme::{Theme, ThemeKind},
 	};
-	let mut term = Term::new(10, 1, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(10, 1, Theme::from_kind(ThemeKind::Arara), "/".into());
 	Parser::new().advance(&mut term, "a漢字 b".as_bytes());
 	let chars = super::click_select::chars(term.row_cells(0).unwrap());
 	assert_eq!(chars[..6], ['a', '漢', '漢', '字', '字', ' ']);

@@ -16,7 +16,7 @@ use std::{ffi::OsString, io::Read, os::unix::fs::PermissionsExt, sync::mpsc, tim
 fn fake_shell(name: &str) -> PathBuf {
 	static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 	let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-	let dir = std::env::temp_dir().join(format!("poopterm-shell-{}-{n}-{name}", std::process::id()));
+	let dir = std::env::temp_dir().join(format!("arara-shell-{}-{n}-{name}", std::process::id()));
 	std::fs::create_dir_all(&dir).unwrap();
 	let shell = dir.join(name);
 	let script = concat!(
@@ -28,9 +28,9 @@ fn fake_shell(name: &str) -> PathBuf {
 		"echo \"COLORTERM=$COLORTERM\"\n",
 		"echo \"TERM_PROGRAM=$TERM_PROGRAM\"\n",
 		"echo \"TERM_PROGRAM_VERSION=$TERM_PROGRAM_VERSION\"\n",
-		"echo \"EXTRA=$POOPTERM_TEST_EXTRA\"\n",
+		"echo \"EXTRA=$ARARA_TEST_EXTRA\"\n",
 		"echo \"ZDOTDIR=$ZDOTDIR\"\n",
-		"printf 'BYTES=%s\\n' \"$(printf %s \"$POOPTERM_TEST_BYTES\" | od -An -tx1 | tr -d ' ')\"\n",
+		"printf 'BYTES=%s\\n' \"$(printf %s \"$ARARA_TEST_BYTES\" | od -An -tx1 | tr -d ' ')\"\n",
 		"sleep 0.2\n",
 	);
 	std::fs::write(&shell, script).unwrap();
@@ -95,10 +95,10 @@ fn here() -> PathBuf {
 #[test]
 fn the_shell_learns_the_terminal_it_runs_in() {
 	let shell = fake_shell("sh");
-	let lines = run(&shell, &term_env("xterm-poopterm", &[]), &here());
-	assert_eq!(value(&lines, "TERM"), "xterm-poopterm");
+	let lines = run(&shell, &term_env("xterm-arara", &[]), &here());
+	assert_eq!(value(&lines, "TERM"), "xterm-arara");
 	assert_eq!(value(&lines, "COLORTERM"), "truecolor");
-	assert_eq!(value(&lines, "TERM_PROGRAM"), "poopterm");
+	assert_eq!(value(&lines, "TERM_PROGRAM"), "arara");
 	assert_eq!(
 		value(&lines, "TERM_PROGRAM_VERSION"),
 		env!("CARGO_PKG_VERSION")
@@ -109,7 +109,7 @@ fn the_shell_learns_the_terminal_it_runs_in() {
 fn the_terminals_variables_are_set_not_inherited() {
 	// The test runs in some terminal whose variables the shell would see
 	// anyway; what counts is that the command sets them itself.
-	let command = shell_command("/bin/sh", &term_env("xterm-poopterm", &[]), &here());
+	let command = shell_command("/bin/sh", &term_env("xterm-arara", &[]), &here());
 	let set = |name: &str| {
 		command
 			.env
@@ -118,9 +118,9 @@ fn the_terminals_variables_are_set_not_inherited() {
 			.find(|(key, _)| key == name)
 			.map(|(_, value)| value.to_str().unwrap().to_owned())
 	};
-	assert_eq!(set("TERM").as_deref(), Some("xterm-poopterm"));
+	assert_eq!(set("TERM").as_deref(), Some("xterm-arara"));
 	assert_eq!(set("COLORTERM").as_deref(), Some("truecolor"));
-	assert_eq!(set("TERM_PROGRAM").as_deref(), Some("poopterm"));
+	assert_eq!(set("TERM_PROGRAM").as_deref(), Some("arara"));
 	assert_eq!(
 		set("TERM_PROGRAM_VERSION").as_deref(),
 		Some(env!("CARGO_PKG_VERSION"))
@@ -130,10 +130,7 @@ fn the_terminals_variables_are_set_not_inherited() {
 #[test]
 fn the_terms_own_variables_reach_the_shell() {
 	let shell = fake_shell("extra");
-	let env = term_env(
-		"xterm-256color",
-		&[("POOPTERM_TEST_EXTRA", "integration on")],
-	);
+	let env = term_env("xterm-256color", &[("ARARA_TEST_EXTRA", "integration on")]);
 	let lines = run(&shell, &env, &here());
 	assert_eq!(value(&lines, "EXTRA"), "integration on");
 }
@@ -165,9 +162,9 @@ fn a_shell_without_integration_starts_as_a_login_shell() {
 #[test]
 fn bash_with_integration_reads_its_rcfile_interactively() {
 	let shell = fake_shell("bash");
-	let env = term_env("xterm", &[("POOPTERM_BASH_RCFILE", "/tmp/poopterm-rc")]);
+	let env = term_env("xterm", &[("ARARA_BASH_RCFILE", "/tmp/arara-rc")]);
 	let lines = run(&shell, &env, &here());
-	assert_eq!(value(&lines, "args"), "--rcfile /tmp/poopterm-rc -i");
+	assert_eq!(value(&lines, "args"), "--rcfile /tmp/arara-rc -i");
 }
 
 #[test]
@@ -235,9 +232,9 @@ fn many_shells_handed_to_the_reaper_all_go() {
 fn integration_variables_win_over_the_users_own() {
 	// zsh's integration points ZDOTDIR at its loader, whatever the user set.
 	let shell = fake_shell("zdotdir");
-	let env = term_env("xterm", &[("ZDOTDIR", "/poopterm/integration")]);
+	let env = term_env("xterm", &[("ZDOTDIR", "/arara/integration")]);
 	let lines = run(&shell, &env, &here());
-	assert_eq!(value(&lines, "ZDOTDIR"), "/poopterm/integration");
+	assert_eq!(value(&lines, "ZDOTDIR"), "/arara/integration");
 }
 
 #[test]
@@ -246,7 +243,7 @@ fn integration_values_that_are_not_utf8_arrive_unchanged() {
 	let shell = fake_shell("bytes");
 	let mut env = term_env("xterm", &[]);
 	let bytes = OsString::from_vec(b"\xff/\xfe".to_vec());
-	env.extra.push(("POOPTERM_TEST_BYTES".into(), bytes));
+	env.extra.push(("ARARA_TEST_BYTES".into(), bytes));
 	let lines = run(&shell, &env, &here());
 	assert_eq!(value(&lines, "BYTES"), "ff2ffe");
 }
@@ -254,7 +251,7 @@ fn integration_values_that_are_not_utf8_arrive_unchanged() {
 #[test]
 fn a_directory_with_spaces_is_the_shells_too() {
 	let shell = fake_shell("spaces");
-	let dir = here().join(format!("poopterm tab dir {}", std::process::id()));
+	let dir = here().join(format!("arara tab dir {}", std::process::id()));
 	std::fs::create_dir_all(&dir).unwrap();
 	let lines = run(&shell, &term_env("xterm", &[]), &dir);
 	std::fs::remove_dir(&dir).unwrap();
@@ -264,23 +261,19 @@ fn a_directory_with_spaces_is_the_shells_too() {
 #[test]
 fn a_shell_that_does_not_exist_starts_no_tab() {
 	let pair = device::open(WindowSize::default()).unwrap();
-	let command = shell_command(
-		"/nonexistent/poopterm-shell",
-		&term_env("xterm", &[]),
-		&here(),
-	);
+	let command = shell_command("/nonexistent/arara-shell", &term_env("xterm", &[]), &here());
 	let error = spawn::spawn(&command, &pair.slave).err().unwrap();
 	assert_eq!(error.raw_os_error(), Some(libc::ENOENT));
 }
 
 #[test]
 fn a_shell_named_without_a_path_is_found_in_the_tabs_path() {
-	let shell = fake_shell("poopterm-test-shell");
+	let shell = fake_shell("arara-test-shell");
 	let dir = shell.parent().unwrap().to_owned();
 	let search = std::env::join_paths([dir.as_path(), Path::new("/bin"), Path::new("/usr/bin")]);
 	let mut env = term_env("xterm", &[]);
 	env.extra.push(("PATH".into(), search.unwrap()));
-	let lines = run(Path::new("poopterm-test-shell"), &env, &here());
+	let lines = run(Path::new("arara-test-shell"), &env, &here());
 	// A script's $0 is the path the kernel ran it from: the one in PATH.
 	assert_eq!(value(&lines, "0"), shell.to_str().unwrap());
 }

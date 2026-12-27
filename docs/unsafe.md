@@ -1,6 +1,6 @@
 # Unsafe code
 
-Poopterm is written in safe Rust. `unsafe` is kept only for what is truly
+Arara is written in safe Rust. `unsafe` is kept only for what is truly
 unsafe: calls into C and the kernel that have no safe `std` equivalent, and
 the call into a copy of a function compiled for CPU features checked at
 runtime. It is never used for speed; when safe code is slower, the safe code

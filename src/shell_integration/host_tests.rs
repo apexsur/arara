@@ -17,7 +17,7 @@ fn reports_this_host(shell: &str, args: &[&str], script: &str) {
 	assert_eq!(stderr, "");
 	let expected = format!("\x1b]7;file://{}/tmp\x07", hostname());
 	assert!(stdout.contains(&expected), "{stdout:?}");
-	let mut term = Term::new(80, 4, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(80, 4, Theme::from_kind(ThemeKind::Arara), "/".into());
 	Parser::new().advance(&mut term, stdout.as_bytes());
 	assert_eq!(term.cwd, Path::new("/tmp"));
 	assert_eq!(term.iterm.remote_label(hostname()), None);
@@ -25,18 +25,18 @@ fn reports_this_host(shell: &str, args: &[&str], script: &str) {
 
 #[test]
 fn zsh_names_this_host() {
-	let script = "source shell-integration/zsh.zsh; cd /tmp; _poopterm_precmd";
+	let script = "source shell-integration/zsh.zsh; cd /tmp; _arara_precmd";
 	reports_this_host("zsh", &["-fc"], script);
 }
 
 #[test]
 fn bash_names_this_host() {
-	let script = "source shell-integration/bash.sh; cd /tmp; __poopterm_prompt_command";
+	let script = "source shell-integration/bash.sh; cd /tmp; __arara_prompt_command";
 	reports_this_host("bash", &["--norc", "-c"], script);
 }
 
 #[test]
 fn fish_names_this_host() {
-	let script = "source shell-integration/fish.fish; cd /tmp; __poopterm_prompt";
+	let script = "source shell-integration/fish.fish; cd /tmp; __arara_prompt";
 	reports_this_host("fish", &["--no-config", "-c"], script);
 }

@@ -49,7 +49,7 @@ pub(crate) fn refuse(features: &[Feature], out: &mut impl std::io::Write) -> boo
 		// Nothing more can be done if standard error is gone.
 		let _ = out.write_all(text.as_bytes());
 	};
-	write("poopterm: this build needs an x86-64-v2 CPU (from about 2009 on), and this one lacks ");
+	write("arara: this build needs an x86-64-v2 CPU (from about 2009 on), and this one lacks ");
 	for (index, name) in lacking.enumerate() {
 		write(if index == 0 { "" } else { ", " });
 		write(name);

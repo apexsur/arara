@@ -18,7 +18,7 @@ use crate::{
 };
 
 /// The class `Info.plist` names in `UISceneDelegateClassName`.
-const DELEGATE: &std::ffi::CStr = c"PooptermSceneDelegate";
+const DELEGATE: &std::ffi::CStr = c"AraraSceneDelegate";
 
 /// Windows (`UIWindow`) and the scene (`UIWindowScene`), as addresses:
 /// both are made, used and dropped on the main thread only.

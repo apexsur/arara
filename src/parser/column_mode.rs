@@ -1,4 +1,4 @@
-//! DECCOLM (`CSI ? 3 h/l`): selecting 80 or 132 columns. Poopterm keeps
+//! DECCOLM (`CSI ? 3 h/l`): selecting 80 or 132 columns. Arara keeps
 //! the window's size, as it does for XTWINOPS resizes, and applies the
 //! rest of what the VT510 manual describes: the screen is erased (unless
 //! DECNCSM is set), the margins reset and the cursor goes home. Only with

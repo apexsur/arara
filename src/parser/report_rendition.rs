@@ -131,7 +131,7 @@ mod tests {
 	use crate::theme::{Theme, ThemeKind};
 
 	fn term() -> Term {
-		Term::new(4, 2, Theme::from_kind(ThemeKind::Poop), "/".into())
+		Term::new(4, 2, Theme::from_kind(ThemeKind::Arara), "/".into())
 	}
 
 	fn rendition(codes: u16, fg: Option<u32>, bg: Option<u32>) -> Rendition {

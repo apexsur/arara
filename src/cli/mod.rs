@@ -1,4 +1,4 @@
-//! The command line: what `poopterm` accepts, its help and version text, and
+//! The command line: what `ara` accepts, its help and version text, and
 //! errors that suggest the option meant.
 #[cfg(test)]
 mod app_id_tests;
@@ -20,9 +20,9 @@ pub(crate) const COLUMN: usize = 30;
 
 /// Where the config file is when nothing says otherwise.
 const CONFIG: &str = if cfg!(target_os = "macos") {
-	"~/Library/Application Support/poopterm/config.toml"
+	"~/Library/Application Support/arara/config.toml"
 } else {
-	"~/.config/poopterm/config.toml"
+	"~/.config/arara/config.toml"
 };
 
 /// SGR parameters of each kind of text, in the 16 colors themes set.
@@ -116,7 +116,7 @@ pub(crate) fn parse(mut args: impl Iterator<Item = String>) -> Result<Command, S
 		}),
 		"--print-shell-integration" => Command::ShellIntegration(args.next().ok_or(
 			"--print-shell-integration needs a shell: zsh, bash, fish, nu or powershell\n\
-			 For example: `poopterm --print-shell-integration zsh >> ~/.zshrc`",
+			 For example: `ara --print-shell-integration zsh >> ~/.zshrc`",
 		)?),
 		"--benchmark" => Command::Benchmark(args.collect()),
 		"--bench-corpus" => Command::BenchCorpus(args.collect()),
@@ -132,7 +132,7 @@ fn run_with_app_id(
 	id: Option<String>,
 	mut rest: impl Iterator<Item = String>,
 ) -> Result<Command, String> {
-	let id = id.ok_or("--app-id needs a name\nFor example: `poopterm --app-id dropdown`")?;
+	let id = id.ok_or("--app-id needs a name\nFor example: `ara --app-id dropdown`")?;
 	let allowed = |c: char| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-');
 	let valid =
 		(1..=MAX_APP_ID).contains(&id.len()) && id.chars().all(allowed) && !id.starts_with(['-', '.']);
@@ -148,11 +148,11 @@ fn run_with_app_id(
 	Ok(Command::Run { app_id: Some(id) })
 }
 
-/// `poopterm` and the version, which packages compare exactly.
+/// The project's name and the version, which packages compare exactly.
 pub(crate) fn version(paint: Paint) -> String {
 	format!(
 		"{} {}",
-		paint.style(TITLE, "poopterm"),
+		paint.style(TITLE, "arara"),
 		env!("CARGO_PKG_VERSION")
 	)
 }
@@ -161,7 +161,7 @@ pub(crate) fn version(paint: Paint) -> String {
 pub(crate) fn help(paint: Paint) -> String {
 	let text = HELP
 		.replace("{version}", env!("CARGO_PKG_VERSION"))
-		.replace("{codename}", env!("POOPTERM_CODENAME"))
+		.replace("{codename}", env!("ARARA_CODENAME"))
 		.replace("{config}", CONFIG);
 	render(&text, paint)
 }
@@ -215,7 +215,7 @@ fn names(text: &str, paint: Paint) -> String {
 				.chars()
 				.all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_');
 		match word {
-			"poopterm" => paint.style(TITLE, word),
+			"ara" => paint.style(TITLE, word),
 			_ if word.starts_with('-') || variable => paint.style(OPTION, word),
 			_ => paint.style(VALUE, word),
 		}
@@ -257,7 +257,7 @@ pub(crate) fn unknown(what: &str, word: &str, known: &[&str]) -> String {
 	if let Some(meant) = suggest(word, known) {
 		message += &format!("Did you mean `{meant}`?\n");
 	}
-	message + &format!("Run `poopterm --help` to see every {what}.")
+	message + &format!("Run `ara --help` to see every {what}.")
 }
 
 /// The one of `known` that `word` most likely meant: the same name with

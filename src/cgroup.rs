@@ -199,8 +199,8 @@ fn start_scope(pid: u32, memory_high: Option<u64>) -> Message {
 	];
 	properties.extend(memory_high.map(|bytes| ("MemoryHigh", Value::U64(bytes))));
 	scope(
-		format!("app-poopterm-{pid}.scope"),
-		"Poopterm shell",
+		format!("app-arara-{pid}.scope"),
+		"Arara shell",
 		pid,
 		properties,
 	)
@@ -210,11 +210,11 @@ fn start_scope(pid: u32, memory_high: Option<u64>) -> Message {
 /// `cgroup_tree` can lay it out.
 fn terminal_scope(pid: u32) -> Message {
 	let delegate = ("Delegate", Value::Bool(true));
-	scope(terminal_scope_name(pid), "Poopterm", pid, vec![delegate])
+	scope(terminal_scope_name(pid), "Arara", pid, vec![delegate])
 }
 
 fn terminal_scope_name(pid: u32) -> String {
-	format!("app-poopterm-terminal-{pid}.scope")
+	format!("app-arara-terminal-{pid}.scope")
 }
 
 /// The `StartTransientUnit` call making the scope `name` for `pid`, with

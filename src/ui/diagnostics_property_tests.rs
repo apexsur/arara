@@ -133,7 +133,7 @@ fn every_report_has_the_same_shape() {
 		let graphics = Feature::ALL.len() + frames + diagnostics.facts.len();
 		let expected = 3 + graphics + 2 + log_lines;
 		assert_eq!(lines.len(), expected, "case {case}:\n{text}");
-		assert_eq!(lines[0], "Poopterm 26.11.30 diagnostics");
+		assert_eq!(lines[0], "Arara 26.11.30 diagnostics");
 		assert_eq!(lines[2], "Graphics");
 		assert_eq!(lines[3 + graphics + 1], "Log");
 		for (i, feature) in Feature::ALL.iter().enumerate() {

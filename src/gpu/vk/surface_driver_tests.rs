@@ -302,7 +302,7 @@ pub(super) const XLIB: Window = Window::Xlib {
 pub(super) fn window_instance(entry: Entry, platform: Platform) -> Rc<Instance> {
 	Rc::new(
 		entry
-			.create_window_instance(c"poopterm", platform)
+			.create_window_instance(c"arara", platform)
 			.expect("instance"),
 	)
 }
@@ -359,7 +359,7 @@ fn a_window_instance_needs_both_extensions_and_names_the_one_missing() {
 		let mut driver = with_devices(&[]);
 		driver.instance_extensions = Some(offered);
 		let entry = install(driver);
-		let made = entry.create_window_instance(c"poopterm", Platform::Wayland);
+		let made = entry.create_window_instance(c"arara", Platform::Wayland);
 		assert_eq!(made.err(), Some(Error::Missing(missing)));
 		let driver = finish();
 		assert_eq!(driver.created, [], "nothing is created without them");
@@ -372,7 +372,7 @@ fn listing_instance_extensions_fails_with_the_loaders_code_or_its_absence() {
 	driver.fails = vec![(c"vkEnumerateInstanceExtensionProperties", -1)];
 	let entry = install(driver);
 	assert_eq!(entry.instance_extensions(), Err(Error::Failed(-1)));
-	let made = entry.create_window_instance(c"poopterm", Platform::Xlib);
+	let made = entry.create_window_instance(c"arara", Platform::Xlib);
 	assert_eq!(made.err(), Some(Error::Failed(-1)));
 	assert_eq!(finish().created, []);
 
@@ -441,7 +441,7 @@ fn a_headless_surface_needs_no_window() {
 #[test]
 fn a_surface_needs_an_instance_made_for_its_platform() {
 	let entry = install(with_devices(&[]));
-	let offscreen = Rc::new(entry.create_instance(c"poopterm").unwrap());
+	let offscreen = Rc::new(entry.create_instance(c"arara").unwrap());
 	let error = surface(&offscreen, XLIB).err();
 	assert_eq!(error, Some(Error::Missing(c"VK_KHR_xlib_surface")));
 	drop(offscreen);
@@ -792,7 +792,7 @@ fn a_missing_surface_extension_reads_as_what_vulkan_lacks() {
 	driver.instance_extensions = Some(vec!["VK_KHR_surface", "VK_KHR_xlib_surface"]);
 	let entry = install(driver);
 	let error = entry
-		.create_window_instance(c"poopterm", Platform::Wayland)
+		.create_window_instance(c"arara", Platform::Wayland)
 		.err()
 		.unwrap();
 	// The app prints this when it falls back to software.
@@ -807,7 +807,7 @@ fn a_window_instance_the_driver_refuses_is_an_error_and_nothing_is_live() {
 	// extensions through a layer since removed.
 	driver.fails = vec![(c"vkCreateInstance", -7)];
 	let entry = install(driver);
-	let made = entry.create_window_instance(c"poopterm", Platform::Xlib);
+	let made = entry.create_window_instance(c"arara", Platform::Xlib);
 	assert_eq!(made.err(), Some(Error::Failed(-7)));
 	let driver = finish();
 	assert_eq!(
@@ -824,7 +824,7 @@ fn the_fake_driver_reports_surfaces_on_instances_without_their_extension() {
 	let entry = install(driver);
 	// Past the bindings' own check, as a loader that lied about its list.
 	let instance = entry
-		.create_window_instance(c"poopterm", Platform::Xlib)
+		.create_window_instance(c"arara", Platform::Xlib)
 		.unwrap();
 	let create: CreateSurface = {
 		let found = function(c"vkCreateWaylandSurfaceKHR").unwrap();
@@ -874,7 +874,7 @@ fn a_win32_window_instance_enables_the_win32_surface_extension() {
 fn a_win32_window_instance_without_the_extension_names_it() {
 	// The fake offers no VK_KHR_win32_surface unless a test says so.
 	let entry = install(with_devices(&[]));
-	let made = entry.create_window_instance(c"poopterm", Platform::Win32);
+	let made = entry.create_window_instance(c"arara", Platform::Win32);
 	assert_eq!(made.err(), Some(Error::Missing(c"VK_KHR_win32_surface")));
 	assert_eq!(finish().created, [], "no instance is made without it");
 }
@@ -882,7 +882,7 @@ fn a_win32_window_instance_without_the_extension_names_it() {
 #[test]
 fn a_win32_window_needs_an_instance_made_for_win32() {
 	let entry = install(with_devices(&[]));
-	let offscreen = Rc::new(entry.create_instance(c"poopterm").unwrap());
+	let offscreen = Rc::new(entry.create_instance(c"arara").unwrap());
 	let window = Window::Win32 {
 		hinstance: 0x0040_0000,
 		hwnd: 0x0012_3456,

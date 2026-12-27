@@ -1,11 +1,11 @@
-# Proposal: Poopterm for iOS and iPadOS
+# Proposal: Arara for iOS and iPadOS
 
 A terminal for iPhone and iPad that builds on what a-Shell proved works,
 and goes further: with JIT enabled through StikDebug, it runs real programs
 at close to native speed instead of only built-in commands and interpreted
 WebAssembly. Parts of it are built on the local `local/ios` branch (the terminal, the in-process shell and Apple's commands, in the simulator). (Issue #150,
 jailbroken iOS 12, is a separate target: there `fork`, `exec` and PTYs
-exist, and Poopterm's macOS code mostly applies.)
+exist, and Arara's macOS code mostly applies.)
 
 ## What iOS allows, and what a-Shell does with it
 
@@ -50,7 +50,7 @@ Limits to design for:
 
 ## The design
 
-### What carries over from Poopterm
+### What carries over from Arara
 
 | Part | On iOS |
 |---|---|
@@ -71,7 +71,7 @@ Each tab gets a pair of in-process pipes and a line discipline written in
 Rust: echo, canonical line editing, `^C`/`^Z`/`^D` turned into signals or
 end of file, window size and `SIGWINCH`, raw mode on request. Programs see
 `isatty()` true and get `tcgetattr`/`tcsetattr`/`TIOCGWINSZ` through the
-runtime's replacements. Poopterm's own termios defaults (`src/pty/termios.rs`)
+runtime's replacements. Arara's own termios defaults (`src/pty/termios.rs`)
 become the line discipline's.
 
 ### Running programs: a shell, not Linux
@@ -86,7 +86,7 @@ iOS program: no Linux binaries, no system call translation.
    `uname`, `ls`, `cat`, `sort`… are built from Apple's own sources
    (shell_cmds, file_cmds, text_cmds) as libraries by
    `ios/commands/build.sh`, embedded as frameworks under
-   `Poopterm.app/Frameworks` and found on `$PATH`. This is iOS's supported
+   `Arara.app/Frameworks` and found on `$PATH`. This is iOS's supported
    location for third-party executable code, so sideloaders can re-sign them
    with the app and they run
    without JIT. A pipeline runs its stages one after another, each reading
@@ -98,7 +98,7 @@ iOS program: no Linux binaries, no system call translation.
    shell). Darwin programs (fastfetch, htop, jq, ripgrep, git…) port with
    little change, since iOS is Darwin.
    - **`pkg`** (`src/pkg`), a shell built-in: `pkg source URL` sets
-     where packages come from (`POOPTERM_PKG_SOURCE` overrides it), and
+     where packages come from (`ARARA_PKG_SOURCE` overrides it), and
      `update`, `list`, `search`, `install`, `upgrade` and `remove` work
      on an index of one line per package (name, version, SHA-256 and
      size of its archive, archive path, summary). An archive is a
@@ -109,7 +109,7 @@ iOS program: no Linux binaries, no system call translation.
      unpacking with its own gzip and tar readers (no links, nothing
      outside the package), unpacks beside the old version and swaps it
      in, and links the commands into
-     `~/Library/poopterm/packages/bin`, which is on `$PATH`. Still to
+     `~/Library/arara/packages/bin`, which is on `$PATH`. Still to
      come: an Ed25519 signature on the index, and hosting for it.
    - **Ports.** `jot` and `hexdump` (Apple's shell_cmds) and fastfetch.
      fastfetch builds with its own CMake, given an iOS branch by
@@ -143,13 +143,13 @@ iOS program: no Linux binaries, no system call translation.
   must keep working, at a-Shell's level, if JIT stops being possible.
 - **Package trust.** Packages run inside the app with its access; the index
   and every archive are signed, and `pkg` refuses what does not verify.
-- **Licenses.** a-Shell and `ios_system` are BSD-licensed and Poopterm
+- **Licenses.** a-Shell and `ios_system` are BSD-licensed and Arara
   writes its own code (clean room, per AGENTS.md); bundled tools keep their
   own licenses.
 
 ## Steps
 
-1. Poopterm's terminal on iOS with a Metal view, touch and keyboard input,
+1. Arara's terminal on iOS with a Metal view, touch and keyboard input,
    and the in-process terminal device running a few built-in commands.
 2. The `ios_system`-style layer with a shell, coreutils and `ssh`.
 3. WebAssembly: interpreted first, then compiled when JIT is present.

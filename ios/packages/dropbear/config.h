@@ -1,5 +1,5 @@
 /*
- * Dropbear's configuration for Poopterm's command libraries, written by
+ * Dropbear's configuration for Arara's command libraries, written by
  * hand (configure is never run): the ssh client on Darwin, with the bundled
  * libtomcrypt and libtommath, no server and no login records.
  */

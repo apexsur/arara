@@ -168,7 +168,7 @@ fn a_missing_relative_or_unc_program_resolves_to_nothing() {
 	assert_eq!(resolve_program("bin\\cmd.exe"), None);
 	assert_eq!(resolve_program(r"\\server\share\cmd.exe"), None);
 	assert_eq!(resolve_program(r"\\.\pipe\cmd"), None);
-	assert_eq!(resolve_program(r"C:\no\such\poopterm-shell.exe"), None);
+	assert_eq!(resolve_program(r"C:\no\such\arara-shell.exe"), None);
 }
 
 #[test]
@@ -230,13 +230,13 @@ fn a_relative_program_with_a_separator_is_refused() {
 
 #[test]
 fn an_absolute_missing_program_is_refused() {
-	assert_eq!(resolve_program(r"C:\no\such\poopterm-program.exe"), None);
+	assert_eq!(resolve_program(r"C:\no\such\arara-program.exe"), None);
 }
 
 #[test]
 fn a_bare_name_is_never_taken_from_the_current_directory() {
 	let temp = std::env::temp_dir();
-	let name = format!("poopterm-cwd-shell-{}.exe", std::process::id());
+	let name = format!("arara-cwd-shell-{}.exe", std::process::id());
 	let path = temp.join(&name);
 	std::fs::write(&path, b"not a real program").unwrap();
 	assert_eq!(resolve_program(&name), None);

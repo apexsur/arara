@@ -159,7 +159,7 @@ mod tests {
 
 	#[test]
 	fn a_saved_directory_that_is_gone_is_not_restored() {
-		let missing = env::temp_dir().join("poopterm-session-does-not-exist");
+		let missing = env::temp_dir().join("arara-session-does-not-exist");
 		assert_eq!(restored_dir(missing), None);
 	}
 
@@ -177,7 +177,7 @@ mod tests {
 
 	#[test]
 	fn sessions_saved_beside_the_config_are_still_restored() {
-		let dir = env::temp_dir().join(format!("poopterm-sessions-{}", std::process::id()));
+		let dir = env::temp_dir().join(format!("arara-sessions-{}", std::process::id()));
 		fs::create_dir_all(&dir).unwrap();
 		let (state, legacy) = (dir.join("state.txt"), dir.join("legacy.txt"));
 		fs::write(&legacy, "2f746d70").unwrap();
@@ -199,7 +199,7 @@ mod tests {
 
 	impl TempDir {
 		fn new(name: &str) -> Self {
-			let dir = env::temp_dir().join(format!("poopterm-sessions-{}-{name}", std::process::id()));
+			let dir = env::temp_dir().join(format!("arara-sessions-{}-{name}", std::process::id()));
 			let _ = fs::remove_dir_all(&dir);
 			fs::create_dir_all(&dir).unwrap();
 			Self(dir)
@@ -259,7 +259,7 @@ mod tests {
 	#[test]
 	fn no_saved_file_reads_as_no_directories() {
 		assert!(read_session_dirs_from(&[]).is_empty());
-		let missing = env::temp_dir().join("poopterm-sessions-not-written.txt");
+		let missing = env::temp_dir().join("arara-sessions-not-written.txt");
 		assert!(read_session_dirs_from(&[&missing]).is_empty());
 	}
 
@@ -345,7 +345,7 @@ mod tests {
 			r"\\server\share",
 			"//server/share",
 			r"\\?\C:\dir",
-			r"\\.\pipe\poopterm",
+			r"\\.\pipe\arara",
 			"file://server/share",
 		] {
 			assert_eq!(restored_dir(PathBuf::from(path)), None, "{path}");
@@ -360,7 +360,7 @@ mod tests {
 
 	#[test]
 	fn restored_dirs_refuse_a_missing_directory() {
-		let missing = env::temp_dir().join("poopterm-no-such-restored-dir");
+		let missing = env::temp_dir().join("arara-no-such-restored-dir");
 		assert_eq!(restored_dir(missing), None);
 	}
 

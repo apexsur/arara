@@ -277,7 +277,7 @@ pub(super) fn draw_translucent_over_old(device: &Rc<Device>) -> Result<bool, Err
 #[test]
 fn a_translucent_frame_drawn_by_the_gpu_is_premultiplied_over_nothing() {
 	let Some(entry) = entry() else { return };
-	let instance = Rc::new(entry.create_instance(c"poopterm tests").expect("instance"));
+	let instance = Rc::new(entry.create_instance(c"arara tests").expect("instance"));
 	let device = Rc::new(offscreen(instance).expect("device"));
 	assert_eq!(draw_translucent_over_old(&device), Ok(true));
 }
@@ -297,7 +297,7 @@ fn the_expected_translucent_frame_is_the_background_premultiplied() {
 #[test]
 fn quads_drawn_by_the_gpu_come_back_within_a_step_a_channel() {
 	let Some(entry) = entry() else { return };
-	let instance = Rc::new(entry.create_instance(c"poopterm tests").expect("instance"));
+	let instance = Rc::new(entry.create_instance(c"arara tests").expect("instance"));
 	let device = Rc::new(offscreen(instance).expect("device"));
 	assert_eq!(draw_known_quads(&device), Ok(true));
 }

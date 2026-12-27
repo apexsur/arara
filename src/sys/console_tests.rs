@@ -11,7 +11,7 @@ use crate::{
 use std::{fs, io::Read, os::windows::io::AsRawHandle, path::Path};
 
 /// Tells `the_windowed_program` it was started by a test, and what to do.
-const ROLE: &str = "POOPTERM_TEST_CONSOLE_ROLE";
+const ROLE: &str = "ARARA_TEST_CONSOLE_ROLE";
 
 /// Not a test of its own: what the windowed copies run.
 #[test]

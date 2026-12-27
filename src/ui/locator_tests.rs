@@ -9,7 +9,7 @@ use crate::{
 };
 
 fn terminal(bytes: &[u8]) -> Term {
-	let mut term = Term::new(5, 3, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(5, 3, Theme::from_kind(ThemeKind::Arara), "/".into());
 	crate::parser::Parser::new().advance(&mut term, bytes);
 	term
 }

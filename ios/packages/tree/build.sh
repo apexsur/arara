@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds tree (https://oldmanprogrammer.net/source.php?dir=projects/tree,
-# GPL-2.0-or-later) as a Poopterm command library, its sources as they come.
+# GPL-2.0-or-later) as an Arara command library, its sources as they come.
 #
 #   ios/packages/tree/build.sh <iphonesimulator|iphoneos|macosx> <output>
 #

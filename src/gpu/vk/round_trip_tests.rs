@@ -108,7 +108,7 @@ pub(super) fn round_trip(device: &Rc<Device>) -> Result<bool, Error> {
 #[test]
 fn copies_through_the_gpu_come_back_texel_for_texel() {
 	let Some(entry) = entry() else { return };
-	let instance = Rc::new(entry.create_instance(c"poopterm tests").expect("instance"));
+	let instance = Rc::new(entry.create_instance(c"arara tests").expect("instance"));
 	let device = Rc::new(offscreen(instance).expect("device"));
 	assert_eq!(round_trip(&device), Ok(true));
 }

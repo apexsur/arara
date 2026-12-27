@@ -797,7 +797,7 @@ fn graphics_in_software_draws_empty_rings_and_the_reason() {
 	);
 	assert_eq!(
 		text_at(&commands, s, (COLUMNS[2], FEATURES_TOP + 9)).as_deref(),
-		Some("renderer = \"software\" in config.toml or POOPTERM_RENDERER")
+		Some("renderer = \"software\" in config.toml or ARARA_RENDERER")
 	);
 }
 
@@ -900,7 +900,7 @@ fn the_log_opens_with_its_intro_above_a_bordered_well() {
 		let commands = draw(s, &sample(Drawing::Gpu, 2), Section::Log, "");
 		let intro = line_at(&commands, s, (24, CONTENT_TOP)).unwrap();
 		assert!(
-			intro.text.starts_with("Warnings Poopterm printed"),
+			intro.text.starts_with("Warnings Arara printed"),
 			"{intro:?}"
 		);
 		assert_eq!((intro.color, intro.px), (COLORS.muted, px(SMALL)));

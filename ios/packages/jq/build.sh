@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds jq (https://jqlang.github.io/jq, MIT) as a Poopterm command library
+# Builds jq (https://jqlang.github.io/jq, MIT) as an Arara command library
 # from its release sources, with our own configuration (jq_config.h) and the
 # two small files its Makefile makes with sed made here the same way.
 #
@@ -16,7 +16,7 @@ generated="$root/target/ios-ports/build-jq-$1/src"
 mkdir -p "$generated"
 # builtin.jq as C string lines, as the Makefile's sed writes them.
 sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e 's/^/"/' -e 's/$/\\n"/' "$source/src/builtin.jq" >"$generated/builtin.inc"
-echo '#define JQ_CONFIG "poopterm"' >"$generated/config_opts.inc"
+echo '#define JQ_CONFIG "arara"' >"$generated/config_opts.inc"
 sources=$(printf '%s\n' "$source"/src/*.c | grep -v '/inject_errors\.c$')
 "$here/../cc.sh" "$1" "$2" -include "$here/jq_config.h" -I "$generated/.." -I "$source" -I "$source/src" \
 	$sources "$source/src/decNumber/decContext.c" "$source/src/decNumber/decNumber.c"

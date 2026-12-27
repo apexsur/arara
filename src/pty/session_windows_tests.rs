@@ -40,10 +40,7 @@ fn run(shell: &str, env: &TermEnv, cwd: &Path, typed: &str) -> String {
 
 #[test]
 fn the_shell_starts_with_the_terminals_variables() {
-	let env = term_env(
-		"xterm-poopterm",
-		&[("POOPTERM_TEST_EXTRA", "integration on")],
-	);
+	let env = term_env("xterm-arara", &[("ARARA_TEST_EXTRA", "integration on")]);
 	let output = run(
 		"cmd.exe",
 		&env,
@@ -53,13 +50,13 @@ fn the_shell_starts_with_the_terminals_variables() {
 			"echo COLORTERM=%COLORTERM%\r\n",
 			"echo TERM_PROGRAM=%TERM_PROGRAM%\r\n",
 			"echo TERM_PROGRAM_VERSION=%TERM_PROGRAM_VERSION%\r\n",
-			"echo EXTRA=%POOPTERM_TEST_EXTRA%\r\n",
+			"echo EXTRA=%ARARA_TEST_EXTRA%\r\n",
 			"exit\r\n",
 		),
 	);
-	assert!(output.contains("TERM=xterm-poopterm"), "{output:?}");
+	assert!(output.contains("TERM=xterm-arara"), "{output:?}");
 	assert!(output.contains("COLORTERM=truecolor"), "{output:?}");
-	assert!(output.contains("TERM_PROGRAM=poopterm"), "{output:?}");
+	assert!(output.contains("TERM_PROGRAM=arara"), "{output:?}");
 	assert!(
 		output.contains(concat!("TERM_PROGRAM_VERSION=", env!("CARGO_PKG_VERSION"))),
 		"{output:?}"
@@ -69,7 +66,7 @@ fn the_shell_starts_with_the_terminals_variables() {
 
 #[test]
 fn the_shell_starts_in_the_given_directory() {
-	let dir = std::env::temp_dir().join(format!("poopterm-pty-mod-{}", std::process::id()));
+	let dir = std::env::temp_dir().join(format!("arara-pty-mod-{}", std::process::id()));
 	std::fs::create_dir_all(&dir).unwrap();
 	let output = run("cmd.exe", &term_env("xterm", &[]), &dir, "cd\r\nexit\r\n");
 	assert!(output.contains(dir.to_str().unwrap()), "{output:?}");
@@ -82,7 +79,7 @@ fn seen_snapshots_every_generation_of_a_terminal() {
 	let mut term = Term::new(
 		4,
 		2,
-		Theme::from_kind(ThemeKind::Poop),
+		Theme::from_kind(ThemeKind::Arara),
 		std::env::temp_dir(),
 	);
 	assert_eq!(Seen::of(&term), Seen::default());
@@ -124,7 +121,7 @@ fn terminal(cols: usize, rows: usize) -> Arc<SharedTerm> {
 	Arc::new(SharedTerm::new(Term::new(
 		cols,
 		rows,
-		Theme::from_kind(ThemeKind::Poop),
+		Theme::from_kind(ThemeKind::Arara),
 		std::env::temp_dir(),
 	)))
 }
@@ -201,7 +198,7 @@ fn session_with(
 		1,
 		cols,
 		rows,
-		Theme::from_kind(ThemeKind::Poop),
+		Theme::from_kind(ThemeKind::Arara),
 		session_proxy(),
 		cwd.into(),
 		env,
@@ -425,7 +422,7 @@ fn a_session_starts_in_the_directory_it_was_given() {
 
 #[test]
 fn a_session_in_a_missing_directory_starts_at_the_default_one() {
-	let missing = std::env::temp_dir().join("poopterm-session-no-such-directory");
+	let missing = std::env::temp_dir().join("arara-session-no-such-directory");
 	assert!(!missing.is_dir());
 	let session = session_in(missing, 80, 24);
 	session.write(b"cmd /d /c cd\r\n");
@@ -442,8 +439,8 @@ fn a_session_with_the_shell_hooks_reports_prompts_commands_and_cwd() {
 	let env = TermEnv {
 		term: "xterm".into(),
 		extra: vec![(
-			"POOPTERM_POWERSHELL_SCRIPT".to_owned(),
-			scripts.join("powershell/poopterm.ps1").into_os_string(),
+			"ARARA_POWERSHELL_SCRIPT".to_owned(),
+			scripts.join("powershell/arara.ps1").into_os_string(),
 		)],
 	};
 	let dir = crate::scratch_tests::Scratch::new("session", "hooks-cwd");

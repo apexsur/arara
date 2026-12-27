@@ -1,9 +1,9 @@
 #!/bin/sh
-# Builds Poopterm for the iOS simulator as an app bundle, with the command
-# frameworks (ios/commands/build.sh) under Poopterm.app/Frameworks, where the
+# Builds Arara for the iOS simulator as an app bundle, with the command
+# frameworks (ios/commands/build.sh) under Arara.app/Frameworks, where the
 # in-process shell finds them on $PATH:
 #
-#   ios/bundle-sim.sh && xcrun simctl install booted target/ios-sim/Poopterm.app
+#   ios/bundle-sim.sh && xcrun simctl install booted target/ios-sim/Arara.app
 #
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
@@ -14,7 +14,7 @@ cd "$root"
 python3 -I "$here/ports/fetch.py"
 cargo build --target aarch64-apple-ios-sim
 "$here/commands/build.sh" iphonesimulator
-app=target/ios-sim/Poopterm.app
+app=target/ios-sim/Arara.app
 rm -rf "$app"
 mkdir -p "$app/Frameworks"
 "$here/terminfo.sh" "$app/terminfo" >/dev/null
@@ -28,8 +28,8 @@ python3 -I "$here/merge_plist.py" "$here/Info.plist" target/ios-sim/icon/partial
 plutil -replace CFBundleShortVersionString -string "$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)" "$app/Info.plist"
 # Built against the current SDK: the app adopts the scene lifecycle iOS 27
 # requires (src/ios_scene.rs), so it resizes as a modern app.
-cp target/aarch64-apple-ios-sim/debug/poopterm "$app/Poopterm"
-chmod +x "$app/Poopterm"
+cp target/aarch64-apple-ios-sim/debug/ara "$app/Arara"
+chmod +x "$app/Arara"
 # Packages built for the simulator (ios/packages/build.sh iphonesimulator)
 # go in too, as the IPA carries its own.
 base=target/ios-packages/iphonesimulator/base
@@ -61,7 +61,7 @@ PLIST
 	codesign --force --sign - "$framework" 2>/dev/null
 done
 # The packages' data (tcc's headers, FIGlet's fonts), where the app looks
-# (Poopterm.app/<folder>, DATA_DIRS in src/inproc).
+# (Arara.app/<folder>, DATA_DIRS in src/inproc).
 for data in target/ios-packages/work-iphonesimulator/*/share/*/; do
 	[ -d "$data" ] && [ "$(basename "$data")" != doc ] || continue
 	package=$(basename "$(dirname "$(dirname "$data")")")

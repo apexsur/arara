@@ -113,7 +113,7 @@ pub(super) const THEMES: [ThemeKind; 35] = [
 	ThemeKind::Sonokai,
 	ThemeKind::NightOwl,
 	ThemeKind::LightOwl,
-	ThemeKind::Poop,
+	ThemeKind::Arara,
 	ThemeKind::Custom,
 ];
 
@@ -431,7 +431,7 @@ impl App {
 
 /// The About page: its lines centered, in `(strong, muted)` colors.
 pub(super) fn compose_about(pen: &mut Pen, p: &mut Scene, (strong, muted): (u32, u32)) {
-	let version = (env!("CARGO_PKG_VERSION"), env!("POOPTERM_CODENAME"));
+	let version = (env!("CARGO_PKG_VERSION"), env!("ARARA_CODENAME"));
 	for line in about_lines(version.0, version.1) {
 		let color = if line.tone == Tone::Strong {
 			strong
@@ -729,7 +729,7 @@ mod tests {
 		let first = ThemeKind::TokyoNight;
 		assert_eq!(step_theme(ThemeKind::GruvboxLight, 1), first);
 		assert_eq!(step_theme(first, -1), ThemeKind::GruvboxLight);
-		assert_eq!(step_theme(ThemeKind::LightOwl, 1), ThemeKind::Poop);
+		assert_eq!(step_theme(ThemeKind::LightOwl, 1), ThemeKind::Arara);
 		let mut kind = first;
 		for entry in &crate::theme_community::COMMUNITY {
 			assert_eq!(kind, entry.kind);
@@ -737,14 +737,14 @@ mod tests {
 			assert_eq!(step_theme(step_theme(kind, 1), -1), kind);
 			kind = step_theme(kind, 1);
 		}
-		assert_eq!(kind, ThemeKind::Poop);
+		assert_eq!(kind, ThemeKind::Arara);
 	}
 
 	#[test]
 	fn theme_picker_wraps_in_both_directions() {
 		assert_eq!(step_theme(ThemeKind::MacOsDark, -1), ThemeKind::Custom);
 		assert_eq!(step_theme(ThemeKind::Custom, 1), ThemeKind::MacOsDark);
-		assert_eq!(step_theme(ThemeKind::Poop, 1), ThemeKind::Custom);
+		assert_eq!(step_theme(ThemeKind::Arara, 1), ThemeKind::Custom);
 		assert_eq!(step_theme(ThemeKind::CatppuccinMocha, 1), ThemeKind::Bark);
 		assert_eq!(step_theme(ThemeKind::Bark, 1), ThemeKind::AmoledBlack);
 	}

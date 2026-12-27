@@ -14,7 +14,7 @@ const ROWS: usize = 5;
 /// characters, OSC 66 blocks over two rows, and a Sixel image over columns
 /// 6..8 of row 3.
 fn busy() -> Term {
-	let mut term = Term::new(COLS, ROWS, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(COLS, ROWS, Theme::from_kind(ThemeKind::Arara), "/".into());
 	(term.cell_width, term.cell_height) = (10, 6);
 	let setup = concat!(
 		"\x1b[41mab界cd\x1b[44m世ef\x1b[m",

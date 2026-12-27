@@ -19,7 +19,7 @@ use crate::{
 pub(crate) const PALETTE_COMMANDS: [&str; 9] = [
 	"New tab",
 	"Settings",
-	"About poopterm",
+	"About arara",
 	"Cycle theme",
 	"Copy last command output",
 	"Close tab",

@@ -7,7 +7,7 @@ use crate::{
 };
 
 fn terminal() -> Term {
-	let mut term = Term::new(20, 10, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(20, 10, Theme::from_kind(ThemeKind::Arara), "/".into());
 	term.cell_height = 6;
 	term
 }

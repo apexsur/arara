@@ -1,5 +1,5 @@
 /*
- * nano's configuration for Poopterm's command libraries, written by hand
+ * nano's configuration for Arara's command libraries, written by hand
  * (a downloaded configure is never run): what Apple's libc and ncurses
  * have, and the features nano builds with.
  */

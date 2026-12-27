@@ -35,7 +35,7 @@ use shell::Shell;
 /// starts and by `help`.
 pub(crate) const MORE_PROGRAMS: &str = "\
 More programs: `pkg list` shows them and `pkg install NAME` adds one.
-On an iPhone or iPad they need JIT: open Poopterm from StikDebug, then `jit enable`.
+On an iPhone or iPad they need JIT: open Arara from StikDebug, then `jit enable`.
 ";
 
 /// The two ends a session uses: where it writes input, and where it reads
@@ -278,7 +278,7 @@ pub(crate) fn run(
 	let mut discipline = Discipline::default();
 	let show = |bytes: &[u8]| terminal.write_raw(&line::output(bytes)).is_ok();
 	let welcome =
-		format!("Poopterm in-process shell. Type `help` for its built-in commands.\n{MORE_PROGRAMS}");
+		format!("Arara in-process shell. Type `help` for its built-in commands.\n{MORE_PROGRAMS}");
 	if !show(welcome.as_bytes()) || !show(shell.prompt().as_bytes()) {
 		return;
 	}

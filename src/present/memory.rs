@@ -23,7 +23,7 @@ impl Memory {
 		let bytes = (pixels.checked_mul(4))
 			.filter(|&bytes| bytes <= MAX_BYTES)
 			.ok_or_else(|| io::Error::from(io::ErrorKind::InvalidInput))?;
-		let file = std::fs::File::from(mem::anonymous(c"poopterm-frame")?);
+		let file = std::fs::File::from(mem::anonymous(c"arara-frame")?);
 		file.set_len(bytes as u64)?;
 		let fd = OwnedFd::from(file);
 		let map = Map::shared(fd.as_fd(), bytes)?;

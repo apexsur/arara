@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds nnn (https://github.com/jarun/nnn, BSD-2-Clause), a file manager,
-# as a Poopterm command library: its source as it comes, over our own
+# as an Arara command library: its source as it comes, over our own
 # ncurses, without readline, X11 or the FIFO its previews use.
 #
 #   ios/packages/nnn/build.sh <iphonesimulator|iphoneos|macosx> <output>

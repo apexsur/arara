@@ -21,7 +21,7 @@ impl Drop for Scratch {
 fn scratch(name: &str) -> Scratch {
 	static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 	let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-	let dir = std::env::temp_dir().join(format!("poopterm-shell-{}-{n}-{name}", std::process::id()));
+	let dir = std::env::temp_dir().join(format!("arara-shell-{}-{n}-{name}", std::process::id()));
 	let _ = std::fs::remove_dir_all(&dir);
 	std::fs::create_dir_all(&dir).unwrap();
 	Scratch(dir)
@@ -52,8 +52,8 @@ fn powershell_loads_the_hooks_from_the_environment() {
 	assert_eq!(
 		env,
 		[(
-			"POOPTERM_POWERSHELL_SCRIPT".to_owned(),
-			scripts.0.join("powershell/poopterm.ps1").into_os_string()
+			"ARARA_POWERSHELL_SCRIPT".to_owned(),
+			scripts.0.join("powershell/arara.ps1").into_os_string()
 		)]
 	);
 	// The path stays in the environment: never interpolated into the
@@ -63,7 +63,7 @@ fn powershell_loads_the_hooks_from_the_environment() {
 		[
 			OsString::from("-NoExit"),
 			OsString::from("-Command"),
-			OsString::from(". $env:POOPTERM_POWERSHELL_SCRIPT"),
+			OsString::from(". $env:ARARA_POWERSHELL_SCRIPT"),
 		]
 	);
 }
@@ -85,12 +85,12 @@ fn login_flag_is_only_for_shells_that_take_one() {
 fn the_powershell_hooks_are_installed() {
 	let scripts = scratch("install");
 	install_scripts(&scripts.0).unwrap();
-	let hooks = std::fs::read_to_string(scripts.0.join("powershell/poopterm.ps1")).unwrap();
-	assert!(hooks.starts_with("# >>> poopterm shell integration >>>"));
+	let hooks = std::fs::read_to_string(scripts.0.join("powershell/arara.ps1")).unwrap();
+	assert!(hooks.starts_with("# >>> arara shell integration >>>"));
 	assert!(
 		hooks
 			.trim_end()
-			.ends_with("# <<< poopterm shell integration <<<")
+			.ends_with("# <<< arara shell integration <<<")
 	);
 	for marker in ["133;A", "133;B", "133;C", "133;D", "file://"] {
 		assert!(hooks.contains(marker), "{marker}");
@@ -122,7 +122,7 @@ fn every_shell_is_recognized_by_its_program_name() {
 
 #[test]
 fn zsh_gets_the_loader_and_keeps_the_original_zdotdir() {
-	let dir = Path::new("/data/poopterm/shell-integration");
+	let dir = Path::new("/data/arara/shell-integration");
 	assert_eq!(
 		injection_env(Shell::Zsh, dir, |key| {
 			(key == "ZDOTDIR").then(|| OsString::from("/home/me/.config/zsh"))
@@ -130,7 +130,7 @@ fn zsh_gets_the_loader_and_keeps_the_original_zdotdir() {
 		[
 			("ZDOTDIR".to_owned(), dir.join("zsh").into_os_string()),
 			(
-				"POOPTERM_ORIG_ZDOTDIR".to_owned(),
+				"ARARA_ORIG_ZDOTDIR".to_owned(),
 				OsString::from("/home/me/.config/zsh")
 			),
 		]
@@ -144,10 +144,10 @@ fn zsh_gets_the_loader_and_keeps_the_original_zdotdir() {
 
 #[test]
 fn fish_and_nu_put_their_data_dir_first_in_xdg_data_dirs() {
-	let dir = Path::new("/data/poopterm/shell-integration");
+	let dir = Path::new("/data/arara/shell-integration");
 	for (shell, marker, name) in [
-		(Shell::Fish, "POOPTERM_FISH_DATA_DIR", "fish"),
-		(Shell::Nu, "POOPTERM_NU_DATA_DIR", "nu"),
+		(Shell::Fish, "ARARA_FISH_DATA_DIR", "fish"),
+		(Shell::Nu, "ARARA_NU_DATA_DIR", "nu"),
 	] {
 		let data = dir.join(name).into_os_string();
 		let mut dirs = data.clone();
@@ -173,19 +173,19 @@ fn fish_and_nu_put_their_data_dir_first_in_xdg_data_dirs() {
 
 #[test]
 fn bash_and_powershell_name_the_scripts_to_load() {
-	let dir = Path::new("/data/poopterm/shell-integration");
+	let dir = Path::new("/data/arara/shell-integration");
 	assert_eq!(
 		injection_env(Shell::Bash, dir, |_| None),
 		[(
-			"POOPTERM_BASH_RCFILE".to_owned(),
+			"ARARA_BASH_RCFILE".to_owned(),
 			dir.join("bash/rcfile.sh").into_os_string()
 		)]
 	);
 	assert_eq!(
 		injection_env(Shell::PowerShell, dir, |_| None),
 		[(
-			"POOPTERM_POWERSHELL_SCRIPT".to_owned(),
-			dir.join("powershell/poopterm.ps1").into_os_string()
+			"ARARA_POWERSHELL_SCRIPT".to_owned(),
+			dir.join("powershell/arara.ps1").into_os_string()
 		)]
 	);
 	// These shells have no hook mechanism: not even a lookup is made.
@@ -199,7 +199,7 @@ fn bash_and_powershell_name_the_scripts_to_load() {
 
 #[test]
 fn shell_args_follow_what_the_environment_provides() {
-	let dir = Path::new("/data/poopterm/shell-integration");
+	let dir = Path::new("/data/arara/shell-integration");
 	// Shells that read their hooks without arguments start as login shells.
 	for shell in [Shell::Zsh, Shell::Fish, Shell::Nu, Shell::Other] {
 		let env = injection_env(shell, dir, |_| None);
@@ -224,7 +224,7 @@ fn shell_args_follow_what_the_environment_provides() {
 	// Without it, bash takes the normal login path.
 	assert_eq!(shell_args(Shell::Bash, &[]), [OsString::from("-l")]);
 	// Variables of other shells change nothing.
-	let unrelated = [("POOPTERM_FISH_DATA_DIR".to_owned(), OsString::from("/x"))];
+	let unrelated = [("ARARA_FISH_DATA_DIR".to_owned(), OsString::from("/x"))];
 	assert_eq!(shell_args(Shell::Bash, &unrelated), [OsString::from("-l")]);
 	assert!(shell_args(Shell::PowerShell, &unrelated).is_empty());
 }
@@ -239,11 +239,11 @@ fn install_scripts_writes_every_loader_and_hook() {
 			include_str!("../../shell-integration/zshenv-loader.zsh").to_owned(),
 		),
 		(
-			"zsh/poopterm.zsh",
+			"zsh/arara.zsh",
 			include_str!("../../shell-integration/zsh.zsh").to_owned(),
 		),
 		(
-			"fish/fish/vendor_conf.d/poopterm.fish",
+			"fish/fish/vendor_conf.d/arara.fish",
 			include_str!("../../shell-integration/fish-loader.fish").to_owned()
 				+ include_str!("../../shell-integration/fish.fish"),
 		),
@@ -253,12 +253,12 @@ fn install_scripts_writes_every_loader_and_hook() {
 				+ include_str!("../../shell-integration/bash.sh"),
 		),
 		(
-			"nu/nushell/vendor/autoload/poopterm.nu",
+			"nu/nushell/vendor/autoload/arara.nu",
 			include_str!("../../shell-integration/nushell-loader.nu").to_owned()
 				+ include_str!("../../shell-integration/nushell.nu"),
 		),
 		(
-			"powershell/poopterm.ps1",
+			"powershell/arara.ps1",
 			include_str!("../../shell-integration/powershell.ps1").to_owned(),
 		),
 	] {
@@ -275,7 +275,7 @@ fn install_scripts_leaves_matching_files_alone() {
 	let scripts = scratch("idempotent");
 	let root = scripts.0.join("shell integration");
 	install_scripts(&root).unwrap();
-	let hooks = root.join("zsh/poopterm.zsh");
+	let hooks = root.join("zsh/arara.zsh");
 	let contents = std::fs::read_to_string(&hooks).unwrap();
 	let modified = std::fs::metadata(&hooks).unwrap().modified().unwrap();
 	install_scripts(&root).unwrap();
@@ -304,8 +304,8 @@ fn powershell_finds_its_script_anywhere_in_the_environment() {
 	let env = [
 		("ANY".to_owned(), OsString::from("1")),
 		(
-			"POOPTERM_POWERSHELL_SCRIPT".to_owned(),
-			OsString::from(r"C:\data\poopterm.ps1"),
+			"ARARA_POWERSHELL_SCRIPT".to_owned(),
+			OsString::from(r"C:\data\arara.ps1"),
 		),
 	];
 	assert_eq!(
@@ -313,7 +313,7 @@ fn powershell_finds_its_script_anywhere_in_the_environment() {
 		[
 			OsString::from("-NoExit"),
 			OsString::from("-Command"),
-			OsString::from(". $env:POOPTERM_POWERSHELL_SCRIPT"),
+			OsString::from(". $env:ARARA_POWERSHELL_SCRIPT"),
 		]
 	);
 	// Without the script there is nothing to load: it starts bare.
@@ -325,11 +325,11 @@ fn each_printed_hook_is_the_one_the_loader_sources() {
 	let scripts = scratch("printed");
 	install_scripts(&scripts.0).unwrap();
 	for (shell, loader) in [
-		("zsh", "zsh/poopterm.zsh"),
+		("zsh", "zsh/arara.zsh"),
 		("bash", "bash/rcfile.sh"),
-		("fish", "fish/fish/vendor_conf.d/poopterm.fish"),
-		("nu", "nu/nushell/vendor/autoload/poopterm.nu"),
-		("powershell", "powershell/poopterm.ps1"),
+		("fish", "fish/fish/vendor_conf.d/arara.fish"),
+		("nu", "nu/nushell/vendor/autoload/arara.nu"),
+		("powershell", "powershell/arara.ps1"),
 	] {
 		let printed = crate::shell_integration::script(shell).unwrap();
 		let installed = std::fs::read_to_string(scripts.0.join(loader)).unwrap();

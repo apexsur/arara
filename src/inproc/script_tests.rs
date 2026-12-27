@@ -123,7 +123,7 @@ fn run_call(
 
 #[test]
 fn a_line_runs_in_the_callers_directory_with_its_environment_and_status() {
-	let dir = std::env::temp_dir().join(format!("poopterm-script-{}", std::process::id()));
+	let dir = std::env::temp_dir().join(format!("arara-script-{}", std::process::id()));
 	let _ = fs::remove_dir_all(&dir);
 	fs::create_dir_all(&dir).unwrap();
 	let dir = dir.canonicalize().unwrap();

@@ -47,7 +47,7 @@ impl Section {
 /// The line above the log.
 pub(crate) fn log_intro() -> String {
 	let kept = crate::warnings::KEPT;
-	format!("Warnings Poopterm printed to standard error, oldest first. The last {kept} are kept.")
+	format!("Warnings Arara printed to standard error, oldest first. The last {kept} are kept.")
 }
 
 /// The footer's status after a copy that worked.
@@ -142,7 +142,7 @@ pub(crate) fn gather(
 		version: format!(
 			"{} \"{}\"",
 			env!("CARGO_PKG_VERSION"),
-			env!("POOPTERM_CODENAME")
+			env!("ARARA_CODENAME")
 		),
 		drawing,
 		limited,

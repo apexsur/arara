@@ -76,7 +76,7 @@ fn every_fuzz_target_has_a_corpus() {
 		.lines()
 		.filter_map(|line| line.strip_prefix("name = \""))
 		.filter_map(|name| name.strip_suffix('"'))
-		.filter(|name| *name != "poopterm-fuzz");
+		.filter(|name| *name != "arara-fuzz");
 	let mut seen = 0;
 	for target in targets {
 		let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -152,7 +152,7 @@ fn the_fuzz_workflow_runs_every_target() {
 		.lines()
 		.filter_map(|line| line.strip_prefix("name = \""))
 		.filter_map(|name| name.strip_suffix('"'))
-		.filter(|name| *name != "poopterm-fuzz")
+		.filter(|name| *name != "arara-fuzz")
 		.collect();
 	assert_eq!(
 		listed, defined,

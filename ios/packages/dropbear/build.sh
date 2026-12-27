@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds Dropbear (https://matt.ucc.asn.au/dropbear/, MIT) as Poopterm
+# Builds Dropbear (https://matt.ucc.asn.au/dropbear/, MIT) as Arara
 # command libraries: `ssh`, its client, and `dropbearkey`, which makes
 # keys. Its bundled libtomcrypt and libtommath become one static library,
 # with hand-written config.h and localoptions.h in this directory.

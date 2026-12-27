@@ -1,6 +1,6 @@
 #!/bin/sh
-# Builds cpufetch (https://github.com/Dr-Noob/cpufetch, GPL-2.0) as a
-# Poopterm command library: its ARM sources, which read an Apple chip
+# Builds cpufetch (https://github.com/Dr-Noob/cpufetch, GPL-2.0) as an
+# Arara command library: its ARM sources, which read an Apple chip
 # through sysctl, taught by patch.py and apple_chip.c the chips its tables
 # do not know (every iPhone and iPad, and Macs after the M3).
 #

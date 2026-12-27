@@ -14,7 +14,7 @@ const BUNDLED: &[u8] = include_bytes!("../../assets/font.ttf");
 
 /// An empty directory for one test.
 fn scratch(name: &str) -> PathBuf {
-	let dir = std::env::temp_dir().join(format!("poopterm-fontdb-{}-{name}", std::process::id()));
+	let dir = std::env::temp_dir().join(format!("arara-fontdb-{}-{name}", std::process::id()));
 	let _ = fs::remove_dir_all(&dir);
 	fs::create_dir_all(&dir).unwrap();
 	dir
@@ -105,11 +105,8 @@ fn the_cache_file_round_trips_and_rejects_garbage() {
 	let text = encode(&cache);
 	assert_eq!(decode(&text), Some(cache));
 	assert_eq!(decode(""), None);
-	assert_eq!(decode("poopterm-fonts 0\n"), None);
-	assert_eq!(
-		decode(&text.replace("poopterm-fonts", "something-else")),
-		None
-	);
+	assert_eq!(decode("arara-fonts 0\n"), None);
+	assert_eq!(decode(&text.replace("arara-fonts", "something-else")), None);
 	// Truncated or corrupted caches are rejected or partially read, never a panic.
 	for len in 0..text.len() {
 		if text.is_char_boundary(len) {
@@ -223,7 +220,7 @@ fn the_cache_keeps_each_faces_coverage_and_outline_flag() {
 #[test]
 fn caches_written_before_exact_coverage_are_rebuilt() {
 	// A version 2 face line has no drawable or color flags, or coverage.
-	let old = "poopterm-fonts 2\nF\t1\t2\t/f.ttf\nf\t0\t400\t0\t1\tMono\tRegular\tMono\tMono\nend\n";
+	let old = "arara-fonts 2\nF\t1\t2\t/f.ttf\nf\t0\t400\t0\t1\tMono\tRegular\tMono\tMono\nend\n";
 	assert_eq!(decode(old), None);
 	let current = old.replace("fonts 2", "fonts 7");
 	assert_eq!(
@@ -273,32 +270,32 @@ fn the_cache_keeps_the_color_flag_apart_from_drawable() {
 fn an_empty_cache_is_just_the_header_and_end() {
 	let cache = Cache::default();
 	let text = encode(&cache);
-	assert_eq!(text, "poopterm-fonts 7\nend\n");
+	assert_eq!(text, "arara-fonts 7\nend\n");
 	assert_eq!(decode(&text), Some(cache));
 }
 
 #[test]
 fn malformed_cache_records_are_refused() {
-	let good = "poopterm-fonts 7\nF\t1\t2\t/f.ttf\nf\t0\t400\t0\t1\t1\t0\t20-7e\tMono\tRegular\tMono\tMono\nend\n";
+	let good = "arara-fonts 7\nF\t1\t2\t/f.ttf\nf\t0\t400\t0\t1\t1\t0\t20-7e\tMono\tRegular\tMono\tMono\nend\n";
 	assert!(decode(good).is_some());
 	let bad = [
 		// An unknown record.
-		"poopterm-fonts 7\nX\t1\nend\n",
+		"arara-fonts 7\nX\t1\nend\n",
 		// No end marker.
-		"poopterm-fonts 7\nF\t1\t2\t/f.ttf\n",
+		"arara-fonts 7\nF\t1\t2\t/f.ttf\n",
 		// A face before its file.
-		"poopterm-fonts 7\nf\t0\t400\t0\t1\t1\t0\t20-7e\tMono\tRegular\tMono\tMono\nend\n",
+		"arara-fonts 7\nf\t0\t400\t0\t1\t1\t0\t20-7e\tMono\tRegular\tMono\tMono\nend\n",
 		// A broken escape.
-		"poopterm-fonts 7\nR\tbad\\qescape\nend\n",
+		"arara-fonts 7\nR\tbad\\qescape\nend\n",
 		// Numbers that are not numbers.
-		"poopterm-fonts 7\nD\tnow\t/dir\nend\n",
-		"poopterm-fonts 7\nF\t1\t2\t/f.ttf\nf\tx\t400\t0\t1\t1\t0\t20-7e\tMono\tRegular\tMono\tMono\nend\n",
-		"poopterm-fonts 7\nF\t1\tx\t/f.ttf\nend\n",
+		"arara-fonts 7\nD\tnow\t/dir\nend\n",
+		"arara-fonts 7\nF\t1\t2\t/f.ttf\nf\tx\t400\t0\t1\t1\t0\t20-7e\tMono\tRegular\tMono\tMono\nend\n",
+		"arara-fonts 7\nF\t1\tx\t/f.ttf\nend\n",
 		// Coverage that is not a range list, or refers to nothing yet.
-		"poopterm-fonts 7\nF\t1\t2\t/f.ttf\nf\t0\t400\t0\t1\t1\t0\tzz\tMono\tRegular\tMono\tMono\nend\n",
-		"poopterm-fonts 7\nF\t1\t2\t/f.ttf\nf\t0\t400\t0\t1\t1\t0\t=0\tMono\tRegular\tMono\tMono\nend\n",
+		"arara-fonts 7\nF\t1\t2\t/f.ttf\nf\t0\t400\t0\t1\t1\t0\tzz\tMono\tRegular\tMono\tMono\nend\n",
+		"arara-fonts 7\nF\t1\t2\t/f.ttf\nf\t0\t400\t0\t1\t1\t0\t=0\tMono\tRegular\tMono\tMono\nend\n",
 		// One field short.
-		"poopterm-fonts 7\nF\t1\t2\t/f.ttf\nf\t0\t400\t0\t1\t1\t0\t20-7e\tMono\tRegular\tMono\nend\n",
+		"arara-fonts 7\nF\t1\t2\t/f.ttf\nf\t0\t400\t0\t1\t1\t0\t20-7e\tMono\tRegular\tMono\nend\n",
 	];
 	for text in bad {
 		assert_eq!(decode(text), None, "{text:?}");
@@ -379,7 +376,7 @@ fn a_corrupt_cache_file_is_ignored_and_replaced() {
 	fs::write(root.join("one.ttf"), BUNDLED).unwrap();
 	let dir = scratch("corrupt-cache");
 	let path = dir.join("fonts.db");
-	fs::write(&path, "poopterm-fonts 7\nF\tnot-a-number\n").unwrap();
+	fs::write(&path, "arara-fonts 7\nF\tnot-a-number\n").unwrap();
 	let cache = load(std::slice::from_ref(&root), &path);
 	assert_eq!(cache.faces().count(), 1);
 	assert_eq!(decode(&fs::read_to_string(&path).unwrap()), Some(cache));

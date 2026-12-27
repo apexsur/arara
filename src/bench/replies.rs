@@ -90,8 +90,8 @@ mod tests {
 			xtversion(b"\x1bP>|kitty(0.36)\x1b\\").as_deref(),
 			Some("kitty(0.36)")
 		);
-		let input = b"\x1b[?62c\x1bP>|poopterm 26.11.36\x1b\\\x1b[?62c";
-		assert_eq!(xtversion(input).as_deref(), Some("poopterm 26.11.36"));
+		let input = b"\x1b[?62c\x1bP>|arara 26.11.36\x1b\\\x1b[?62c";
+		assert_eq!(xtversion(input).as_deref(), Some("arara 26.11.36"));
 	}
 
 	#[test]

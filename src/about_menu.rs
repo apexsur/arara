@@ -14,7 +14,7 @@ use std::{
 /// What winit's About item sends to show AppKit's panel.
 const STANDARD: &CStr = c"orderFrontStandardAboutPanel:";
 /// What it sends once it is ours.
-const OURS: &CStr = c"pooptermShowAbout:";
+const OURS: &CStr = c"araraShowAbout:";
 
 /// What choosing the item runs: the app's request to show its page.
 type Wake = Box<dyn Fn() + Send>;
@@ -37,7 +37,7 @@ extern "C" fn show_about(_receiver: Raw, _selector: Sel, _sender: Raw) {
 fn target() -> Option<Raw> {
 	static TARGET: OnceLock<Option<usize>> = OnceLock::new();
 	let made = TARGET.get_or_init(|| {
-		let class = objc::action_class(c"PooptermAboutTarget", OURS, show_about).ok()?;
+		let class = objc::action_class(c"AraraAboutTarget", OURS, show_about).ok()?;
 		// SAFETY: the class descends from `NSObject` and `init` takes nothing.
 		let target = unsafe { class.instance() }?;
 		let raw = target.raw();

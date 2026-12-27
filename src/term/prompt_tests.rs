@@ -11,7 +11,7 @@ use crate::{
 };
 
 fn terminal() -> Term {
-	Term::new(10, 4, Theme::from_kind(ThemeKind::Poop), "/".into())
+	Term::new(10, 4, Theme::from_kind(ThemeKind::Arara), "/".into())
 }
 
 fn send(term: &mut Term, bytes: &str) {
@@ -45,7 +45,7 @@ fn fresh_lines_start_prompts_at_the_left_margin() {
 	send(&mut t, "$ \x1b]133;B\x07");
 	assert_eq!((t.cx, t.cy), (2, 3));
 	// One column: the cursor stays at the margin while the wrap waits.
-	let mut narrow = Term::new(1, 2, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut narrow = Term::new(1, 2, Theme::from_kind(ThemeKind::Arara), "/".into());
 	send(&mut narrow, "x\x1b]133;L\x07");
 	assert_eq!((narrow.cx, narrow.cy, narrow.wrap_pending), (0, 1, false));
 }

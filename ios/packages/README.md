@@ -1,6 +1,6 @@
-# Packaging programs for Poopterm on iOS
+# Packaging programs for Arara on iOS
 
-iOS lets an app run no other process, so every command in Poopterm is a
+iOS lets an app run no other process, so every command in Arara is a
 **command library**: a program's C sources, compiled with a small shim and
 linked into a dynamic library that the in-process shell calls. This guide
 shows how to port a program, build it, and either bundle it with the app or
@@ -26,18 +26,18 @@ publish it as a `pkg` package.
 
 | Kind | Built by | Ends up in | Needs JIT on a phone |
 |---|---|---|---|
-| Bundled command | `ios/commands/build.sh` | `Poopterm.app/Frameworks/<name>.framework` | No: signed with the app |
+| Bundled command | `ios/commands/build.sh` | `Arara.app/Frameworks/<name>.framework` | No: signed with the app |
 | Base package | `ios/packages/build.sh` (listed there) | the IPA, by `ios/bundle-ipa.sh` | No: signed with the app |
-| Downloaded package | `ios/packages/build.sh`, published | `~/Library/poopterm/packages/bin` | Yes: run `jit enable` |
+| Downloaded package | `ios/packages/build.sh`, published | `~/Library/arara/packages/bin` | Yes: run `jit enable` |
 
 Every IPA ships the bundled commands and all the packages listed in
 `ios/packages/build.sh`. Packages a user installs later with `pkg install`
 are not signed, so on an iPhone or iPad they need JIT from
 [StikDebug](https://github.com/StikDebug/StikDebug): `jit enable` asks it
-to attach, and Poopterm loads the library with its own loader
+to attach, and Arara loads the library with its own loader
 (`src/jit/`). The simulator and macOS run them without JIT.
 
-To use it on a phone: launch Poopterm from StikDebug's app list (it lists
+To use it on a phone: launch Arara from StikDebug's app list (it lists
 apps signed with `get-task-allow`), choose StikDebug's universal script for
 it, and run `jit enable`. Without that script the request ends the app.
 `jit loader on` sends every command, bundled ones included, through the
@@ -60,7 +60,7 @@ loader, which is how to check it on a device.
 
    ```sh
    #!/bin/sh
-   # Builds tree (GPL-2.0-or-later) as a Poopterm command library.
+   # Builds tree (GPL-2.0-or-later) as an Arara command library.
    #   ios/packages/tree/build.sh <iphonesimulator|iphoneos|macosx> <output>
    set -eu
    here=$(cd "$(dirname "$0")" && pwd)
@@ -82,10 +82,10 @@ loader, which is how to check it on a device.
 
    ```sh
    ios/packages/build.sh macosx <name>
-   POOPTERM_IN_PROCESS=1 POOPTERM_COMMANDS=target/ios-packages/work-macosx/<name>/bin:target/ios-commands/macosx cargo run
+   ARARA_IN_PROCESS=1 ARARA_COMMANDS=target/ios-packages/work-macosx/<name>/bin:target/ios-commands/macosx cargo run
    ```
 
-   `POOPTERM_LOADER=1` loads it with Poopterm's own loader instead of dyld,
+   `ARARA_LOADER=1` loads it with Arara's own loader instead of dyld,
    as a phone does for downloaded packages.
 6. **Build for the simulator and the phone** with `iphonesimulator` and
    `iphoneos`, then `ios/bundle-sim.sh` or `ios/bundle-ipa.sh`.
@@ -113,11 +113,11 @@ iPhone that is not jailbroken.
 
 ## Publishing packages
 
-`pkg` reads its index from the `packages-index` branch of Poopterm's own
+`pkg` reads its index from the `packages-index` branch of Arara's own
 repository unless told otherwise (`src/pkg/source.rs`):
 
 ```
-https://raw.githubusercontent.com/poopware-laboratories/poopterm/packages-index/<platform>-index
+https://raw.githubusercontent.com/apexsur/arara/packages-index/<platform>-index
 ```
 
 There is one index per platform: `ios`, `ios-simulator` and `macos`, and
@@ -141,11 +141,11 @@ it names is there.
 To use another source, or go back:
 
 ```sh
-pkg source https://example.github.io/poopterm-packages/ios-index
+pkg source https://example.github.io/arara-packages/ios-index
 pkg source default
 ```
 
-`POOPTERM_PKG_SOURCE` in the environment overrides both. `pkg` checks
+`ARARA_PKG_SOURCE` in the environment overrides both. `pkg` checks
 each archive's SHA-256 against the index before unpacking, and upgrades a
 package when its checksum changes, even at the same version. Keep the
 downloaded packages' licenses in the archive (`share/doc/<name>/`).

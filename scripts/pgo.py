@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Profile-guided optimization: builds poopterm instrumented, trains it, and
+"""Profile-guided optimization: builds arara instrumented, trains it, and
 rebuilds it optimized for what the training ran. On 64-bit Linux, BOLT then
 lays that build out again from a profile of its own.
 
@@ -14,7 +14,7 @@ usage: scripts/pgo.py [COMMAND] [MIB]
   bolt [MIB]       Linux: profile the PGO build with llvm-bolt and lay it out
                    again; --lbr samples this CPU's branch records instead
                    (perf and perf2bolt, on real hardware only)
-  dist [MIB]       what releases ship, at target/release/poopterm: PGO, and
+  dist [MIB]       what releases ship, at target/release/ara: PGO, and
                    BOLT on x86-64 Linux. If BOLT fails, the PGO build; if PGO does,
                    a plain one. Says so, and in target/pgo/manifest.json
   install-check    what `dist` would build here, and whether `install` could
@@ -30,7 +30,7 @@ usage: scripts/pgo.py [COMMAND] [MIB]
 
 `dist` trains from scratch: profiles from `train` and `use` add up for
 `build`, and join a `dist` only with SESSIONS=1. TUNE=native tunes for this
-CPU, TUNE=portable for any; POOPTERM_PORTABLE=1 always means portable.
+CPU, TUNE=portable for any; ARARA_PORTABLE=1 always means portable.
 LLVM_BOLT, MERGE_FDATA and PERF2BOLT name BOLT's tools when they carry a
 version suffix, as Debian's llvm-bolt-23 does."""
 import argparse
@@ -102,7 +102,7 @@ class Runner:
     # Builds
 
     def cargo(self, kind, *flags, shipping=False, symbols=False):
-        """Builds for the host by name, so the flags reach poopterm and its
+        """Builds for the host by name, so the flags reach arara and its
         dependencies but not build scripts, in a directory of the kind's own."""
         level = llvm_tools.tuning(self.env, self.target, shipping)
         dropped = ('RUSTFLAGS', 'CARGO_PROFILE_RELEASE_STRIP')
@@ -139,11 +139,11 @@ class Runner:
         listed = self.run([self.tools.component('llvm-profdata'), 'show', '--all-functions', profile])
         known = set(re.findall(r'^  (?:\S+;)?(\S+):$', listed, re.MULTILINE))
         symbols = [line.split() for line in self.run([self.tools.component('llvm-nm'), binary]).splitlines()]
-        ours = {symbol[2] for symbol in symbols if len(symbol) == 3 and symbol[1] in 'tT' and 'poopterm' in symbol[2]}
+        ours = {symbol[2] for symbol in symbols if len(symbol) == 3 and symbol[1] in 'tT' and 'arara' in symbol[2]}
         if not ours & known:
-            raise BuildError(f"the profile knows none of the {len(ours)} poopterm functions, so it is another build's; "
+            raise BuildError(f"the profile knows none of the {len(ours)} arara functions, so it is another build's; "
                              'run scripts/pgo.py clean and train again')
-        self.out(f'pgo: the profile covers {len(ours & known)} of the {len(ours)} poopterm functions')
+        self.out(f'pgo: the profile covers {len(ours & known)} of the {len(ours)} arara functions')
 
     # Profiles
 
@@ -303,7 +303,7 @@ class Runner:
         shutil.rmtree(directory, ignore_errors=True)
         directory.mkdir(parents=True)
         binary = self.instrument(shipping=True)
-        env = dict(self.env, LLVM_PROFILE_FILE=str(directory / 'poopterm-%m-%p.profraw'))
+        env = dict(self.env, LLVM_PROFILE_FILE=str(directory / 'arara-%m-%p.profraw'))
         self.run_training('instrumented', binary, directory / 'training.log', mib, env)
         sessions = self.profiles.glob('*.profraw') if self.env.get('SESSIONS') == '1' else ()
         return self.merge(sorted([*directory.glob('*.profraw'), *sessions]), directory)
@@ -335,7 +335,7 @@ class Runner:
             if found.has_symbols:
                 raise BuildError(f'{path} still holds symbols')
         said = self.run([path, '--version']).strip()
-        if said != f'poopterm {self.version()}':
+        if said != f'arara {self.version()}':
             raise BuildError(f'{path} says {said!r}, not version {self.version()}')
 
     def record(self, tier, stages):
@@ -380,7 +380,7 @@ class Runner:
         self.out(f"pgo: {self.target.triple}: {'LTO and PGO' if without_bolt else 'LTO, PGO and BOLT'}, for {cpu}")
         if without_bolt:
             self.out(f'pgo: without BOLT: {without_bolt}')
-        self.out('pgo: this builds Poopterm twice and trains it in between, which takes minutes')
+        self.out('pgo: this builds Arara twice and trains it in between, which takes minutes')
 
     def check_install(self):
         """What would only fail after three builds."""
@@ -397,9 +397,9 @@ class Runner:
     def install(self):
         self.check_install()
         self.verify_shipped()
-        env = dict(self.env, PREFIX=self.env.get('PREFIX') or '/usr/local', POOPTERM_BIN=str(self.release))
+        env = dict(self.env, PREFIX=self.env.get('PREFIX') or '/usr/local', ARARA_BIN=str(self.release))
         self.run(['sh', self.root / 'scripts/install.sh', '--no-build'], env=env, show=True)
-        installed = self.install_root() / 'bin/poopterm'
+        installed = self.install_root() / 'bin/ara'
         if sha256(installed) != self.shipped()['sha256']:
             raise BuildError(f'{installed} is not the binary just built')
         self.verify(installed)

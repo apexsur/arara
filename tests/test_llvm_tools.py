@@ -58,8 +58,8 @@ class Running(unittest.TestCase):
             self.assertEqual(sorted(log.read().split()), ['err', 'out'])
 
     def test_the_environment_is_the_one_given(self):
-        env = dict(os.environ, POOPTERM_TEST='a b')
-        self.assertEqual(self.script('import os; print(os.environ["POOPTERM_TEST"])', env=env).strip(), 'a b')
+        env = dict(os.environ, ARARA_TEST='a b')
+        self.assertEqual(self.script('import os; print(os.environ["ARARA_TEST"])', env=env).strip(), 'a b')
 
     def test_output_that_is_not_utf_8_does_not_stop_a_build(self):
         self.assertIn('ok', self.script('import sys; sys.stdout.buffer.write(b"\\xff ok")'))
@@ -88,9 +88,9 @@ class Targets(unittest.TestCase):
                 self.assertEqual(llvm_tools.Target(target).bolt, bolt)
 
     def test_only_windows_binaries_have_an_extension(self):
-        self.assertEqual(llvm_tools.Target(WINDOWS).binary, 'poopterm.exe')
+        self.assertEqual(llvm_tools.Target(WINDOWS).binary, 'ara.exe')
         for target in [LINUX, MACOS, FREEBSD]:
-            self.assertEqual(llvm_tools.Target(target).binary, 'poopterm')
+            self.assertEqual(llvm_tools.Target(target).binary, 'ara')
 
 
 class Tuning(unittest.TestCase):
@@ -105,8 +105,8 @@ class Tuning(unittest.TestCase):
     def test_what_ships_is_portable_unless_asked_otherwise(self):
         self.assertEqual(self.tuning(MACOS, shipping=True), 'portable')
         # `make pgo-install` says 0: a local build, so the system's default.
-        self.assertEqual(self.tuning(MACOS, shipping=True, POOPTERM_PORTABLE='0'), 'native')
-        self.assertEqual(self.tuning(LINUX, shipping=True, POOPTERM_PORTABLE='0'), 'portable')
+        self.assertEqual(self.tuning(MACOS, shipping=True, ARARA_PORTABLE='0'), 'native')
+        self.assertEqual(self.tuning(LINUX, shipping=True, ARARA_PORTABLE='0'), 'portable')
 
     def test_native_is_there_for_the_asking_everywhere(self):
         for target in [LINUX, MACOS, FREEBSD, WINDOWS]:
@@ -114,8 +114,8 @@ class Tuning(unittest.TestCase):
 
     def test_portable_always_wins(self):
         for target in [LINUX, MACOS]:
-            self.assertEqual(self.tuning(target, TUNE='native', POOPTERM_PORTABLE='1'), 'portable')
-        self.assertEqual(self.tuning(MACOS, TUNE='portable', POOPTERM_PORTABLE='0'), 'portable')
+            self.assertEqual(self.tuning(target, TUNE='native', ARARA_PORTABLE='1'), 'portable')
+        self.assertEqual(self.tuning(MACOS, TUNE='portable', ARARA_PORTABLE='0'), 'portable')
 
     def test_ci_and_staged_macos_builds_stay_portable(self):
         self.assertEqual(self.tuning(MACOS, CI='true'), 'portable')

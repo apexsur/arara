@@ -90,7 +90,7 @@ fn generated_passwords_use_only_unambiguous_characters() {
 fn the_host_key_lives_in_the_support_folder() {
 	assert_eq!(
 		host_key(Path::new("/app")),
-		Path::new("/app/Library/poopterm/ssh/host_ed25519")
+		Path::new("/app/Library/arara/ssh/host_ed25519")
 	);
 }
 

@@ -17,7 +17,7 @@ use crate::{
 fn session(theme: Theme, (cols, rows): (usize, usize)) -> Frame {
 	let mut term = Term::new(cols, rows, theme, "/".into());
 	let prompt =
-		"\x1b[34m~/Developer/poopterm\x1b[0m  \x1b[35mfeat/minimal-ui\x1b[0m\r\n\x1b[32m❯\x1b[0m ";
+		"\x1b[34m~/Developer/arara\x1b[0m  \x1b[35mfeat/minimal-ui\x1b[0m\r\n\x1b[32m❯\x1b[0m ";
 	let lines = [
 		prompt,
 		"git diff --stat\r\n",
@@ -26,7 +26,7 @@ fn session(theme: Theme, (cols, rows): (usize, usize)) -> Frame {
 		" src/ui/tabs.rs           |  8 \x1b[32m+++++\x1b[31m---\x1b[0m\r\n",
 		" 3 files changed, 35 insertions(+), 13 deletions(-)\r\n\r\n",
 		prompt,
-		"cargo test --quiet --bin poopterm minimal\r\n\r\n",
+		"cargo test --quiet --bin arara minimal\r\n\r\n",
 		"running 34 tests\r\n",
 		"\x1b[32m..................................\x1b[0m\r\n",
 		"test result: \x1b[32mok\x1b[0m. 34 passed; 0 failed; 0 ignored\r\n\r\n",
@@ -90,7 +90,7 @@ fn desktop(theme: Theme, look: Look, platform: &str, palette: bool) -> (Vec<u32>
 	let controls = place(&layout, width, SCALE);
 	let mut tabs = tabs();
 	tabs.truncate(3);
-	tabs[0].title = "poopterm".into();
+	tabs[0].title = "arara".into();
 	tabs[0].panes = 1;
 	tabs[2].title = "notes.md".into();
 	let options = TabStripOptions {
@@ -134,7 +134,7 @@ fn desktop(theme: Theme, look: Look, platform: &str, palette: bool) -> (Vec<u32>
 		link: None,
 		host: None,
 		place: None,
-		cwd: "poopterm",
+		cwd: "arara",
 		shell: &ShellIntegration::default(),
 		size,
 		theme: theme.kind.name(),
@@ -165,9 +165,9 @@ fn desktop(theme: Theme, look: Look, platform: &str, palette: bool) -> (Vec<u32>
 }
 
 #[test]
-#[ignore = "writes the desktop comparison PNGs under POOPTERM_MOCKUP_DIR"]
+#[ignore = "writes the desktop comparison PNGs under ARARA_MOCKUP_DIR"]
 fn desktop_preview() {
-	let dir = std::path::PathBuf::from(std::env::var("POOPTERM_MOCKUP_DIR").unwrap());
+	let dir = std::path::PathBuf::from(std::env::var("ARARA_MOCKUP_DIR").unwrap());
 	std::fs::create_dir_all(&dir).unwrap();
 	let dark = Theme::from_kind(ThemeKind::TokyoNight);
 	let light = Theme::from_kind(ThemeKind::MacOsLight);

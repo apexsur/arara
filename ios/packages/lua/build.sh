@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds Lua (https://www.lua.org, MIT) as a Poopterm command library: the
+# Builds Lua (https://www.lua.org, MIT) as an Arara command library: the
 # interpreter, its sources as they come, with POSIX features and iOS's
 # lack of system() (os.execute reports it unavailable).
 #

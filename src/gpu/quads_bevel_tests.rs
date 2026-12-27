@@ -14,7 +14,7 @@ use crate::{
 
 #[test]
 fn bevelled_chrome_draws_as_quads_as_software_paints_it() {
-	for kind in [ThemeKind::Poop, ThemeKind::MacOsLight] {
+	for kind in [ThemeKind::Arara, ThemeKind::MacOsLight] {
 		let theme = Theme::from_kind(kind);
 		for scale in [1, 2] {
 			for (what, scene, _) in chrome_scenes(&theme, scale, Look::Bevel) {
@@ -57,7 +57,7 @@ fn palette(theme: &Theme) -> Palette {
 
 #[test]
 fn bevelled_switches_draw_as_quads_as_software_paints_them() {
-	for kind in [ThemeKind::Poop, ThemeKind::MacOsLight] {
+	for kind in [ThemeKind::Arara, ThemeKind::MacOsLight] {
 		let theme = Theme::from_kind(kind);
 		for scale in [1, 2] {
 			for on in [false, true] {
@@ -77,7 +77,7 @@ fn bevelled_switches_draw_as_quads_as_software_paints_them() {
 
 #[test]
 fn bevelled_segmented_controls_draw_as_quads_as_software_paints_them() {
-	for kind in [ThemeKind::Poop, ThemeKind::MacOsLight] {
+	for kind in [ThemeKind::Arara, ThemeKind::MacOsLight] {
 		let theme = Theme::from_kind(kind);
 		for scale in [1, 2] {
 			let s = scale;

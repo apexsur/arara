@@ -7,7 +7,7 @@ use crate::{
 };
 
 fn terminal() -> Term {
-	Term::new(20, 6, Theme::from_kind(ThemeKind::Poop), "/".into())
+	Term::new(20, 6, Theme::from_kind(ThemeKind::Arara), "/".into())
 }
 
 fn feed(term: &mut Term, bytes: &str) {

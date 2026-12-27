@@ -1,7 +1,7 @@
 //! The presenter against the system's libwayland-client and a running
 //! compositor: frames on a surface of our own, resized and partly
 //! damaged, must show without a protocol error. Skipped without
-//! `WAYLAND_DISPLAY`, unless `POOPTERM_REQUIRE_WAYLAND` is set, as in CI
+//! `WAYLAND_DISPLAY`, unless `ARARA_REQUIRE_WAYLAND` is set, as in CI
 //! (headless weston).
 use super::blur::Blur;
 use super::client::{Argument, Client, LIBRARY, Proxy};
@@ -75,7 +75,7 @@ unsafe extern "C" fn global(
 /// then requires that no protocol error happened: `None`, having run
 /// nothing, without `WAYLAND_DISPLAY`, unless a compositor is required.
 pub(super) fn on_real_surface<R>(f: impl FnOnce(Proxy, Proxy) -> R) -> Option<R> {
-	let required = std::env::var_os("POOPTERM_REQUIRE_WAYLAND").is_some();
+	let required = std::env::var_os("ARARA_REQUIRE_WAYLAND").is_some();
 	if std::env::var_os("WAYLAND_DISPLAY").is_none() && !required {
 		eprintln!("skipped: no WAYLAND_DISPLAY");
 		return None;
@@ -164,7 +164,7 @@ fn frames_show_on_a_real_compositor_without_a_protocol_error() {
 #[test]
 fn our_interface_tables_are_laid_out_as_libwaylands() {
 	let Ok(library) = Library::open(LIBRARY) else {
-		let required = std::env::var_os("POOPTERM_REQUIRE_WAYLAND").is_some();
+		let required = std::env::var_os("ARARA_REQUIRE_WAYLAND").is_some();
 		assert!(!required, "no libwayland-client");
 		return;
 	};

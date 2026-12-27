@@ -79,7 +79,7 @@ fn minimal_palette_maps_every_visible_row_back_to_its_command() {
 #[test]
 fn minimal_palette_leaves_notes_and_the_field_out_of_paging() {
 	let place = place(2, 600);
-	let theme = Theme::from_kind(ThemeKind::Poop);
+	let theme = Theme::from_kind(ThemeKind::Arara);
 	let page = (Look::Minimal, 27);
 	for input in [("hello", true), ("no such command", false)] {
 		let (panel, first) = palette_page(place, input, 14., &theme, page);
@@ -104,7 +104,7 @@ fn minimal_palette_leaves_notes_and_the_field_out_of_paging() {
 
 #[test]
 fn taller_palettes_still_use_the_available_height() {
-	let theme = Theme::from_kind(ThemeKind::Poop);
+	let theme = Theme::from_kind(ThemeKind::Arara);
 	for look in [Look::Flat, Look::Bevel] {
 		let (panel, first) = palette_page(place(1, 600), ("", false), 14., &theme, (look, 0));
 		assert_eq!(first, 0);

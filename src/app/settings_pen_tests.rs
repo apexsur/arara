@@ -304,7 +304,7 @@ fn cell(pen: &mut Pen, size: f32) -> usize {
 
 #[test]
 fn fitting_keeps_text_that_fits_and_cuts_the_rest_within_the_width() {
-	let text = "renderer = \"software\" in config.toml or POOPTERM_RENDERER";
+	let text = "renderer = \"software\" in config.toml or ARARA_RENDERER";
 	let length = text.chars().count();
 	for (scale, size) in [(1, 0.72), (2, 0.68), (1, 1.3)] {
 		record(scale, |pen, _, _| {
@@ -554,7 +554,7 @@ fn centered(scale: usize, width: usize, text: &str, size: f32) -> (usize, usize,
 fn a_centered_row_leaves_equal_margins_either_side() {
 	for scale in [1, 2] {
 		for text in [
-			"poopterm",
+			"arara",
 			"A small, native terminal emulator written in Rust.",
 		] {
 			let (x, _, _, width) = centered(scale, 760, text, 0.82);
@@ -576,7 +576,7 @@ fn a_centered_row_takes_its_row_and_color_as_given() {
 #[test]
 fn a_wider_line_starts_further_left() {
 	let (short, ..) = centered(1, 760, "About", 0.82);
-	let (long, ..) = centered(1, 760, "About poopterm and its authors", 0.82);
+	let (long, ..) = centered(1, 760, "About arara and its authors", 0.82);
 	assert!(long < short);
 }
 
@@ -588,8 +588,8 @@ fn a_line_wider_than_the_window_starts_at_the_left_edge() {
 
 #[test]
 fn a_larger_size_is_wider_and_so_starts_further_left() {
-	let (small, ..) = centered(1, 760, "poopterm", 0.8);
-	let (large, ..) = centered(1, 760, "poopterm", 1.5);
+	let (small, ..) = centered(1, 760, "arara", 0.8);
+	let (large, ..) = centered(1, 760, "arara", 1.5);
 	assert!(large < small);
 }
 

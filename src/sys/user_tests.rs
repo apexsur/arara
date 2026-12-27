@@ -40,7 +40,7 @@ fn the_host_name_has_no_terminator_and_fits_posix() {
 
 #[test]
 fn files_we_create_are_owned_by_our_uid() {
-	let dir = std::env::temp_dir().join(format!("poopterm-uid-{}", std::process::id()));
+	let dir = std::env::temp_dir().join(format!("arara-uid-{}", std::process::id()));
 	std::fs::create_dir_all(&dir).unwrap();
 	let file = dir.join("owned");
 	std::fs::write(&file, b"x").unwrap();

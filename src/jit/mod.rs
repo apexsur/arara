@@ -28,8 +28,8 @@ pub(crate) enum Strategy {
 	Unavailable(&'static str),
 }
 
-pub(crate) const NEEDS_JIT: &str = "unsigned code needs JIT: launch Poopterm from StikDebug's app list (it lists apps signed with get-task-allow)";
-pub(crate) const NEEDS_SCRIPT: &str = "JIT is on, but iOS 26 and later also need a region StikDebug's universal script prepares: choose that script for Poopterm in StikDebug, relaunch from there, then run `jit enable`";
+pub(crate) const NEEDS_JIT: &str = "unsigned code needs JIT: launch Arara from StikDebug's app list (it lists apps signed with get-task-allow)";
+pub(crate) const NEEDS_SCRIPT: &str = "JIT is on, but iOS 26 and later also need a region StikDebug's universal script prepares: choose that script for Arara in StikDebug, relaunch from there, then run `jit enable`";
 
 /// The strategy for a device (`ios`: a real iPhone or iPad, not the
 /// simulator) on system version `major`, with a debugger attached or not
@@ -141,7 +141,7 @@ impl Opened {
 /// Opens the command library at `path`: dyld first; when it refuses on an
 /// iOS device (unsigned code), our loader, if JIT allows. Elsewhere dyld
 /// runs unsigned code itself, so its refusal stands. `force` uses our
-/// loader at once (`POOPTERM_LOADER=1`, for testing it).
+/// loader at once (`ARARA_LOADER=1`, for testing it).
 pub(crate) fn open(path: &Path, force: bool) -> Result<Opened, String> {
 	let name = CString::new(path.as_os_str().as_encoded_bytes())
 		.map_err(|_| "a path with a NUL byte".to_owned())?;
@@ -222,7 +222,7 @@ fn loader_switch(choice: Option<&str>, flag: &std::sync::atomic::AtomicBool) -> 
 	};
 	flag.store(on, std::sync::atomic::Ordering::Relaxed);
 	let text = if on {
-		"loader: every command runs through Poopterm's own loader\n"
+		"loader: every command runs through Arara's own loader\n"
 	} else {
 		"loader: dyld first\n"
 	};
@@ -272,7 +272,7 @@ fn enable(region: usize, stop: &dyn Fn() -> bool, say: &dyn Fn(&str)) -> (String
 		while !crate::sys::jit::debugged() {
 			if stop() || start.elapsed() > Duration::from_secs(120) {
 				return (
-					"jit: StikDebug did not attach; launch Poopterm from StikDebug's app list instead\n"
+					"jit: StikDebug did not attach; launch Arara from StikDebug's app list instead\n"
 						.to_owned(),
 					1,
 				);
@@ -285,7 +285,7 @@ fn enable(region: usize, stop: &dyn Fn() -> bool, say: &dyn Fn(&str)) -> (String
 		return ("JIT: on\n".to_owned(), 0);
 	}
 	say(&format!(
-		"asking StikDebug's script for {} MB; if the app ends here, choose its universal script for Poopterm\n",
+		"asking StikDebug's script for {} MB; if the app ends here, choose its universal script for Arara\n",
 		region >> 20
 	));
 	match prepare(region) {

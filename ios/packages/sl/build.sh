@@ -1,6 +1,6 @@
 #!/bin/sh
-# Builds sl (https://github.com/mtoyoda/sl, Toyoda Masashi's license) as a
-# Poopterm command library, its source as it comes, over our own ncurses.
+# Builds sl (https://github.com/mtoyoda/sl, Toyoda Masashi's license) as an
+# Arara command library, its source as it comes, over our own ncurses.
 #
 #   ios/packages/sl/build.sh <iphonesimulator|iphoneos|macosx> <output>
 #

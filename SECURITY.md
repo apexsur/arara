@@ -2,17 +2,17 @@
 
 A terminal emulator reads bytes from every program you run, including
 `cat` on a file you just downloaded, `curl` output, and SSH sessions to
-machines you do not control. Poopterm treats all of that output as hostile,
+machines you do not control. Arara treats all of that output as hostile,
 so we take reports about it seriously.
 
 ## Supported versions
 
-Poopterm ships rolling releases (`YEAR.MONTH.PATCH`, for example `26.10.10`)
+Arara ships rolling releases (`YEAR.MONTH.PATCH`, for example `26.10.10`)
 once a week. Security fixes do not wait for the weekly release: merging a
 `fix(security)` commit publishes a release as soon as CI passes, with the
 fix listed under *Security* in the changelog. Older releases are not
 patched. Please check that a problem still exists in the
-[latest release](https://github.com/poopware-laboratories/poopterm/releases/latest)
+[latest release](https://github.com/apexsur/arara/releases/latest)
 or on `main` before reporting it.
 
 ## Reporting a vulnerability
@@ -21,12 +21,12 @@ or on `main` before reporting it.
 > Do not open a public issue for security problems.
 
 Report privately through GitHub:
-[**Report a vulnerability**](https://github.com/poopware-laboratories/poopterm/security/advisories/new)
+[**Report a vulnerability**](https://github.com/apexsur/arara/security/advisories/new)
 (Security tab → Advisories → Report a vulnerability).
 
 Please include:
 
-- the Poopterm version and your OS, display server and shell;
+- the Arara version and your OS, display server and shell;
 - the exact bytes or file that trigger the problem (a small reproducer such
   as a `printf` command is ideal), or the steps to reproduce it;
 - what an attacker gains: code execution, reading or writing files, leaking
@@ -44,7 +44,7 @@ What to expect:
 ## Scope
 
 In scope: anything a program running in the terminal can do through its
-output, or a file Poopterm is asked to open. In particular:
+output, or a file Arara is asked to open. In particular:
 
 - escape sequence parsing (CSI, OSC, DCS, APC) and the terminal state it
   changes, including crashes, hangs, and unbounded memory or CPU use;
@@ -61,7 +61,7 @@ output, or a file Poopterm is asked to open. In particular:
 Out of scope:
 
 - settings the user controls: environment variables (`$HOME`, XDG
-  variables, `POOPTERM_*`), `config.toml`, and command-line arguments.
+  variables, `ARARA_*`), `config.toml`, and command-line arguments.
   Someone who can change these can already run code as you;
 - attacks that require an attacker who already runs code as your user, or
   physical access to an unlocked machine;
@@ -70,7 +70,7 @@ Out of scope:
 - denial of service through ordinary heavy output that a user can stop by
   interrupting the program (report a hang or crash that survives that).
 
-## How Poopterm defends itself
+## How Arara defends itself
 
 These are the rules every change follows (see [`AGENTS.md`](AGENTS.md));
 breaking one of them is a vulnerability:

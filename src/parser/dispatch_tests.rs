@@ -38,7 +38,7 @@ fn state(term: &Term) -> State {
 }
 
 fn terminal(cols: usize) -> Term {
-	let mut term = Term::new(cols, 3, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(cols, 3, Theme::from_kind(ThemeKind::Arara), "/".into());
 	term.scrollback_limit = 40;
 	term
 }
@@ -213,7 +213,7 @@ fn every_benchmark_workload_parses_the_same_through_both_variants() {
 	};
 	let size = crate::bench::corpus::Size::bounded(40, 12);
 	let fresh = || {
-		let theme = Theme::from_kind(ThemeKind::Poop);
+		let theme = Theme::from_kind(ThemeKind::Arara);
 		let mut term = Term::new(size.cols, size.rows, theme, "/".into());
 		term.scrollback_limit = 40;
 		term

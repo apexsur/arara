@@ -252,7 +252,7 @@ fn fake_view() -> crate::objc::Object {
 			(c"setLayer:", set_layer as *const c_void, c"v@:@"),
 			(c"setWantsLayer:", set_wants as *const c_void, c"v@:c"),
 		];
-		register(c"PooptermFakeView", &methods).raw() as usize
+		register(c"AraraFakeView", &methods).raw() as usize
 	});
 	// SAFETY: a subclass of `NSObject`, whose `init` is `NSObject`'s.
 	unsafe { class_named(raw).instance() }.unwrap()

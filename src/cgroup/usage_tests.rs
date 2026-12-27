@@ -5,8 +5,8 @@ use std::time::Duration;
 #[test]
 fn a_cgroup_path_comes_from_the_unified_hierarchy_alone() {
 	assert_eq!(
-		path("0::/user.slice/app-poopterm-terminal-1.scope/tab-3\n").as_deref(),
-		Some("/user.slice/app-poopterm-terminal-1.scope/tab-3")
+		path("0::/user.slice/app-arara-terminal-1.scope/tab-3\n").as_deref(),
+		Some("/user.slice/app-arara-terminal-1.scope/tab-3")
 	);
 	assert_eq!(path("0::/\n").as_deref(), Some("/"));
 	// Hybrid hierarchies list more than the unified one.

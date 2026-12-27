@@ -10,7 +10,7 @@
 //! `ESCTEST_NAMES` is a file naming the tests (`Class.test_name`, or the
 //! `Run test: …` lines of an earlier esctest log); without it, one process
 //! runs `ESCTEST_INCLUDE` (a regex, everything by default). Logs go to
-//! `ESCTEST_LOG` (a directory, `/tmp/poopterm-esctest` by default), and the
+//! `ESCTEST_LOG` (a directory, `/tmp/arara-esctest` by default), and the
 //! failing tests are listed at the end.
 //!
 //! esctest reads cells back with DECRQCRA checksums, so the harness turns
@@ -99,7 +99,7 @@ fn esctest() {
 		eprintln!("set ESCTEST to esctest2's esctest directory");
 		return;
 	};
-	let logs = std::env::var("ESCTEST_LOG").unwrap_or_else(|_| "/tmp/poopterm-esctest".into());
+	let logs = std::env::var("ESCTEST_LOG").unwrap_or_else(|_| "/tmp/arara-esctest".into());
 	std::fs::create_dir_all(&logs).expect("the log directory");
 	let listed = std::env::var("ESCTEST_NAMES")
 		.ok()

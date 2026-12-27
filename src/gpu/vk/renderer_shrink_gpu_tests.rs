@@ -53,7 +53,7 @@ fn place(pen: &mut impl Pen, bitmap: &Arc<Bitmap>) {
 #[test]
 fn an_image_shrunk_to_fit_its_budget_is_drawn_as_software_paints_it() {
 	let Some(entry) = entry() else { return };
-	let instance = Rc::new(entry.create_instance(c"poopterm tests").expect("instance"));
+	let instance = Rc::new(entry.create_instance(c"arara tests").expect("instance"));
 	let device = Rc::new(offscreen(instance).expect("device"));
 	let pipeline = Rc::new(QuadPipeline::new(&device, Format::Bgra).unwrap());
 	let timeline = Rc::new(Timeline::new(&device).unwrap());

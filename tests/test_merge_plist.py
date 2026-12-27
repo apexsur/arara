@@ -11,10 +11,10 @@ import merge_plist
 
 class MergeTest(unittest.TestCase):
     def test_partial_keys_are_added_and_the_rest_kept(self):
-        base = {"CFBundleName": "Poopterm", "MinimumOSVersion": "17.0"}
+        base = {"CFBundleName": "Arara", "MinimumOSVersion": "17.0"}
         partial = {"CFBundleIcons": {"CFBundlePrimaryIcon": {"CFBundleIconName": "icon"}}}
         merged = merge_plist.merge(base, partial)
-        self.assertEqual(merged["CFBundleName"], "Poopterm")
+        self.assertEqual(merged["CFBundleName"], "Arara")
         self.assertEqual(merged["CFBundleIcons"]["CFBundlePrimaryIcon"]["CFBundleIconName"], "icon")
         self.assertEqual(len(merged), 3)
 

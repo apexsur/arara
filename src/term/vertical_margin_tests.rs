@@ -7,7 +7,7 @@ use crate::{
 };
 
 fn terminal(cols: usize, rows: usize) -> Term {
-	Term::new(cols, rows, Theme::from_kind(ThemeKind::Poop), "/".into())
+	Term::new(cols, rows, Theme::from_kind(ThemeKind::Arara), "/".into())
 }
 
 /// Where `moves` take the cursor from row `from` (counted from 1) with

@@ -34,7 +34,7 @@ fn offering(extra: Vec<&'static str>) -> Driver {
 }
 
 fn open(driver: Driver) -> (Rc<Instance>, RawPhysicalDevice) {
-	let instance = Rc::new(install(driver).create_instance(c"poopterm").unwrap());
+	let instance = Rc::new(install(driver).create_instance(c"arara").unwrap());
 	let physical = instance.physical_devices().unwrap()[0];
 	(instance, physical)
 }

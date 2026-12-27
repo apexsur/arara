@@ -1,5 +1,5 @@
 /*
- * tcc's configuration for Poopterm, written by hand (configure is never
+ * tcc's configuration for Arara, written by hand (configure is never
  * run): the arm64 Mach-O target, running code in memory only, reading its
  * headers (tccdefs.h included) from the directory TCCDIR names at run time.
  */

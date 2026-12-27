@@ -32,7 +32,7 @@ esac
 ''')
         docker.chmod(0o755)
 
-    def run_script(self, *args, debs='poopterm_26.12.1-1_armhf.deb', **env):
+    def run_script(self, *args, debs='arara_26.12.1-1_armhf.deb', **env):
         return subprocess.run(['bash', 'scripts/package-deb-armhf.sh', *args], cwd=self.root, capture_output=True,
                               text=True, check=False,
                               env=dict(os.environ, DOCKER=str(self.root / 'docker'), FAKE_DEBS=debs, **env))
@@ -48,7 +48,9 @@ esac
         self.assertTrue(build.rstrip().endswith('--inside'), build)
         self.assertTrue(pack.rstrip().endswith('--pack'), pack)
         self.assertIn(' debian:13 ', trial)
-        self.assertTrue(trial.rstrip().endswith('dist/poopterm_26.12.1-1_armhf.deb'), trial)
+        self.assertTrue(trial.rstrip().endswith('dist/arara_26.12.1-1_armhf.deb'), trial)
+        # With the package that brings it to those who installed `poopterm`.
+        self.assertIn(' install -qy --no-install-recommends "/$1" /dist/poopterm_*_all.deb ', trial)
 
     def test_only_the_compiler_runs_as_a_64_bit_program(self):
         # rustc under qemu would take hours; dpkg's architecture, and what
@@ -75,7 +77,7 @@ esac
                 self.assertEqual(len(self.containers()), count)
 
     def test_anything_but_one_armhf_package_is_refused_before_the_trial(self):
-        for debs in ['', 'poopterm_26.12.1-1_arm64.deb', 'poopterm_1.0.0-1_armhf.deb poopterm_1.0.1-1_armhf.deb']:
+        for debs in ['', 'arara_26.12.1-1_arm64.deb', 'arara_1.0.0-1_armhf.deb arara_1.0.1-1_armhf.deb']:
             with self.subTest(debs=debs):
                 for old in [*(self.root / 'dist').iterdir(), self.root / 'docker.log']:
                     old.unlink(missing_ok=True)

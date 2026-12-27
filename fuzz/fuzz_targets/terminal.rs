@@ -5,5 +5,5 @@
 use libfuzzer_sys::fuzz_target;
 
 fuzz_target!(|data: &[u8]| {
-	poopterm::fuzzing::terminal_stream(data);
+	arara::fuzzing::terminal_stream(data);
 });

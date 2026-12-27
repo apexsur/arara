@@ -184,7 +184,7 @@ fn narrow_blocks_are_exactly_the_blocks_of_narrow_characters() {
 /// Feeds `stream` whole and through vte one character at a time and asserts
 /// the screens, history and cursors match.
 fn assert_matches_per_character(stream: &[u8], cols: usize, rows: usize) {
-	let mut batched = Term::new(cols, rows, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut batched = Term::new(cols, rows, Theme::from_kind(ThemeKind::Arara), "/".into());
 	batched.scrollback_limit = 50;
 	let mut reference = batched.clone();
 	Parser::new().advance(&mut batched, stream);
@@ -311,7 +311,7 @@ fn narrow_characters_in_blocks_with_marks_are_looked_up_and_taken() {
 
 /// Feeds `parts` one `advance` call at a time.
 fn fed(parts: &[&[u8]], cols: usize, rows: usize) -> Term {
-	let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Arara), "/".into());
 	let mut parser = Parser::new();
 	for part in parts {
 		parser.advance(&mut term, part);

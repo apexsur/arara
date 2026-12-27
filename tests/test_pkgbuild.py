@@ -29,7 +29,14 @@ class Contents(unittest.TestCase):
 
     def test_it_builds_the_tag_of_its_own_version(self):
         self.assertEqual(field('source'), '("$pkgname::git+$url.git#tag=v$pkgver")')
-        self.assertEqual(field('url'), "'https://github.com/poopware-laboratories/poopterm'")
+        self.assertEqual(field('url'), "'https://github.com/apexsur/arara'")
+
+    def test_it_replaces_the_package_from_before_the_rename(self):
+        # pacman -Syu offers the swap; both own the terminfo entry's old names.
+        for name in ['replaces', 'conflicts']:
+            self.assertEqual(field(name), "('poopterm')")
+        self.assertEqual(field('provides'), '("poopterm=$pkgver")')
+        self.assertEqual(field('pkgname'), 'arara')
 
     def test_the_license_matches_the_crate(self):
         cargo = tomllib.loads((ROOT / 'Cargo.toml').read_text())
@@ -37,7 +44,7 @@ class Contents(unittest.TestCase):
 
     def test_it_installs_through_install_sh_under_usr(self):
         # Desktop entry, icons and terminfo stay in one place for every package.
-        self.assertIn('DESTDIR="$pkgdir" PREFIX=/usr POOPTERM_BIN=target/release/poopterm sh scripts/install.sh --no-build',
+        self.assertIn('DESTDIR="$pkgdir" PREFIX=/usr ARARA_BIN=target/release/ara sh scripts/install.sh --no-build',
                       PKGBUILD)
         self.assertIn('/usr/share/licenses/$pkgname/LICENSE', PKGBUILD)
 
@@ -82,9 +89,9 @@ class Bump(unittest.TestCase):
         self.path = self.root / 'packaging/arch/PKGBUILD'
 
     def test_a_release_sets_pkgver_and_resets_pkgrel(self):
-        self.path.write_text('pkgname=poopterm\npkgver=26.10.59\npkgrel=3\nsource=("v$pkgver")\n')
+        self.path.write_text('pkgname=arara\npkgver=26.10.59\npkgrel=3\nsource=("v$pkgver")\n')
         release.update_pkgbuild(self.root, '26.11.0')
-        self.assertEqual(self.path.read_text(), 'pkgname=poopterm\npkgver=26.11.0\npkgrel=1\nsource=("v$pkgver")\n')
+        self.assertEqual(self.path.read_text(), 'pkgname=arara\npkgver=26.11.0\npkgrel=1\nsource=("v$pkgver")\n')
 
     def test_only_whole_assignment_lines_change(self):
         # A function body mentioning pkgver keeps its text.

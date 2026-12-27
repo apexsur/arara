@@ -1,5 +1,5 @@
 //! Benchmark stages through a real PTY: a program writes a workload into
-//! the slave side, and Poopterm reads the master as a tab does.
+//! the slave side, and Arara reads the master as a tab does.
 //!
 //! The ceiling stages only read and discard, so they show what the kernel's
 //! terminal layer alone allows; the pipeline stages run the reader thread,
@@ -153,11 +153,7 @@ impl Payload {
 	pub(crate) fn new(data: &[u8]) -> std::io::Result<Self> {
 		static NEXT: AtomicU64 = AtomicU64::new(0);
 		let next = NEXT.fetch_add(1, Ordering::Relaxed);
-		let name = format!(
-			"poopterm-bench-{}-{}-{next}",
-			process::id(),
-			thread_number()
-		);
+		let name = format!("arara-bench-{}-{}-{next}", process::id(), thread_number());
 		let path = std::env::temp_dir().join(name);
 		std::fs::write(&path, data)?;
 		Ok(Self(path))
@@ -373,12 +369,7 @@ mod tests {
 
 	#[test]
 	fn a_missing_program_is_an_error_not_a_hang() {
-		let error = collect(
-			&["/nonexistent/poopterm-bench"],
-			SMALL,
-			Mode::Cooked,
-			|_| (),
-		);
+		let error = collect(&["/nonexistent/arara-bench"], SMALL, Mode::Cooked, |_| ());
 		assert!(error.is_err());
 	}
 
@@ -525,13 +516,13 @@ mod tests {
 		let here = name(&Payload::new(b"x").unwrap());
 		let there = thread::spawn(move || name(&Payload::new(b"y").unwrap()));
 		let there = there.join().unwrap();
-		let prefix = format!("poopterm-bench-{}-{}-", process::id(), thread_number());
+		let prefix = format!("arara-bench-{}-{}-", process::id(), thread_number());
 		assert!(here.to_string_lossy().starts_with(&prefix), "{here:?}");
 		assert!(!there.to_string_lossy().starts_with(&prefix), "{there:?}");
 	}
 
 	fn temporary_files() -> usize {
-		let prefix = format!("poopterm-bench-{}-{}-", process::id(), thread_number());
+		let prefix = format!("arara-bench-{}-{}-", process::id(), thread_number());
 		let entries = std::fs::read_dir(std::env::temp_dir()).unwrap();
 		entries
 			.filter(|entry| {

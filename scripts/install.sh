@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs poopterm system-wide, so every user, desktop, and sudo session
+# Installs arara system-wide, so every user, desktop, and sudo session
 # finds it: binary, desktop entry, hicolor icons, and the terminfo entry.
 #
 #   scripts/install.sh               # builds as you, installs to /usr/local
@@ -7,7 +7,7 @@
 #
 # Run it as yourself: it asks for root (sudo or doas) only to copy files.
 # PREFIX (default /usr/local) and DESTDIR (staging, for packaging) are
-# honored. --no-build skips `cargo build`; POOPTERM_BIN picks the binary.
+# honored. --no-build skips `cargo build`; ARARA_BIN picks the binary.
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -73,19 +73,25 @@ if [ "$PREFIX" = /usr/local ] && command -v infocmp >/dev/null 2>&1; then
 fi
 
 if [ "$action" = uninstall ]; then
-	run rm -f "$DESTDIR$bindir/poopterm" "$DESTDIR$datadir/applications/poopterm.desktop" \
-		"$DESTDIR$terminfo/x/xterm-poopterm" "$DESTDIR$terminfo/p/poopterm" \
-		"$DESTDIR$terminfo/78/xterm-poopterm" "$DESTDIR$terminfo/70/poopterm"
-	for icon in $icons; do
-		run rm -f "$DESTDIR$datadir/icons/hicolor/${icon%%:*}/apps/poopterm.png"
+	# poopterm: the name before the rename, still one of the terminfo entry's.
+	# Never $bindir/arara, which is another program's (TeX Live's).
+	run rm -f "$DESTDIR$bindir/ara" "$DESTDIR$bindir/poopterm" \
+		"$DESTDIR$terminfo/a/arara" "$DESTDIR$terminfo/61/arara" \
+		"$DESTDIR$terminfo/p/poopterm" "$DESTDIR$terminfo/70/poopterm"
+	for name in arara poopterm; do
+		run rm -f "$DESTDIR$datadir/applications/$name.desktop" \
+			"$DESTDIR$terminfo/x/xterm-$name" "$DESTDIR$terminfo/78/xterm-$name"
+		for icon in $icons; do
+			run rm -f "$DESTDIR$datadir/icons/hicolor/${icon%%:*}/apps/$name.png"
+		done
+		run rm -f "$DESTDIR$datadir/icons/hicolor/scalable/apps/$name.svg"
 	done
-	run rm -f "$DESTDIR$datadir/icons/hicolor/scalable/apps/poopterm.svg"
 	refresh
-	echo "Removed poopterm from $DESTDIR$PREFIX"
+	echo "Removed arara from $DESTDIR$PREFIX"
 	exit 0
 fi
 
-binary=${POOPTERM_BIN:-$root/target/release/poopterm}
+binary=${ARARA_BIN:-$root/target/release/ara}
 if [ "$build" = 1 ]; then
 	command -v cargo >/dev/null 2>&1 || {
 		echo "install.sh: cargo not found; run this script as yourself, not with sudo" >&2
@@ -100,35 +106,35 @@ fi
 
 desktop=$(mktemp)
 trap 'rm -f "$desktop"' EXIT
-sed -e "s|^Exec=poopterm|Exec=$bindir/poopterm|" -e "s|^TryExec=poopterm|TryExec=$bindir/poopterm|" \
-	"$root/packaging/poopterm.desktop" >"$desktop"
+sed -e "s|^Exec=ara|Exec=$bindir/ara|" -e "s|^TryExec=ara|TryExec=$bindir/ara|" \
+	"$root/packaging/arara.desktop" >"$desktop"
 
 run install -d "$DESTDIR$bindir" "$DESTDIR$datadir/applications"
-run install -m 755 "$binary" "$DESTDIR$bindir/poopterm"
-run install -m 644 "$desktop" "$DESTDIR$datadir/applications/poopterm.desktop"
+run install -m 755 "$binary" "$DESTDIR$bindir/ara"
+run install -m 644 "$desktop" "$DESTDIR$datadir/applications/arara.desktop"
 for icon in $icons; do
 	run install -d "$DESTDIR$datadir/icons/hicolor/${icon%%:*}/apps"
 	run install -m 644 "$root/assets/icon.linux/${icon#*:}.png" \
-		"$DESTDIR$datadir/icons/hicolor/${icon%%:*}/apps/poopterm.png"
+		"$DESTDIR$datadir/icons/hicolor/${icon%%:*}/apps/arara.png"
 done
 run install -d "$DESTDIR$datadir/icons/hicolor/scalable/apps"
-run install -m 644 "$root/assets/poopterm.svg" "$DESTDIR$datadir/icons/hicolor/scalable/apps/poopterm.svg"
-# Shells get TERM=xterm-poopterm only with this entry; see src/terminfo.rs.
+run install -m 644 "$root/assets/arara.svg" "$DESTDIR$datadir/icons/hicolor/scalable/apps/arara.svg"
+# Shells get TERM=xterm-arara only with this entry; see src/terminfo.rs.
 # The full entry needs ncurses 6.1; macOS's tic (6.0) refuses entries over
 # 4096 bytes, and gets the small entry instead.
 if command -v tic >/dev/null 2>&1; then
 	run install -d "$DESTDIR$terminfo"
 	full=$(mktemp)
 	trap 'rm -f "$full"' EXIT
-	cat "$root/terminfo/poopterm.terminfo" "$root/terminfo/poopterm-extra.terminfo" >"$full"
+	cat "$root/terminfo/arara.terminfo" "$root/terminfo/arara-extra.terminfo" >"$full"
 	chmod 644 "$full"
 	if ! run tic -x -o "$DESTDIR$terminfo" "$full" 2>/dev/null; then
 		echo "Note: this tic cannot compile the full entry; installing the small terminfo entry."
-		run tic -x -o "$DESTDIR$terminfo" "$root/terminfo/poopterm.terminfo"
+		run tic -x -o "$DESTDIR$terminfo" "$root/terminfo/arara.terminfo"
 	fi
 else
 	echo "Note: tic not found; shells will use TERM=xterm-256color."
 fi
 refresh
 
-echo "Installed poopterm to $DESTDIR$PREFIX"
+echo "Installed arara to $DESTDIR$PREFIX"

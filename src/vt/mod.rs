@@ -1,4 +1,4 @@
-//! Poopterm's own escape-sequence tokenizer: the DEC/ECMA-48 state machine,
+//! Arara's own escape-sequence tokenizer: the DEC/ECMA-48 state machine,
 //! with SIMD scans for text and string payloads.
 //!
 //! [`Parser::advance`] turns bytes into [`Handler`] calls. Text, OSC strings,

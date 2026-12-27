@@ -223,7 +223,7 @@ fn the_program_can_change_its_terminals_settings() {
 /// A new directory holding `script`, an executable named `name`.
 fn script_dir(name: &str, script: &str) -> PathBuf {
 	use std::os::unix::fs::PermissionsExt;
-	let dir = std::env::temp_dir().join(format!("poopterm-run-{}-{name}", std::process::id()));
+	let dir = std::env::temp_dir().join(format!("arara-run-{}-{name}", std::process::id()));
 	std::fs::create_dir_all(&dir).unwrap();
 	std::fs::write(dir.join(name), script).unwrap();
 	let mode = std::fs::Permissions::from_mode(0o755);
@@ -233,11 +233,9 @@ fn script_dir(name: &str, script: &str) -> PathBuf {
 
 #[test]
 fn a_script_in_the_commands_path_runs_with_its_arguments() {
-	let dir = script_dir("poopterm-greet", "#!/bin/sh\necho \"hi $1\"; sleep 0.2\n");
+	let dir = script_dir("arara-greet", "#!/bin/sh\necho \"hi $1\"; sleep 0.2\n");
 	let search = format!("{}:/bin:/usr/bin", dir.display());
-	let command = Command::new("poopterm-greet")
-		.arg("there")
-		.env("PATH", search);
+	let command = Command::new("arara-greet").arg("there").env("PATH", search);
 	let (output, exit) = run(command);
 	std::fs::remove_dir_all(dir).unwrap();
 	assert_eq!((output.as_str(), exit), ("hi there\n", Exit::Code(0)));
@@ -245,14 +243,12 @@ fn a_script_in_the_commands_path_runs_with_its_arguments() {
 
 #[test]
 fn a_relative_program_is_ours_even_in_another_directory() {
-	let dir = script_dir("poopterm-ours", "#!/bin/sh\necho ours; sleep 0.2\n");
+	let dir = script_dir("arara-ours", "#!/bin/sh\necho ours; sleep 0.2\n");
 	// The script named from our directory; from `src`, one level deeper,
 	// the same `..`s would end somewhere else.
 	let ours = std::env::current_dir().unwrap();
 	let up: PathBuf = ours.components().skip(1).map(|_| "..").collect();
-	let program = up
-		.join(dir.strip_prefix("/").unwrap())
-		.join("poopterm-ours");
+	let program = up.join(dir.strip_prefix("/").unwrap()).join("arara-ours");
 	let (output, exit) = run(Command::new(program).cwd("src"));
 	std::fs::remove_dir_all(dir).unwrap();
 	assert_eq!((output.as_str(), exit), ("ours\n", Exit::Code(0)));
@@ -261,7 +257,7 @@ fn a_relative_program_is_ours_even_in_another_directory() {
 #[test]
 fn a_long_value_arrives_whole() {
 	let value = "x".repeat(100_000);
-	let command = sh(r#"echo "${#POOPTERM_LONG}""#).env("POOPTERM_LONG", &value);
+	let command = sh(r#"echo "${#ARARA_LONG}""#).env("ARARA_LONG", &value);
 	assert_eq!(run(command).0, "100000\n");
 }
 
@@ -370,7 +366,7 @@ fn many_arguments_all_arrive() {
 
 #[test]
 fn the_environment_is_ours_with_changes() {
-	let command = sh(r#"echo "$POOPTERM_SPAWN_TEST|$HOME""#).env("POOPTERM_SPAWN_TEST", "set here");
+	let command = sh(r#"echo "$ARARA_SPAWN_TEST|$HOME""#).env("ARARA_SPAWN_TEST", "set here");
 	let (output, _) = run(command);
 	let home = std::env::var("HOME").unwrap_or_default();
 	assert_eq!(output, format!("set here|{home}\n"));
@@ -378,9 +374,9 @@ fn the_environment_is_ours_with_changes() {
 
 #[test]
 fn a_later_value_replaces_an_earlier_one() {
-	let command = sh(r#"env | grep -c '^POOPTERM_TWICE='; echo "$POOPTERM_TWICE""#)
-		.env("POOPTERM_TWICE", "first")
-		.env("POOPTERM_TWICE", "second");
+	let command = sh(r#"env | grep -c '^ARARA_TWICE='; echo "$ARARA_TWICE""#)
+		.env("ARARA_TWICE", "first")
+		.env("ARARA_TWICE", "second");
 	let (output, _) = run(command);
 	assert_eq!(output, "1\nsecond\n");
 }
@@ -419,7 +415,7 @@ fn exec_error(program: &Path) -> Option<i32> {
 #[test]
 fn exec_errors_are_the_ones_execve_gave() {
 	use std::os::unix::fs::PermissionsExt;
-	let dir = std::env::temp_dir().join(format!("poopterm-exec-{}", std::process::id()));
+	let dir = std::env::temp_dir().join(format!("arara-exec-{}", std::process::id()));
 	std::fs::create_dir_all(&dir).unwrap();
 	let plain = dir.join("plain");
 	let garbage = dir.join("garbage");
@@ -566,7 +562,7 @@ fn trying_to_wait_for_a_program_reaped_elsewhere_is_an_error() {
 #[test]
 fn a_program_that_cannot_start_is_an_error_not_a_child() {
 	let pair = device::open(WindowSize::default()).unwrap();
-	let missing = Command::new("/nonexistent/poopterm-no-such-shell");
+	let missing = Command::new("/nonexistent/arara-no-such-shell");
 	let error = spawn(&missing, &pair.slave).err().unwrap();
 	assert_eq!(error.raw_os_error(), Some(libc::ENOENT));
 	let not_executable = Command::new("Cargo.toml");
@@ -577,7 +573,7 @@ fn a_program_that_cannot_start_is_an_error_not_a_child() {
 #[test]
 fn a_directory_that_does_not_exist_is_an_error() {
 	let pair = device::open(WindowSize::default()).unwrap();
-	let command = Command::new("sh").cwd("/nonexistent/poopterm-no-such-dir");
+	let command = Command::new("sh").cwd("/nonexistent/arara-no-such-dir");
 	let error = spawn(&command, &pair.slave).err().unwrap();
 	assert_eq!(error.raw_os_error(), Some(libc::ENOENT));
 }
@@ -883,10 +879,10 @@ fn a_relative_directory_is_taken_from_ours() {
 #[test]
 fn values_that_are_not_utf8_or_empty_arrive() {
 	use std::os::unix::ffi::OsStringExt;
-	let script = r#"printf %s "$POOPTERM_BYTES" | od -An -tx1; echo "${POOPTERM_EMPTY+set}""#;
+	let script = r#"printf %s "$ARARA_BYTES" | od -An -tx1; echo "${ARARA_EMPTY+set}""#;
 	let command = sh(script)
-		.env("POOPTERM_BYTES", OsString::from_vec(b"\xc3\x28".to_vec()))
-		.env("POOPTERM_EMPTY", "");
+		.env("ARARA_BYTES", OsString::from_vec(b"\xc3\x28".to_vec()))
+		.env("ARARA_EMPTY", "");
 	let (output, _) = run(command);
 	assert_eq!(
 		output.split_whitespace().collect::<Vec<_>>(),
@@ -920,7 +916,7 @@ fn spawns_on_many_threads_at_once_each_get_their_own_result() {
 					assert_eq!(child.wait().unwrap(), Exit::Code(code));
 					// A fresh terminal: the BSDs revoke one whose session ended.
 					let other = device::open(WindowSize::default()).unwrap();
-					let missing = Command::new("/nonexistent/poopterm-thread");
+					let missing = Command::new("/nonexistent/arara-thread");
 					let error = spawn(&missing, &other.slave).err().unwrap();
 					assert_eq!(error.raw_os_error(), Some(libc::ENOENT));
 				}

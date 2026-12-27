@@ -8,7 +8,7 @@ const KERNEL32: &CStr = c"kernel32.dll";
 fn kernel32_has_its_functions_and_not_made_up_ones() {
 	let kernel = Library::open(KERNEL32).unwrap();
 	assert!(kernel.symbol(c"LoadLibraryW").is_some());
-	assert!(kernel.symbol(c"poopterm_no_such_function").is_none());
+	assert!(kernel.symbol(c"arara_no_such_function").is_none());
 }
 
 #[test]
@@ -35,10 +35,10 @@ fn closing_one_handle_leaves_another_to_the_same_library_open() {
 
 #[test]
 fn each_failure_reports_its_own_library_not_an_earlier_one() {
-	let Err(first) = Library::open(c"libpoopterm-first-missing.dll") else {
+	let Err(first) = Library::open(c"libarara-first-missing.dll") else {
 		panic!("opened a library that does not exist");
 	};
-	let Err(second) = Library::open(c"libpoopterm-second-missing.dll") else {
+	let Err(second) = Library::open(c"libarara-second-missing.dll") else {
 		panic!("opened a library that does not exist");
 	};
 	assert!(first.contains("first-missing"), "{first}");
@@ -146,11 +146,11 @@ fn the_system_search_opens_a_system_library() {
 
 #[test]
 fn the_system_search_reports_a_missing_library() {
-	let Err(message) = Library::open_system(c"poopterm-no-such-system-library.dll") else {
+	let Err(message) = Library::open_system(c"arara-no-such-system-library.dll") else {
 		panic!("opened a library that does not exist");
 	};
 	assert!(
-		message.contains("poopterm-no-such-system-library"),
+		message.contains("arara-no-such-system-library"),
 		"{message}"
 	);
 }
@@ -163,11 +163,11 @@ fn the_system_search_accepts_a_bare_name() {
 
 #[test]
 fn the_system_search_does_not_resolve_a_relative_path() {
-	let name = std::ffi::CString::new(r".\poopterm-no-such-library.dll").unwrap();
+	let name = std::ffi::CString::new(r".\arara-no-such-library.dll").unwrap();
 	let Err(message) = Library::open_system(&name) else {
 		panic!("opened a relative path");
 	};
-	assert!(message.contains("poopterm-no-such-library"), "{message}");
+	assert!(message.contains("arara-no-such-library"), "{message}");
 }
 
 #[test]

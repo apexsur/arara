@@ -17,7 +17,7 @@ cd "$(dirname "$0")/.."
 
 docker=${DOCKER:-docker}
 target=armv7-unknown-linux-gnueabihf
-binary=target/$target/release/poopterm
+binary=target/$target/release/ara
 
 case ${1:-} in
 '') ;;
@@ -63,30 +63,31 @@ case ${1:-} in
 	;;
 esac
 
-"$docker" run --rm --platform linux/arm64 -e CARGO_INCREMENTAL=0 -v "$PWD:/poopterm" -w /poopterm \
+"$docker" run --rm --platform linux/arm64 -e CARGO_INCREMENTAL=0 -v "$PWD:/arara" -w /arara \
 	ubuntu:22.04 bash scripts/package-deb-armhf.sh --inside
-"$docker" run --rm --platform linux/arm/v7 -v "$PWD:/poopterm" -w /poopterm \
+"$docker" run --rm --platform linux/arm/v7 -v "$PWD:/arara" -w /arara \
 	ubuntu:22.04 bash scripts/package-deb-armhf.sh --pack
 
 shopt -s nullglob
-debs=(dist/poopterm_*-1_armhf.deb)
+debs=(dist/arara_*-1_armhf.deb)
 if ((${#debs[@]} != 1)); then
 	echo "package-deb-armhf.sh: expected one armhf package in dist/, found ${#debs[@]}" >&2
 	exit 1
 fi
 
 # A clean Debian 13, with nothing but what the package's own dependencies
-# bring: apt refuses it if they cannot be met, and the binary must start and
-# run the benchmark's parsing, drawing and decoding. Under qemu the CPU is a
-# Cortex-A9 without NEON, so any NEON instruction is an illegal one.
+# bring, and the transitional package beside it: apt refuses them if they
+# cannot be met, and the binary must start and run the benchmark's parsing,
+# drawing and decoding. Under qemu the CPU is a Cortex-A9 without NEON, so any
+# NEON instruction is an illegal one.
 # shellcheck disable=SC2016 # expanded in the container
 "$docker" run --rm --platform linux/arm/v7 -e QEMU_CPU=cortex-a9,neon=off,vfp-d32=off \
 	-v "$PWD/dist:/dist:ro" debian:13 sh -euc '
 	apt-get update -q
-	apt-get install -qy --no-install-recommends "/$1"
-	test "$(poopterm --version)" = "poopterm $(dpkg-query -W -f "\${Version}" poopterm | sed "s/-1\$//")"
-	poopterm --version
-	poopterm --benchmark --repeat 1 --kib 64 >/dev/null
-	infocmp xterm-poopterm >/dev/null
+	apt-get install -qy --no-install-recommends "/$1" /dist/poopterm_*_all.deb
+	test "$(ara --version)" = "arara $(dpkg-query -W -f "\${Version}" arara | sed "s/-1\$//")"
+	ara --version
+	ara --benchmark --repeat 1 --kib 64 >/dev/null
+	infocmp xterm-arara >/dev/null
 ' sh "${debs[0]}"
 echo "${debs[0]} installs and runs on Debian 13, without NEON."

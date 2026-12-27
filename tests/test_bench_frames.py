@@ -34,7 +34,7 @@ def report(total, paint, show, latency=()):
     }
 
 
-# A stand-in for poopterm: makes its shell ready (or fails to, with
+# A stand-in for arara: makes its shell ready (or fails to, with
 # FAKE_EXIT set) and writes stats that show what it was started with.
 FAKE_TERMINAL = '''#!{python}
 import json, os, shlex, sys
@@ -49,11 +49,11 @@ open(words[-1], "w").close()
 if os.environ.get("FAKE_HANG"):
     import time; time.sleep(60)
 inside = words[words.index("--inside") + 1:]
-with open(os.environ["POOPTERM_FRAME_STATS"], "w") as out:
-    json.dump({{"renderer": os.environ["POOPTERM_RENDERER"], "inside": inside, "total_us": [1.5]}}, out)
+with open(os.environ["ARARA_FRAME_STATS"], "w") as out:
+    json.dump({{"renderer": os.environ["ARARA_RENDERER"], "inside": inside, "total_us": [1.5]}}, out)
 '''
 
-# A stand-in for poopterm that runs its shell, the real inside half, on a
+# A stand-in for arara that runs its shell, the real inside half, on a
 # pty: it answers DA1, types the keys written to the FAKE_KEYS pipe, and
 # reports how many screens it was sent and everything after the last.
 FAKE_HOST = '''#!{python}
@@ -81,7 +81,7 @@ while True:
     except OSError:
         break
 os.waitpid(pid, 0)
-with open(os.environ["POOPTERM_FRAME_STATS"], "w") as out:
+with open(os.environ["ARARA_FRAME_STATS"], "w") as out:
     json.dump({{"queries": queries, "after": output.rsplit(b"\\x1b[c", 1)[-1].decode()}}, out)
 '''
 
@@ -277,7 +277,7 @@ class Running(unittest.TestCase):
         scratch = tempfile.TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
         self.scratch = scratch.name
-        self.binary = Path(self.scratch, 'poopterm')
+        self.binary = Path(self.scratch, 'arara')
         self.binary.write_text(FAKE_TERMINAL.format(python=sys.executable))
         self.binary.chmod(0o755)
         self.commands, self.processes = [], []
@@ -433,15 +433,15 @@ class Summaries(unittest.TestCase):
 
     def test_a_row_per_build_and_renderer(self):
         rows = frames.table({
-            ('poopterm', 'software'): frames.summarize([report([2000], [1500], [400], [9000])]),
-            ('poopterm', 'gpu'): frames.summarize([report([1000], [300], [600])]),
+            ('arara', 'software'): frames.summarize([report([2000], [1500], [400], [9000])]),
+            ('arara', 'gpu'): frames.summarize([report([1000], [300], [600])]),
         }).splitlines()
         self.assertEqual(len(rows), 4)
         self.assertEqual(rows[0], '| Build | Renderer | Frame | Paint | Show | Latency | Latency p95 |')
         self.assertEqual(rows[0].count('|'), rows[1].count('|'))
-        self.assertEqual(rows[2], '| poopterm | software | 2.00 (2.00–2.00) | 1.50 (1.50–1.50) | 0.40 (0.40–0.40) '
+        self.assertEqual(rows[2], '| arara | software | 2.00 (2.00–2.00) | 1.50 (1.50–1.50) | 0.40 (0.40–0.40) '
                                   '| 9.00 (9.00–9.00) | 9.00 (9.00–9.00) |')
-        self.assertTrue(rows[3].startswith('| poopterm | gpu | 1.00'))
+        self.assertTrue(rows[3].startswith('| arara | gpu | 1.00'))
         self.assertTrue(rows[3].endswith('| – | – |'))
 
 
@@ -480,7 +480,7 @@ class Main(unittest.TestCase):
         with mock.patch.object(frames, 'run', run), mock.patch('sys.stdout', io.StringIO()), \
                 mock.patch('sys.stderr', io.StringIO()):
             frames.main(['--runs', '1', '--renderer', 'software'])
-        self.assertTrue(all(binary.endswith('/target/release/poopterm') for binary in binaries))
+        self.assertTrue(all(binary.endswith('/target/release/ara') for binary in binaries))
         self.assertTrue(Path(binaries[0]).is_absolute())
 
     def test_one_renderer_when_asked(self):
@@ -542,18 +542,18 @@ class Main(unittest.TestCase):
             return report([1000 if binary.startswith('/old') else 2000], [1], [1], [1])
 
         stdout = io.StringIO()
-        argv = ['--binary', '/old/poopterm', '--binary', '/new/poopterm', '--runs', '1', '--renderer', 'gpu']
+        argv = ['--binary', '/old/arara', '--binary', '/new/arara', '--runs', '1', '--renderer', 'gpu']
         with mock.patch.object(frames, 'run', run), mock.patch('sys.stdout', stdout), \
                 mock.patch('sys.stderr', io.StringIO()):
             frames.main(argv)
         table = stdout.getvalue()
-        self.assertIn('| /old/poopterm | gpu | 1.00 (1.00–1.00) |', table)
-        self.assertIn('| /new/poopterm | gpu | 2.00 (2.00–2.00) |', table)
+        self.assertIn('| /old/arara | gpu | 1.00 (1.00–1.00) |', table)
+        self.assertIn('| /new/arara | gpu | 2.00 (2.00–2.00) |', table)
 
     def test_builds_are_named_by_file_unless_two_share_one(self):
         self.assertEqual(frames.build_names(['/a/before', 'b/after']), {'/a/before': 'before', 'b/after': 'after'})
-        self.assertEqual(frames.build_names(['/a/poopterm', 'b/poopterm', '/c/x']),
-                         {'/a/poopterm': '/a/poopterm', 'b/poopterm': 'b/poopterm', '/c/x': 'x'})
+        self.assertEqual(frames.build_names(['/a/arara', 'b/arara', '/c/x']),
+                         {'/a/arara': '/a/arara', 'b/arara': 'b/arara', '/c/x': 'x'})
         # The same build twice is still one build.
         self.assertEqual(frames.build_names(['/a/x', '/a/x']), {'/a/x': 'x'})
 

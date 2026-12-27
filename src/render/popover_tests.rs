@@ -162,7 +162,7 @@ fn the_caret_spans_a_line_centered_down_the_field() {
 
 #[test]
 fn text_replaces_the_placeholder_and_the_caret_follows_it() {
-	let drawn = draw(&popover("poop", None));
+	let drawn = draw(&popover("arara", None));
 	assert!(drawn.ink(FIELD, COLORS.dim).is_none(), "no placeholder");
 	let ink = drawn.ink(FIELD, COLORS.fg).unwrap();
 	assert!((40..43).contains(&ink.0), "{ink:?}");
@@ -205,7 +205,7 @@ fn a_long_text_starts_with_an_ellipsis_at_the_padding() {
 
 #[test]
 fn the_trailing_count_ends_at_the_padding_in_dim() {
-	let drawn = draw(&popover("poop", Some("1 of 8")));
+	let drawn = draw(&popover("arara", Some("1 of 8")));
 	let count = drawn.ink(FIELD, COLORS.dim).expect("the count is drawn");
 	let right = count.0 + count.2;
 	assert!(
@@ -340,7 +340,7 @@ fn twice_the_scale_thickens_the_outline_and_caret_and_widens_the_padding() {
 
 #[test]
 fn a_panel_too_small_for_its_outline_draws_without_panicking() {
-	let mut popover = popover("poop", Some("1 of 8"));
+	let mut popover = popover("arara", Some("1 of 8"));
 	popover.rect = (20, 20, 1, 1);
 	popover.field.rect = (20, 20, 0, 0);
 	popover.rows = vec![PopoverRow {
@@ -384,7 +384,7 @@ fn the_caret_after_a_long_text_stays_inside_the_padding() {
 #[test]
 fn a_long_count_leaves_the_text_half_the_field() {
 	let long = "8".repeat(100);
-	let drawn = draw(&popover("poop", Some(&long)));
+	let drawn = draw(&popover("arara", Some(&long)));
 	let count = drawn.ink(FIELD, COLORS.dim).unwrap();
 	// The room inside the padding is 260 pixels; the count takes the right half.
 	assert!(count.0 >= 28 + 12 + 130, "{count:?}");
@@ -624,7 +624,7 @@ fn rows_draw_their_text_from_their_own_left_edge() {
 
 #[test]
 fn the_count_at_twice_the_scale_ends_twice_the_padding_in() {
-	let mut popover = popover("poop", Some("1 of 8"));
+	let mut popover = popover("arara", Some("1 of 8"));
 	popover.style.scale = 2;
 	popover.style.px = 26.0;
 	popover.field.rect = (24, 24, 292, 68);

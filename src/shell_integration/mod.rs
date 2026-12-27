@@ -134,7 +134,7 @@ pub(crate) fn is_unc_or_device_path(text: &str) -> bool {
 }
 
 /// Returns the optional prompt hooks for `shell`, as printed by
-/// `poopterm --print-shell-integration SHELL`.
+/// `ara --print-shell-integration SHELL`.
 pub(crate) fn script(shell: &str) -> Result<&'static str, String> {
 	match shell {
 		"zsh" => Ok(include_str!("../../shell-integration/zsh.zsh")),

@@ -177,7 +177,7 @@ pub(crate) mod tests {
 	/// What the emulator writes to the master: its replies and typed keys.
 	type Keyboard = Arc<Mutex<Box<dyn Write + Send>>>;
 
-	/// The far side of a PTY running Poopterm's own terminal as the
+	/// The far side of a PTY running Arara's own terminal as the
 	/// emulator under test: everything it was sent, and the master.
 	pub(crate) struct Emulator {
 		seen: Seen,
@@ -237,7 +237,7 @@ pub(crate) mod tests {
 		let keyboard: Keyboard = Arc::new(Mutex::new(writer));
 		let (theirs, output) = (seen.clone(), keyboard.clone());
 		thread::spawn(move || {
-			let theme = Theme::from_kind(ThemeKind::Poop);
+			let theme = Theme::from_kind(ThemeKind::Arara);
 			let mut term = Term::new(cols as usize, rows as usize, theme, "/".into());
 			let (mut parser, mut buf) = (Parser::new(), vec![0; 1 << 16]);
 			while let Ok(n @ 1..) = input.read(&mut buf) {
@@ -282,7 +282,7 @@ pub(crate) mod tests {
 		let (tty, _emulator) = emulator(80, 24, Answers::Whole);
 		let mut terminal = Terminal::open(tty).unwrap();
 		let heard = terminal.ask(b"\x1b[>q").unwrap();
-		let name = format!("poopterm {}", env!("CARGO_PKG_VERSION"));
+		let name = format!("arara {}", env!("CARGO_PKG_VERSION"));
 		assert_eq!(replies::xtversion(&heard), Some(name));
 		// The attributes reply itself is consumed, so the next ask waits anew.
 		assert_eq!(terminal.ask(b"").unwrap(), b"");

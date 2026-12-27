@@ -13,7 +13,7 @@ running it again changes nothing.
 import sys
 from pathlib import Path
 
-MARK = "# Poopterm: iOS"
+MARK = "# Arara: iOS"
 
 # macOS source -> what iOS builds instead (None: nothing).
 REPLACE = {

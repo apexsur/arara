@@ -235,7 +235,7 @@ fn notify_call(
 	};
 	let mut hints = vec![
 		hint("urgency", Value::Byte(urgency)),
-		hint("desktop-entry", text("poopterm")),
+		hint("desktop-entry", text("arara")),
 	];
 	if let Some(category) = notification.types.first() {
 		hints.push(hint("category", text(category)));
@@ -269,9 +269,9 @@ fn notify_call(
 		.map_or(-1, |millis| i32::try_from(millis).unwrap_or(i32::MAX));
 	let mut call = Message::method_call(SERVICE, PATH, SERVICE, "Notify");
 	call.body = vec![
-		text("poopterm"),
+		text("arara"),
 		Value::U32(replaces),
-		text(icon_name.as_deref().unwrap_or("poopterm")),
+		text(icon_name.as_deref().unwrap_or("arara")),
 		text(&notification.title),
 		Value::Str(body),
 		Value::Array("s".into(), actions),
@@ -322,7 +322,7 @@ fn icon_file(data: &[u8]) -> Option<PathBuf> {
 		os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt},
 	};
 	let base = std::env::var_os("XDG_RUNTIME_DIR").map_or_else(std::env::temp_dir, PathBuf::from);
-	let dir = base.join(format!("poopterm-icons-{}", crate::platform::uid()));
+	let dir = base.join(format!("arara-icons-{}", crate::platform::uid()));
 	std::fs::DirBuilder::new()
 		.recursive(true)
 		.mode(0o700)

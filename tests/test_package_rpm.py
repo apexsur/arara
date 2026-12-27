@@ -15,12 +15,12 @@ class Package(unittest.TestCase):
     def setUpClass(cls):
         cls.temp = Path(tempfile.mkdtemp())
         # A stand-in binary: package-rpm.sh reads the version from it.
-        cls.binary = cls.temp / 'poopterm'
-        cls.binary.write_text('#!/bin/sh\necho "poopterm 26.10.7"\n')
+        cls.binary = cls.temp / 'ara'
+        cls.binary.write_text('#!/bin/sh\necho "arara 26.10.7"\n')
         cls.binary.chmod(0o755)
         cls.result = subprocess.run(['bash', str(SCRIPT), str(cls.binary)], cwd=ROOT,
                                     capture_output=True, text=True, check=False)
-        cls.package = ROOT / f'dist/poopterm-26.10.7-1.{subprocess.check_output(["uname", "-m"], text=True).strip()}.rpm'
+        cls.package = ROOT / f'dist/arara-26.10.7-1.{subprocess.check_output(["uname", "-m"], text=True).strip()}.rpm'
 
     @classmethod
     def tearDownClass(cls):
@@ -34,16 +34,20 @@ class Package(unittest.TestCase):
     def test_the_package_is_named_after_the_binarys_version(self):
         self.assertEqual(self.result.returncode, 0, self.result.stdout + self.result.stderr)
         self.assertTrue(self.package.is_file(), list((ROOT / 'dist').iterdir()))
-        self.assertEqual(self.query('--queryformat', '%{NAME} %{VERSION} %{RELEASE}'), 'poopterm 26.10.7 1')
+        self.assertEqual(self.query('--queryformat', '%{NAME} %{VERSION} %{RELEASE}'), 'arara 26.10.7 1')
 
     def test_it_installs_what_install_sh_does_under_usr(self):
         files = self.query('--list').split()
-        for path in ['/usr/bin/poopterm', '/usr/share/applications/poopterm.desktop',
-                     '/usr/share/icons/hicolor/16x16/apps/poopterm.png',
-                     '/usr/share/icons/hicolor/512x512/apps/poopterm.png']:
+        for path in ['/usr/bin/ara', '/usr/share/applications/arara.desktop',
+                     '/usr/share/icons/hicolor/16x16/apps/arara.png',
+                     '/usr/share/icons/hicolor/512x512/apps/arara.png']:
             self.assertIn(path, files)
-        self.assertTrue(any(f.startswith('/usr/share/terminfo/') and f.endswith('/xterm-poopterm') for f in files), files)
+        self.assertTrue(any(f.startswith('/usr/share/terminfo/') and f.endswith('/xterm-arara') for f in files), files)
         self.assertFalse([f for f in files if f.startswith('/usr/local')], files)
+
+    def test_it_replaces_the_package_from_before_the_rename(self):
+        self.assertEqual(self.query('--obsoletes').splitlines(), ['poopterm < 26.10.7-1'])
+        self.assertIn('poopterm = 26.10.7-1', self.query('--provides').splitlines())
 
     def test_it_owns_no_shared_directories_or_build_id_links(self):
         # Owning /usr/bin or a .build-id link would conflict with other packages.
@@ -53,8 +57,8 @@ class Package(unittest.TestCase):
         self.assertFalse([f for f in files if '/.build-id' in f], files)
 
     def test_the_license_and_notices_are_marked_as_such(self):
-        self.assertIn('/usr/share/licenses/poopterm/LICENSE', self.query('--licensefiles').split())
-        self.assertIn('/usr/share/doc/poopterm/THIRD_PARTY_NOTICES', self.query('--docfiles').split())
+        self.assertIn('/usr/share/licenses/arara/LICENSE', self.query('--licensefiles').split())
+        self.assertIn('/usr/share/doc/arara/THIRD_PARTY_NOTICES', self.query('--docfiles').split())
         self.assertEqual(self.query('--queryformat', '%{LICENSE}'), 'AGPL-3.0-or-later')
 
     def test_the_display_libraries_winit_loads_at_run_time_are_declared(self):
@@ -69,10 +73,10 @@ class Package(unittest.TestCase):
         extract = self.temp / 'extract'
         extract.mkdir()
         subprocess.run(f'rpm2cpio {self.package} | cpio -idm --quiet', shell=True, cwd=extract, check=True)
-        self.assertEqual((extract / 'usr/bin/poopterm').read_bytes(), self.binary.read_bytes())
+        self.assertEqual((extract / 'usr/bin/ara').read_bytes(), self.binary.read_bytes())
 
     def test_older_packages_in_dist_are_replaced(self):
-        stale = ROOT / 'dist/poopterm-0.0.1-1.x86_64.rpm'
+        stale = ROOT / 'dist/arara-0.0.1-1.x86_64.rpm'
         stale.write_bytes(b'stale')
         try:
             subprocess.run(['bash', str(SCRIPT), str(self.binary)], cwd=ROOT, check=True, capture_output=True)

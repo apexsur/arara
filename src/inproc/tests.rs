@@ -153,7 +153,7 @@ fn output_newlines_become_carriage_return_newline() {
 
 fn shell() -> (Shell, PathBuf) {
 	let home = std::env::temp_dir().join(format!(
-		"poopterm-inproc-{}-{:?}",
+		"arara-inproc-{}-{:?}",
 		std::process::id(),
 		std::thread::current().id()
 	));
@@ -165,7 +165,7 @@ fn shell() -> (Shell, PathBuf) {
 
 fn words(line: &str) -> Vec<Word> {
 	let (mut shell, _) = shell();
-	shell.env.insert("NAME".into(), "poop".into());
+	shell.env.insert("NAME".into(), "arara".into());
 	shell.status = 3;
 	split(line, &shell).unwrap()
 }
@@ -185,8 +185,8 @@ fn words_split_on_blanks_with_quotes_escapes_and_variables() {
 		words("echo $NAME-x \"$NAME\" $? $NOPE $"),
 		[
 			text("echo"),
-			text("poop-x"),
-			text("poop"),
+			text("arara-x"),
+			text("arara"),
 			text("3"),
 			text("$")
 		]
@@ -239,7 +239,7 @@ fn cd_moves_the_shell_and_its_prompt_and_pwd_says_where() {
 #[test]
 fn failures_set_the_status_and_stop_and_chains() {
 	let (mut sh, _) = shell();
-	assert_eq!(ran(&mut sh, "nope"), "poopsh: nope: command not found\n");
+	assert_eq!(ran(&mut sh, "nope"), "ararash: nope: command not found\n");
 	assert_eq!(sh.status, 127);
 	assert_eq!(ran(&mut sh, "echo $?"), "127\n");
 	assert_eq!(ran(&mut sh, "false && echo no; echo yes"), "yes\n");
@@ -277,12 +277,12 @@ fn the_device_shows_a_prompt_answers_lines_and_ends_on_exit() {
 		screen.clone(),
 	);
 	let shown = screen.shown();
-	assert!(shown.starts_with("Poopterm in-process shell."), "{shown:?}");
+	assert!(shown.starts_with("Arara in-process shell."), "{shown:?}");
 	assert!(
 		shown.contains("e\x63ho hi\r\nhi\r\n"),
 		"echoed then answered, CR LF: {shown:?}"
 	);
-	assert!(shown.contains("poopsh: nope: command not found\r\n"));
+	assert!(shown.contains("ararash: nope: command not found\r\n"));
 	assert!(!shown.ends_with("$ "), "no prompt after exit");
 }
 
@@ -300,7 +300,7 @@ fn a_new_shell_and_help_say_how_to_get_more_programs() {
 	let notice = super::MORE_PROGRAMS.replace('\n', "\r\n");
 	assert!(
 		shown.starts_with(&format!(
-			"Poopterm in-process shell. Type `help` for its built-in commands.\r\n{notice}"
+			"Arara in-process shell. Type `help` for its built-in commands.\r\n{notice}"
 		)),
 		"before the first prompt: {shown:?}"
 	);
@@ -318,7 +318,7 @@ fn a_missing_command_a_package_provides_suggests_installing_it() {
 	let (mut sh, _) = shell();
 	assert_eq!(
 		ran(&mut sh, "cmatrix"),
-		"poopsh: cmatrix: command not found\n",
+		"ararash: cmatrix: command not found\n",
 		"no list fetched yet: no suggestion"
 	);
 	let root = crate::pkg::root(&sh.support);
@@ -331,17 +331,17 @@ fn a_missing_command_a_package_provides_suggests_installing_it() {
 	.unwrap();
 	assert_eq!(
 		ran(&mut sh, "cmatrix; echo $?"),
-		"poopsh: cmatrix: command not found\npoopsh: `pkg install cmatrix` adds it\n127\n"
+		"ararash: cmatrix: command not found\nararash: `pkg install cmatrix` adds it\n127\n"
 	);
 	assert_eq!(
 		ran(&mut sh, "nope"),
-		"poopsh: nope: command not found\n",
+		"ararash: nope: command not found\n",
 		"only names the list has"
 	);
 	fs::write(root.join("index"), "not an index\n").unwrap();
 	assert_eq!(
 		ran(&mut sh, "cmatrix"),
-		"poopsh: cmatrix: command not found\n",
+		"ararash: cmatrix: command not found\n",
 		"a list it cannot read suggests nothing"
 	);
 }
@@ -422,10 +422,10 @@ fn output_redirects_to_files_replacing_or_appending() {
 	);
 	assert_eq!(
 		ran(&mut sh, "echo x >"),
-		"poopsh: a file must follow <, > or >>\n"
+		"ararash: a file must follow <, > or >>\n"
 	);
 	assert_eq!(sh.status, 2);
-	assert!(ran(&mut sh, "echo x > missing/dir/f").starts_with("poopsh: "));
+	assert!(ran(&mut sh, "echo x > missing/dir/f").starts_with("ararash: "));
 	assert_eq!(sh.status, 1);
 	assert_eq!(
 		ran(&mut sh, "echo 'a > b'"),
@@ -480,11 +480,11 @@ fn programs_come_from_beside_the_app_then_from_packages_unless_chosen() {
 	let exe = PathBuf::from("/App.app");
 	assert_eq!(
 		command_path(Some(&exe), &home, None),
-		"/App.app/Frameworks:/home/me/Library/poopterm/packages/bin"
+		"/App.app/Frameworks:/home/me/Library/arara/packages/bin"
 	);
 	assert_eq!(
 		command_path(None, &home, None),
-		"/home/me/Library/poopterm/packages/bin"
+		"/home/me/Library/arara/packages/bin"
 	);
 	assert_eq!(command_path(Some(&exe), &home, Some("/x:/y")), "/x:/y");
 }
@@ -497,7 +497,7 @@ fn pkg_is_a_built_in_that_installs_under_the_users_library() {
 	let usage = ran(&mut sh, "pkg");
 	assert!(usage.contains("install NAME"), "{usage}");
 	assert_eq!(sh.status, 0);
-	// Before one is set, Poopterm's own for this platform (none fetched).
+	// Before one is set, Arara's own for this platform (none fetched).
 	let own = ran(&mut sh, "pkg source");
 	match crate::pkg::source::default() {
 		Some(default) => assert_eq!(own, format!("{default} (the default)\n")),
@@ -509,7 +509,7 @@ fn pkg_is_a_built_in_that_installs_under_the_users_library() {
 		&format!("pkg source file://{}/index", repo.display()),
 	);
 	assert!(set.contains("packages now come from"), "{set}");
-	let saved = home.join("Library/poopterm/packages/source");
+	let saved = home.join("Library/arara/packages/source");
 	assert_eq!(
 		fs::read_to_string(saved).unwrap(),
 		format!("file://{}/index", repo.display())
@@ -526,10 +526,10 @@ fn the_environment_can_point_pkg_elsewhere() {
 	fs::create_dir_all(&repo).unwrap();
 	fs::write(repo.join("index"), "# none\n").unwrap();
 	let url = format!("file://{}/index", repo.display());
-	ran(&mut sh, &format!("export POOPTERM_PKG_SOURCE={url}"));
+	ran(&mut sh, &format!("export ARARA_PKG_SOURCE={url}"));
 	assert_eq!(ran(&mut sh, "pkg source"), format!("{url}\n"));
 	assert_eq!(ran(&mut sh, "pkg update"), "0 packages available\n");
-	let saved = home.join("Library/poopterm/packages/source");
+	let saved = home.join("Library/arara/packages/source");
 	assert!(!saved.exists(), "the environment's source is not saved");
 }
 
@@ -577,7 +577,7 @@ fn programs_see_who_they_run_for_and_which_terminal_runs_them() {
 	assert_eq!(sh.env.get("USER"), user.as_ref());
 	assert_eq!(sh.env.get("LOGNAME"), user.as_ref());
 	assert_eq!(
-		sh.env["TERM_PROGRAM"], "poopterm",
+		sh.env["TERM_PROGRAM"], "arara",
 		"as the desktop app's shells see"
 	);
 	assert_eq!(sh.env["TERM_PROGRAM_VERSION"], env!("CARGO_PKG_VERSION"));
@@ -611,7 +611,7 @@ fn or_runs_the_next_command_only_after_a_failure() {
 	assert_eq!(ran(&mut sh, "true || echo never"), "");
 	assert_eq!(
 		ran(&mut sh, "nope || echo $?"),
-		"poopsh: nope: command not found\n127\n"
+		"ararash: nope: command not found\n127\n"
 	);
 }
 
@@ -718,7 +718,7 @@ fn jit_is_a_built_in_that_reports_where_code_can_run() {
 
 #[test]
 fn the_terminfo_beside_the_app_is_used_unless_the_user_chose_one() {
-	let dir = std::env::temp_dir().join(format!("poopterm-terminfo-{}", std::process::id()));
+	let dir = std::env::temp_dir().join(format!("arara-terminfo-{}", std::process::id()));
 	let _ = fs::remove_dir_all(&dir);
 	fs::create_dir_all(&dir).unwrap();
 	assert_eq!(terminfo_dir(Some(&dir), None), None, "none bundled");
@@ -785,13 +785,13 @@ fn tcc(exe_dir: Option<&Path>, support: &Path, chosen: Option<&str>) -> Option<P
 
 #[test]
 fn tcc_finds_its_folder_in_the_app_then_among_installed_packages() {
-	let dir = std::env::temp_dir().join(format!("poopterm-tccdir-{}", std::process::id()));
+	let dir = std::env::temp_dir().join(format!("arara-tccdir-{}", std::process::id()));
 	let _ = fs::remove_dir_all(&dir);
 	let (app, support) = (dir.join("App.app"), dir.join("support"));
 	fs::create_dir_all(&app).unwrap();
 	fs::create_dir_all(&support).unwrap();
 	assert_eq!(tcc(Some(&app), &support, None), None, "none anywhere");
-	let installed = support.join("Library/poopterm/packages/share/tcc");
+	let installed = support.join("Library/arara/packages/share/tcc");
 	fs::create_dir_all(installed.join("include")).unwrap();
 	assert_eq!(
 		tcc(Some(&app), &support, None),
@@ -851,7 +851,7 @@ fn magic_names_the_database_and_the_others_their_folder() {
 
 #[test]
 fn figlet_finds_its_fonts_where_tcc_finds_its_headers() {
-	let dir = std::env::temp_dir().join(format!("poopterm-figletdir-{}", std::process::id()));
+	let dir = std::env::temp_dir().join(format!("arara-figletdir-{}", std::process::id()));
 	let _ = fs::remove_dir_all(&dir);
 	let (app, support) = (dir.join("App.app"), dir.join("support"));
 	let fonts = DATA_DIRS
@@ -865,7 +865,7 @@ fn figlet_finds_its_fonts_where_tcc_finds_its_headers() {
 		None,
 		"a folder without the standard font is not it"
 	);
-	let installed = support.join("Library/poopterm/packages/share/figlet");
+	let installed = support.join("Library/arara/packages/share/figlet");
 	fs::create_dir_all(&installed).unwrap();
 	fs::write(installed.join("standard.flf"), "flf2a").unwrap();
 	assert_eq!(
@@ -946,8 +946,8 @@ fn name_equals_value_words_set_variables_for_the_command_or_for_good() {
 	);
 	assert_eq!(
 		say(&mut sh, "1A=x"),
-		"poopsh: 1A=x: command not found\n",
+		"ararash: 1A=x: command not found\n",
 		"not a name"
 	);
-	assert_eq!(say(&mut sh, "=x"), "poopsh: =x: command not found\n");
+	assert_eq!(say(&mut sh, "=x"), "ararash: =x: command not found\n");
 }

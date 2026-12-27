@@ -113,16 +113,16 @@ pub(crate) fn entry(kind: ThemeKind) -> Option<&'static Community> {
 	COMMUNITY.iter().find(|entry| entry.kind == kind)
 }
 
-/// The community theme after `kind`; after the last one comes Poop.
+/// The community theme after `kind`; after the last one comes Arara.
 pub(crate) fn after(kind: ThemeKind) -> ThemeKind {
 	let mut rest = COMMUNITY.iter().skip_while(|entry| entry.kind != kind);
-	rest.nth(1).map_or(ThemeKind::Poop, |entry| entry.kind)
+	rest.nth(1).map_or(ThemeKind::Arara, |entry| entry.kind)
 }
 
-/// The built-in theme for a community `kind`; Poop's colors for any other.
+/// The built-in theme for a community `kind`; Arara's colors for any other.
 pub(crate) fn theme(kind: ThemeKind) -> Theme {
 	let Some(entry) = entry(kind) else {
-		return Theme::from_kind(ThemeKind::Poop);
+		return Theme::from_kind(ThemeKind::Arara);
 	};
 	let [fg, bg, border, cursor, selected, selection] = entry.ui;
 	Theme {

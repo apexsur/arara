@@ -43,33 +43,34 @@ class Publish(unittest.TestCase):
             shutil.copy(SOURCE / 'scripts' / name, self.repo / 'scripts' / name)
         today = datetime.datetime.now(datetime.UTC).date()
         self.version = f'{today.year % 100}.{today.month}.0'
-        (self.repo / 'Cargo.toml').write_text(f'[package]\nname = "poopterm"\nversion = "{self.version}"\n[package.metadata.poopterm]\ncodename = "Giga Fly"\n')
-        (self.repo / 'Cargo.lock').write_text(f'version = 4\n[[package]]\nname = "poopterm"\nversion = "{self.version}"\n')
+        (self.repo / 'Cargo.toml').write_text(f'[package]\nname = "arara"\nversion = "{self.version}"\n[package.metadata.arara]\ncodename = "Giga Fly"\n')
+        (self.repo / 'Cargo.lock').write_text(f'version = 4\n[[package]]\nname = "arara"\nversion = "{self.version}"\n')
         (self.repo / 'CHANGELOG.md').write_text('# Changelog\n\n## Old\n')
-        (self.repo / 'Formula/poopterm.rb').write_text('  tag: "v0.43.0",\n  version "0.43.0"\n')
+        (self.repo / 'Formula/arara.rb').write_text('  tag: "v0.43.0",\n  version "0.43.0"\n')
         (self.repo / 'packaging/arch').mkdir(parents=True)
-        (self.repo / 'packaging/arch/PKGBUILD').write_text('pkgname=poopterm\npkgver=0.43.0\npkgrel=2\n')
+        (self.repo / 'packaging/arch/PKGBUILD').write_text('pkgname=arara\npkgver=0.43.0\npkgrel=2\n')
         # A package left over from before the bump, as CI artifacts used to be.
         dist = self.repo / 'dist'
         dist.mkdir()
-        (dist / f'poopterm_{self.version}-1_amd64.deb').write_bytes(b'stale package')
+        (dist / f'arara_{self.version}-1_amd64.deb').write_bytes(b'stale package')
         # Packages whatever version Cargo.toml holds, or FAKE_DEB_VERSION.
         package = self.repo / 'scripts/package-deb.sh'
         package.write_text('''#!/usr/bin/env bash
 set -euo pipefail
 version=${FAKE_DEB_VERSION:-$(sed -n 's/^version = "\\(.*\\)"/\\1/p' Cargo.toml)}
-rm -f dist/poopterm_*.deb
+rm -f dist/arara_*.deb
 echo "package $version" >> "$FAKE_GH_ROOT/build.log"
-echo built > "dist/poopterm_${version}-1_amd64.deb"
+echo built > "dist/arara_${version}-1_amd64.deb"
+[ -e "$FAKE_GH_ROOT/fail-transitional" ] || echo built > "dist/poopterm_${version}-1_all.deb"
 ''')
         package.chmod(0o755)
         rpm = self.repo / 'scripts/package-rpm.sh'
         rpm.write_text('''#!/usr/bin/env bash
 set -euo pipefail
 version=${FAKE_RPM_VERSION:-$(sed -n 's/^version = "\\(.*\\)"/\\1/p' Cargo.toml)}
-rm -f dist/poopterm-*.rpm
+rm -f dist/arara-*.rpm
 echo "rpm $version" >> "$FAKE_GH_ROOT/build.log"
-echo built > "dist/poopterm-${version}-1.x86_64.rpm"
+echo built > "dist/arara-${version}-1.x86_64.rpm"
 ''')
         rpm.chmod(0o755)
         # The 64-bit packages, built and tried in containers; `pgo.py dist`,
@@ -85,17 +86,17 @@ if [[ $1 == amd64 ]]; then
   echo '{"tier": "pgo+bolt", "rustc": "1.2.3", "llvm": "4.5.6"}' > target/pgo/manifest.json
   exec bash scripts/package-deb.sh
 fi
-rm -f dist/poopterm_*.deb
-echo built > "dist/poopterm_${FAKE_ARM_VERSION:-$version}-1_arm64.deb"
+rm -f dist/arara_*.deb
+echo built > "dist/arara_${FAKE_ARM_VERSION:-$version}-1_arm64.deb"
 ''')
         armhf = self.repo / 'scripts/package-deb-armhf.sh'
         armhf.write_text('''#!/usr/bin/env bash
 set -euo pipefail
 version=${FAKE_ARMHF_VERSION:-$(sed -n 's/^version = "\\(.*\\)"/\\1/p' Cargo.toml)}
-rm -f dist/poopterm_*.deb
+rm -f dist/arara_*.deb
 echo "armhf${*:+ $*} $version" >> "$FAKE_GH_ROOT/build.log"
 [ ! -e "$FAKE_GH_ROOT/fail-armhf" ]
-echo built > "dist/poopterm_${version}-1_armhf.deb"
+echo built > "dist/arara_${version}-1_armhf.deb"
 ''')
         # The app of whatever version Cargo.toml holds (ios/bundle-ipa.sh).
         (self.repo / 'ios').mkdir()
@@ -106,7 +107,7 @@ version=$(sed -n 's/^version = "\\(.*\\)"/\\1/p' Cargo.toml)
 echo "ipa $version" >> "$FAKE_GH_ROOT/build.log"
 [ ! -e "$FAKE_GH_ROOT/fail-ipa" ]
 mkdir -p target/ios
-echo "app $version" > target/ios/Poopterm.ipa
+echo "app $version" > target/ios/Arara.ipa
 ''')
         bundle.chmod(0o755)
         self.git('add', '.')
@@ -133,7 +134,7 @@ tag = (root / 'released').read_text().strip() if (root / 'released').exists() el
 draft = (root / 'draft').exists()
 if sys.argv[1] == 'api':
     assets = (root / 'assets').read_text().split() if (root / 'assets').exists() else []
-    releases = [{'tag_name': 'v0.1.0', 'draft': True, 'assets': [{'name': 'poopterm_0.1.0-1_amd64.deb'}]}]
+    releases = [{'tag_name': 'v0.1.0', 'draft': True, 'assets': [{'name': 'arara_0.1.0-1_amd64.deb'}]}]
     if tag:
         releases.insert(0, {'tag_name': tag, 'draft': draft, 'assets': [{'name': name} for name in assets]})
     print(json.dumps(releases))
@@ -149,7 +150,7 @@ if sys.argv[1:3] == ['release', 'upload']:
         sys.stderr.write('HTTP 422: Cannot upload assets to an immutable release.\\n')
         sys.exit(1)
     with (root / 'assets').open('a') as assets:
-        assets.write(Path(sys.argv[4]).name + '\\n')
+        assets.writelines(Path(name).name + '\\n' for name in sys.argv[4:-1])
 if sys.argv[1:3] == ['release', 'edit'] and '--draft=false' in sys.argv:
     if (root / 'fail-edit').exists():
         sys.exit(1)
@@ -159,7 +160,7 @@ if sys.argv[1:3] == ['release', 'edit'] and '--draft=false' in sys.argv:
         # The scripts' scratch files, apart from every other test's and run's.
         self.tmp = self.root / 'tmp'
         self.tmp.mkdir()
-        self.env = dict(os.environ, TMPDIR=str(self.tmp), GITHUB_SHA=self.sha, GITHUB_EVENT_NAME='schedule', GH_REPO='test/poopterm',
+        self.env = dict(os.environ, TMPDIR=str(self.tmp), GITHUB_SHA=self.sha, GITHUB_EVENT_NAME='schedule', GH_REPO='test/arara',
                         GH_TOKEN='fake-local-test-token', FAKE_GH_ROOT=str(self.root),
                         PATH=str(fakebin) + os.pathsep + os.environ['PATH'])
 
@@ -200,7 +201,7 @@ if sys.argv[1:3] == ['release', 'edit'] and '--draft=false' in sys.argv:
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         version = self.version.rsplit('.', 1)[0] + '.1'
         self.assertIn(f'version = "{version}"', self.git('show', f'v{version}:Cargo.toml'))
-        self.assertIn(f'tag: "v{version}"', self.git('show', 'origin/main:Formula/poopterm.rb'))
+        self.assertIn(f'tag: "v{version}"', self.git('show', 'origin/main:Formula/arara.rb'))
         rerun = self.publish()
         self.assertEqual(rerun.returncode, 0)
         self.assertIn('already published', rerun.stdout)
@@ -234,11 +235,11 @@ if sys.argv[1:3] == ['release', 'edit'] and '--draft=false' in sys.argv:
         self.assertEqual(self.git('rev-parse', 'origin/main~1').strip(), self.sha)
         self.assertEqual(self.git('rev-parse', 'origin/main').strip(),
                          self.git('rev-parse', f'v{version}^{{commit}}').strip())
-        formula = self.git('show', f'v{version}:Formula/poopterm.rb')
+        formula = self.git('show', f'v{version}:Formula/arara.rb')
         self.assertIn(f'tag: "v{version}"', formula)
         self.assertIn(f'version "{version}"', formula)
         changed = self.git('show', '--name-only', '--format=', 'origin/main').split()
-        self.assertEqual(sorted(changed), ['CHANGELOG.md', 'Cargo.lock', 'Cargo.toml', 'Formula/poopterm.rb',
+        self.assertEqual(sorted(changed), ['CHANGELOG.md', 'Cargo.lock', 'Cargo.toml', 'Formula/arara.rb',
                                            'packaging/arch/PKGBUILD'])
 
     def test_the_tagged_commit_points_the_pkgbuild_at_its_own_tag(self):
@@ -246,10 +247,10 @@ if sys.argv[1:3] == ['release', 'edit'] and '--draft=false' in sys.argv:
         result = self.publish()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         pkgbuild = self.git('show', f'v{self.next_version()}:packaging/arch/PKGBUILD')
-        self.assertEqual(pkgbuild, f'pkgname=poopterm\npkgver={self.next_version()}\npkgrel=1\n')
+        self.assertEqual(pkgbuild, f'pkgname=arara\npkgver={self.next_version()}\npkgrel=1\n')
 
     def test_a_broken_pkgbuild_stops_the_release_before_any_push(self):
-        (self.repo / 'packaging/arch/PKGBUILD').write_text('pkgname=poopterm\n')
+        (self.repo / 'packaging/arch/PKGBUILD').write_text('pkgname=arara\n')
         self.git('commit', '-qam', 'Lose pkgver')
         self.git('push', '-q', 'origin', 'main')
         self.env['GITHUB_SHA'] = self.git('rev-parse', 'HEAD').strip()
@@ -393,7 +394,7 @@ if sys.argv[1:3] == ['release', 'edit'] and '--draft=false' in sys.argv:
 
     def uploads(self):
         log = (self.root / 'api.log').read_text().splitlines()
-        return [line.split()[-2] for line in log if line.startswith('release upload')]
+        return [name for line in log if line.startswith('release upload') for name in line.split()[3:-1]]
 
     def test_the_package_is_built_from_the_bumped_release_commit(self):
         result = self.publish()
@@ -405,40 +406,67 @@ if sys.argv[1:3] == ['release', 'edit'] and '--draft=false' in sys.argv:
                                  f'arm64 dist {version}', f'armhf {version}', f'ipa {version}'])
 
     def packages(self, version):
-        return [f'dist/poopterm_{version}-1_amd64.deb', f'dist/poopterm-{version}-1.x86_64.rpm']
+        return [*self.debian(version), f'dist/arara-{version}-1.x86_64.rpm']
+
+    def debian(self, version):
+        return [f'dist/arara_{version}-1_amd64.deb', f'dist/poopterm_{version}-1_all.deb']
+
+    def held_debian(self, version):
+        """The same packages, as the release's `assets` file lists them."""
+        return ''.join(f'{Path(name).name}\n' for name in self.debian(version))
 
     def arm(self, version, arch='arm64'):
-        return f'dist/poopterm_{version}-1_{arch}.deb'
+        return f'dist/arara_{version}-1_{arch}.deb'
 
     def everything(self, version):
         return [*self.packages(version), self.arm(version), self.arm(version, 'armhf'), self.app(version)]
 
     def app(self, version):
-        return f'dist/Poopterm-{version}.ipa'
+        return f'dist/Arara-{version}.ipa'
 
     def test_a_release_holding_only_its_debian_package_gets_the_rpm(self):
         # Releases before RPMs, or a run that failed between the two uploads.
         (self.root / 'released').write_text(f'v{self.next_version()}')
         (self.root / 'draft').touch()
-        (self.root / 'assets').write_text(f'poopterm_{self.next_version()}-1_amd64.deb\n')
+        (self.root / 'assets').write_text(self.held_debian(self.next_version()))
         result = self.publish()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(self.uploads(), [f'dist/poopterm-{self.next_version()}-1.x86_64.rpm',
-                                          *self.everything(self.next_version())[2:]])
+        self.assertEqual(self.uploads(), [f'dist/arara-{self.next_version()}-1.x86_64.rpm',
+                                          *self.everything(self.next_version())[3:]])
         self.assertEqual(self.calls(), [*['release upload'] * 4, 'release edit'])
 
     def test_a_release_holding_only_its_rpm_gets_the_debian_package(self):
         (self.root / 'released').write_text(f'v{self.next_version()}')
-        (self.root / 'assets').write_text(f'poopterm-{self.next_version()}-1.x86_64.rpm\n')
+        (self.root / 'assets').write_text(f'arara-{self.next_version()}-1.x86_64.rpm\n')
         result = self.publish()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertNotIn('already published', result.stdout)
-        self.assertEqual(self.uploads(), [f'dist/poopterm_{self.next_version()}-1_amd64.deb'])
+        self.assertEqual(self.uploads(), self.debian(self.next_version()))
+
+    def test_a_release_without_the_transitional_package_gets_it(self):
+        # Without it, apt has nothing newer for those who installed `poopterm`.
+        (self.root / 'released').write_text(f'v{self.next_version()}')
+        (self.root / 'draft').touch()
+        (self.root / 'assets').write_text(f'arara_{self.next_version()}-1_amd64.deb\n'
+                                          f'arara-{self.next_version()}-1.x86_64.rpm\n')
+        result = self.publish()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.uploads()[:2], self.debian(self.next_version()))
+        self.assertNotIn(f'dist/arara-{self.next_version()}-1.x86_64.rpm', self.uploads())
+        self.assertFalse((self.root / 'draft').exists())
+
+    def test_a_build_without_the_transitional_package_is_not_released(self):
+        (self.root / 'fail-transitional').touch()
+        result = self.publish()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('expected the transitional dist/poopterm_', result.stderr)
+        self.assertEqual(self.uploads(), [])
+        self.assertNotIn('release create', self.calls())
 
     def test_a_published_release_needs_both_packages_to_count_as_finished(self):
         (self.root / 'released').write_text(f'v{self.next_version()}')
-        (self.root / 'assets').write_text(f'poopterm_{self.next_version()}-1_amd64.deb\n'
-                                          f'poopterm-{self.next_version()}-1.x86_64.rpm\n')
+        (self.root / 'assets').write_text(self.held_debian(self.next_version())
+                                          + f'arara-{self.next_version()}-1.x86_64.rpm\n')
         result = self.publish()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('already published', result.stdout)
@@ -548,8 +576,8 @@ if sys.argv[1:3] == ['release', 'edit'] and '--draft=false' in sys.argv:
 
     def test_the_linux_job_hands_over_nothing_for_a_published_release(self):
         (self.root / 'released').write_text(f'v{self.next_version()}')
-        (self.root / 'assets').write_text(f'poopterm_{self.next_version()}-1_amd64.deb\n'
-                                          f'poopterm-{self.next_version()}-1.x86_64.rpm\n')
+        (self.root / 'assets').write_text(self.held_debian(self.next_version())
+                                          + f'arara-{self.next_version()}-1.x86_64.rpm\n')
         self.assertEqual(self.output(), '')
 
     def test_the_app_is_built_from_the_release_commit_and_attached_before_publishing(self):
@@ -606,7 +634,7 @@ if sys.argv[1:3] == ['release', 'edit'] and '--draft=false' in sys.argv:
     def test_the_ios_job_never_publishes_a_draft_missing_a_linux_package(self):
         (self.root / 'released').write_text(f'v{self.version}')
         (self.root / 'draft').touch()
-        (self.root / 'assets').write_text(f'poopterm_{self.version}-1_amd64.deb\n')
+        (self.root / 'assets').write_text(self.held_debian(self.version))
         result = self.release_ios(self.version)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('lacks its Linux packages', result.stderr)
@@ -623,7 +651,7 @@ if sys.argv[1:3] == ['release', 'edit'] and '--draft=false' in sys.argv:
         (self.root / 'api.log').unlink()
         result = self.publish()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(self.uploads(), self.everything(self.next_version())[2:])
+        self.assertEqual(self.uploads(), self.everything(self.next_version())[3:])
         self.assertFalse((self.root / 'draft').exists())
 
     def draft_of_this_version(self, *assets):
@@ -642,7 +670,7 @@ if sys.argv[1:3] == ['release', 'edit'] and '--draft=false' in sys.argv:
         self.assertEqual(list(self.tmp.iterdir()), [])
 
     def test_a_rerun_of_the_arm64_job_builds_nothing_once_attached(self):
-        self.draft_of_this_version(f'poopterm_{self.version}-1_arm64.deb')
+        self.draft_of_this_version(f'arara_{self.version}-1_arm64.deb')
         result = self.release_arm(self.version)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('already holds its arm64 package', result.stdout)
@@ -678,7 +706,7 @@ if sys.argv[1:3] == ['release', 'edit'] and '--draft=false' in sys.argv:
         self.assertFalse((self.root / 'build.log').exists())
 
     def test_the_ios_job_never_publishes_a_draft_missing_the_arm64_package(self):
-        self.draft_of_this_version(f'poopterm_{self.version}-1_amd64.deb', f'poopterm-{self.version}-1.x86_64.rpm')
+        self.draft_of_this_version(self.held_debian(self.version), f'arara-{self.version}-1.x86_64.rpm')
         result = self.release_ios(self.version)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('lacks its arm64 package', result.stderr)
@@ -690,14 +718,14 @@ if sys.argv[1:3] == ['release', 'edit'] and '--draft=false' in sys.argv:
         (self.root / 'fail-armhf').touch()
         self.assertNotEqual(self.publish().returncode, 0)
         self.assertTrue((self.root / 'draft').exists())
-        self.assertEqual(self.uploads(), self.everything(self.next_version())[:3])
+        self.assertEqual(self.uploads(), self.everything(self.next_version())[:4])
         (self.root / 'fail-armhf').unlink()
         (self.root / 'api.log').unlink()
         (self.root / 'build.log').unlink()
         result = self.publish()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         # What the first run attached is neither built nor uploaded again.
-        self.assertEqual(self.uploads(), self.everything(self.next_version())[3:])
+        self.assertEqual(self.uploads(), self.everything(self.next_version())[4:])
         self.assertEqual((self.root / 'build.log').read_text().splitlines(),
                          [f'armhf {self.next_version()}', f'ipa {self.next_version()}'])
         self.assertFalse((self.root / 'draft').exists())
@@ -713,7 +741,7 @@ if sys.argv[1:3] == ['release', 'edit'] and '--draft=false' in sys.argv:
         self.assertEqual(list(self.tmp.iterdir()), [])
 
     def test_a_rerun_of_the_armhf_job_builds_nothing_once_attached(self):
-        self.draft_of_this_version(f'poopterm_{self.version}-1_armhf.deb')
+        self.draft_of_this_version(f'arara_{self.version}-1_armhf.deb')
         result = self.release_arm(self.version, 'armhf')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('already holds its armhf package', result.stdout)
@@ -724,7 +752,7 @@ if sys.argv[1:3] == ['release', 'edit'] and '--draft=false' in sys.argv:
         for held, arch in [('arm64', 'armhf'), ('armhf', 'arm64')]:
             with self.subTest(held=held):
                 (self.root / 'api.log').unlink(missing_ok=True)
-                self.draft_of_this_version(f'poopterm_{self.version}-1_{held}.deb')
+                self.draft_of_this_version(f'arara_{self.version}-1_{held}.deb')
                 result = self.release_arm(self.version, arch)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertEqual(self.uploads(), [self.arm(self.version, arch)])
@@ -755,8 +783,8 @@ if sys.argv[1:3] == ['release', 'edit'] and '--draft=false' in sys.argv:
         self.assertFalse((self.root / 'build.log').exists())
 
     def test_the_ios_job_never_publishes_a_draft_missing_the_armhf_package(self):
-        self.draft_of_this_version(f'poopterm_{self.version}-1_amd64.deb', f'poopterm-{self.version}-1.x86_64.rpm',
-                                   f'poopterm_{self.version}-1_arm64.deb')
+        self.draft_of_this_version(self.held_debian(self.version), f'arara-{self.version}-1.x86_64.rpm',
+                                   f'arara_{self.version}-1_arm64.deb')
         result = self.release_ios(self.version)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('lacks its armhf package', result.stderr)

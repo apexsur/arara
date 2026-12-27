@@ -5,5 +5,5 @@
 use libfuzzer_sys::fuzz_target;
 
 fuzz_target!(|data: &[u8]| {
-	poopterm::fuzzing::inflate_matches(data);
+	arara::fuzzing::inflate_matches(data);
 });

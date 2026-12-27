@@ -10,5 +10,5 @@ fuzz_target!(|data: &[u8]| {
 	if data.len() > MAX_INPUT {
 		return;
 	}
-	poopterm::fuzzing::dbus_message(data);
+	arara::fuzzing::dbus_message(data);
 });

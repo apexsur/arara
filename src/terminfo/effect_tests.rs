@@ -1,4 +1,4 @@
-//! Every capability the terminfo entry advertises holds in Poopterm: output
+//! Every capability the terminfo entry advertises holds in Arara: output
 //! capabilities change the terminal, reply patterns match its replies, and
 //! input ones match what it sends.
 use std::{
@@ -46,7 +46,7 @@ impl Entry {
 
 /// A 10x6 screen full of letters with the cursor at row 2, column 3.
 fn terminal() -> Term {
-	let mut term = Term::new(10, 6, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(10, 6, Theme::from_kind(ThemeKind::Arara), "/".into());
 	let rows = ["abcdefghij"; 6].join("\r\n");
 	feed(&mut term, rows.as_bytes());
 	feed(&mut term, b"\x1b[3;4H");
@@ -234,7 +234,7 @@ const EFFECTS: &[(&str, &[&str], &str, &str)] = &[
 
 /// Patterns for the replies to queries, checked against those replies.
 const REPLIES: &[&str] = &["u6", "u8", "rv", "xr"];
-/// What Poopterm sends (pasted text's brackets, mouse reports), the
+/// What Arara sends (pasted text's brackets, mouse reports), the
 /// character set mapping line drawing uses, and the visual bell.
 const OTHERS: &[&str] = &["PS", "PE", "xm", "acsc", "flash"];
 
@@ -324,7 +324,7 @@ fn replies_match_the_advertised_patterns() {
 }
 
 #[test]
-fn line_drawing_and_paste_brackets_match_what_poopterm_does() {
+fn line_drawing_and_paste_brackets_match_what_arara_does() {
 	let Some(entry) = Entry::new("others") else {
 		return;
 	};

@@ -24,7 +24,7 @@ from pathlib import Path
 NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9._+-]*')
 SHA256 = re.compile(r'[0-9a-f]{64}')
 # Written in each unpacked folder: the SHA-256 of the archive it came from.
-STAMP = '.poopterm-source'
+STAMP = '.arara-source'
 
 
 def parse(text):

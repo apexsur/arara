@@ -21,17 +21,17 @@ usage: pkg <command> [name...]
   search WORD      packages whose name or summary has WORD
   update           fetch the list of packages again
   source [URL]     show or set where packages come from
-  source default   go back to Poopterm's own packages
+  source default   go back to Arara's own packages
 
 Bundled commands work without JIT. On an iPhone or iPad, downloaded packages
-need JIT: launch Poopterm from StikDebug's app list, then run `jit enable`.
+need JIT: launch Arara from StikDebug's app list, then run `jit enable`.
 ";
 
 const NO_SOURCE: &str = "pkg: no package source; set one with pkg source URL\n";
 
 /// Runs `pkg` with `args` on the packages under `root`; `source`, from the
 /// environment, overrides the one saved there, which overrides `default`
-/// (Poopterm's own packages for this platform, `pkg::source`).
+/// (Arara's own packages for this platform, `pkg::source`).
 pub(crate) fn run(
 	args: &[String],
 	root: &Path,
@@ -159,7 +159,7 @@ impl Pkg<'_> {
 	/// Forgets the source the user set, for the default.
 	fn reset_source(&mut self) -> i32 {
 		let Some(default) = self.default else {
-			return self.fail("this platform has no packages of Poopterm's own");
+			return self.fail("this platform has no packages of Arara's own");
 		};
 		match fs::remove_file(self.root.join("source")) {
 			Err(error) if error.kind() != std::io::ErrorKind::NotFound => self.fail(error),

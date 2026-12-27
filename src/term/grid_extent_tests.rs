@@ -222,7 +222,7 @@ fn bench_corpora_keep_extents_true() {
 		let mut term = Term::new(
 			size.cols,
 			size.rows,
-			Theme::from_kind(ThemeKind::Poop),
+			Theme::from_kind(ThemeKind::Arara),
 			"/tmp".into(),
 		);
 		let mut parser = Parser::new();
@@ -236,7 +236,7 @@ fn bench_corpora_keep_extents_true() {
 /// Lines moved to the history keep what the screen showed.
 #[test]
 fn history_lines_match_the_screen_after_erases() {
-	let mut term = Term::new(8, 2, Theme::from_kind(ThemeKind::Poop), "/tmp".into());
+	let mut term = Term::new(8, 2, Theme::from_kind(ThemeKind::Arara), "/tmp".into());
 	let mut parser = Parser::new();
 	parser.advance(
 		&mut term,
@@ -251,7 +251,7 @@ fn history_lines_match_the_screen_after_erases() {
 }
 
 fn fed(cols: usize, bytes: &[u8]) -> Term {
-	let mut term = Term::new(cols, 2, Theme::from_kind(ThemeKind::Poop), "/tmp".into());
+	let mut term = Term::new(cols, 2, Theme::from_kind(ThemeKind::Arara), "/tmp".into());
 	Parser::new().advance(&mut term, bytes);
 	term.grid.assert_extents();
 	term
@@ -335,7 +335,7 @@ fn a_wrapped_wide_character_uses_both_cells_of_the_next_row() {
 fn single_line_scrolls_inside_a_region_keep_its_rows_in_order() {
 	// A region narrower than the screen rotates its rows instead of moving
 	// the ring's first row.
-	let mut t = Term::new(4, 4, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut t = Term::new(4, 4, Theme::from_kind(ThemeKind::Arara), "/".into());
 	Parser::new().advance(&mut t, b"top\x1b[4;1Hbot\x1b[2;3r\x1b[3;1H");
 	for n in 0..200 {
 		Parser::new().advance(&mut t, format!("\r\n{n:03}").as_bytes());

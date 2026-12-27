@@ -1,13 +1,13 @@
 # Protocols and compatibility
 
-What Poopterm understands beyond the basics, and where it stops. Every
+What Arara understands beyond the basics, and where it stops. Every
 sequence follows its specification, including queries and replies; unknown
 or unsupported sequences are ignored silently, never echoed. Everything a
 program can make the terminal store has an explicit limit.
 
 ## Compatibility
 
-Poopterm is an opinionated xterm. It implements the control sequences in
+Arara is an opinionated xterm. It implements the control sequences in
 xterm's [ctlseqs](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html),
 with their queries and replies: the VT100 to VT525 controls xterm
 emulates (margins, rectangles, character sets, soft fonts, the status
@@ -17,12 +17,12 @@ rendition stacks, XTVERSION and its other reports). The few it leaves out
 on purpose are listed, with their reasons, under
 [Deliberately unsupported](#deliberately-unsupported); the modern
 protocols below come on top. Where xterm leaves a choice to its
-resources, Poopterm makes one and says so: the stream is always UTF-8,
+resources, Arara makes one and says so: the stream is always UTF-8,
 widths follow Unicode rather than East Asian conventions, the bell is a
 mark on the tab rather than a sound, and programs cannot move or resize
 the window, read the clipboard unasked, or write files.
 Nerd Font icon glyphs are not bundled, but you can select a Nerd Font Mono file
-with `font_path` or `POOPTERM_FONT`.
+with `font_path` or `ARARA_FONT`.
 
 ## Modern terminal protocols
 
@@ -40,7 +40,7 @@ with `font_path` or `POOPTERM_FONT`.
   dark default background or `; 2 n` for a light one. With `CSI ? 2031 h`
   set, the same report is sent when a theme change crosses between the two
   (`CSI ? 2031 l` stops it); setting the mode does not report by itself.
-- **In-band resizes:** with `CSI ? 2048 h`, Poopterm sends
+- **In-band resizes:** with `CSI ? 2048 h`, Arara sends
   `CSI 48 ; rows ; cols ; pixel-height ; pixel-width t` when the mode is set
   and after every resize; `CSI ? 2048 $ p` reports the mode. This gives
   programs on serial lines and Windows the size without `SIGWINCH`.
@@ -75,9 +75,9 @@ with `font_path` or `POOPTERM_FONT`.
   click in the line being edited moves the cursor with arrow keys; with kitty's
   `click_events=1` (screen rows) or `2` (rows from the prompt line above), clicks
   in the prompt reach the shell as SGR mouse reports instead, as fish 4 asks.
-  kitty's `cmdline=` and `cmdline_url=` on `C` name the running command. Poopterm
+  kitty's `cmdline=` and `cmdline_url=` on `C` name the running command. Arara
   retains the latest 256 markers and shows the running command or exit status
-  in the status bar. Poopterm's own hooks for zsh, bash, fish, nushell and
+  in the status bar. Arara's own hooks for zsh, bash, fish, nushell and
   PowerShell load automatically (see [Shell integration](configuration.md#shell-integration)). The hooks also emit
   OSC 7 so BSD shells can report their working directory. Bash 4.4 or later
   reports the running command from its history, so commands history skips
@@ -107,14 +107,14 @@ with `font_path` or `POOPTERM_FONT`.
   - tab colors (OSC 6;1;bg) and OSC 21337 session status: an indicator
     dot and a colored status after the tab title.
 
-  Commands that need features Poopterm lacks (profiles, the Touch Bar,
+  Commands that need features Arara lacks (profiles, the Touch Bar,
   annotations, blocks, buttons, custom sequences) or the user's
   confirmation (background image files, `OpenURL`) are ignored.
 - **Clipboard:** OSC 52 writes the clipboard (`c`, `s`, `s0`) and the
   primary selection (`p`) up to 1 MiB; kitty's OSC 5522 adds chunked writes
   in any MIME type, up to 64 MiB. Ordinary read requests are refused, so
   programs cannot read clipboard contents without consent; the only read
-  Poopterm answers is the one-time, paste-scoped read described under
+  Arara answers is the one-time, paste-scoped read described under
   **Paste events**.
 - **Colors:** every xterm and kitty color sequence, with queries: OSC 4,
   5/6, 10–19 and their resets, kitty's OSC 21, and the color stack
@@ -126,7 +126,7 @@ with `font_path` or `POOPTERM_FONT`.
   `CIEXYZ:`, `CIEuvY:`, `CIExyY:`, `CIELab:` and `CIELuv:`, converted to
   sRGB under a D65 white point (TekHVC is not supported). iTerm2's
   `SetColors` also accepts palette indices (`i:N`, 0–255) and an `@alpha`
-  suffix, which is ignored because Poopterm's colors are opaque.
+  suffix, which is ignored because Arara's colors are opaque.
 - **Notifications:** OSC 9, OSC 777 and kitty's OSC 99 (with buttons,
   icons, closing and activation reports) become desktop notifications,
   through D-Bus on Linux and FreeBSD and `osascript` on macOS, rate limited
@@ -291,7 +291,7 @@ with `font_path` or `POOPTERM_FONT`.
   host-writable; DECSASD (`CSI Ps $ }`) sends output to the main display
   (0) or the status line (1), which only a host-writable line accepts.
   Below level 3 (VT300) both are ignored, and other values change
-  nothing. Poopterm draws the text in its own status bar, in place of the
+  nothing. Arara draws the text in its own status bar, in place of the
   directory (a link under the pointer still wins), without renditions;
   the indicator type leaves the bar as it is. On the status line, text
   goes in at the cursor's column and stops at the last one (no wrap);
@@ -310,7 +310,7 @@ with `font_path` or `POOPTERM_FONT`.
 - **Queries:** DECRQSS (`DCS $ q`) reports SGR, margins, cursor style,
   conformance level, page size, DECSACE, the status line's type and
   display (DECSSDT, DECSASD) and the XTFMTKEYS/XTQMODKEYS key options;
-  XTGETTCAP (`DCS + q`) answers from poopterm's terminfo entry;
+  XTGETTCAP (`DCS + q`) answers from Arara's terminfo entry;
   XTWINOPS reports sizes in cells and pixels (`CSI 14/16/18/19 t`),
   XTSMGRAPHICS (`CSI ? Pi ; Pa ; Pv S`) reports the Sixel color-register
   count (1) and geometry (2) and refuses changes, and XTQALLOWED (OSC 60)
@@ -439,9 +439,9 @@ These are recognized or ignored rather than half-implemented:
   (`CSI Ps * |`), like the XTWINOPS resizes below; DECRQSS reports the
   current size for both.
 - **X resources and properties:** OSC 3, XTGETXRES (below) and XTSETTCAP
-  (`DCS + p`). XTGETTCAP answers from poopterm's terminfo entry.
+  (`DCS + p`). XTGETTCAP answers from Arara's terminfo entry.
 - **Function-key emulations:** termcap, Sun, HP, SCO, legacy and VT220
-  keyboards (`?1050`–`?1053`, `?1060`, `?1061`). Keys follow poopterm's
+  keyboards (`?1050`–`?1053`, `?1060`, `?1061`). Keys follow Arara's
   terminfo entry, the key modifier options and the kitty protocol.
 - **Interface resources:** the rxvt toolbar and scrollbar (`?10`,
   `?30`), fastScroll (`?1014`), the blinking-cursor resource read-backs
@@ -473,14 +473,14 @@ These are recognized or ignored rather than half-implemented:
   unknown field and is answered as kitty's specification requires:
   `OSC 21 ; unknown=<base64 of the text> ST`, never the text itself.
 - **XTGETXRES (`DCS + Q`)** is ignored: it reads xterm's X resources, which
-  Poopterm does not have, so every name would be answered as invalid.
+  Arara does not have, so every name would be answered as invalid.
 - **tmux and screen passthrough (`DCS tmux; … ST`):** the wrapper means
   nothing here, since no multiplexer sits between the program and
-  Poopterm. The doubled `ESC` inside it ends the DCS, as the DEC parser's
+  Arara. The doubled `ESC` inside it ends the DCS, as the DEC parser's
   state machine requires (vte agrees), so the wrapped sequence runs as if
   the program had sent it directly.
 - **Kitty file transfer (OSC 5113)** is ignored: copying files through the
-  terminal needs a consent prompt and file picker that Poopterm does not
+  terminal needs a consent prompt and file picker that Arara does not
   have, and the protocol gives programs no safe default without one.
 - **Program-controlled window geometry:** XTWINOPS requests to move,
   resize, raise, lower, iconify or maximize the window are ignored, and so

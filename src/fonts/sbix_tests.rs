@@ -455,11 +455,11 @@ fn a_face_with_both_tables_prefers_cbdt() {
 
 /// An sbix copy of Noto Color Emoji written by another tool (fontTools:
 /// the same PNGs, origins from the CBDT metrics) draws every emoji exactly
-/// as the CBDT original does. Set `POOPTERM_SBIX_FONT` to its path.
+/// as the CBDT original does. Set `ARARA_SBIX_FONT` to its path.
 #[test]
 fn an_sbix_copy_of_noto_color_emoji_draws_what_its_cbdt_draws() {
 	let (Ok(path), Ok(original)) = (
-		std::env::var("POOPTERM_SBIX_FONT"),
+		std::env::var("ARARA_SBIX_FONT"),
 		std::fs::read("/usr/share/fonts/noto/NotoColorEmoji.ttf"),
 	) else {
 		return;

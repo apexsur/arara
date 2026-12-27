@@ -255,7 +255,7 @@ mod tests {
 
 	#[test]
 	fn files_are_read_with_offset_and_size_and_kept() {
-		let path = temp_file("poopterm-kitty-file", b"0123456789");
+		let path = temp_file("arara-kitty-file", b"0123456789");
 		let name = path.to_str().unwrap().as_bytes().to_vec();
 		assert_eq!(load(&command("t=f"), name.clone()).unwrap(), b"0123456789");
 		assert_eq!(load(&command("t=f,O=2,S=3"), name.clone()).unwrap(), b"234");
@@ -281,7 +281,7 @@ mod tests {
 		assert_eq!(load(&command("t=t"), name).unwrap(), b"pixels");
 		assert!(!path.exists());
 		// Without the marker a file is only read, as `t=f` would.
-		let unmarked = temp_file("poopterm-unmarked", b"pixels");
+		let unmarked = temp_file("arara-unmarked", b"pixels");
 		let name = unmarked.to_str().unwrap().as_bytes().to_vec();
 		assert_eq!(load(&command("t=t"), name).unwrap(), b"pixels");
 		assert!(unmarked.exists());
@@ -305,7 +305,7 @@ mod tests {
 	#[cfg(unix)]
 	#[test]
 	fn shared_memory_is_read_and_unlinked() {
-		let name = format!("/poopterm-kitty-{}", std::process::id());
+		let name = format!("/arara-kitty-{}", std::process::id());
 		shared_memory(&name, b"shared");
 		assert_eq!(
 			load(&command("t=s,S=4"), name.clone().into_bytes()).unwrap(),
@@ -317,7 +317,7 @@ mod tests {
 	#[cfg(unix)]
 	#[test]
 	fn shared_memory_names_never_reach_other_directories() {
-		let file = temp_file("poopterm-kitty-not-shared", b"pixels");
+		let file = temp_file("arara-kitty-not-shared", b"pixels");
 		for name in [
 			format!("..{}", file.display()),
 			format!("/..{}", file.display()),
@@ -335,7 +335,7 @@ mod tests {
 	#[cfg(target_os = "linux")]
 	#[test]
 	fn a_fifo_among_shared_memory_does_not_hang_the_terminal() {
-		let name = format!("poopterm-kitty-fifo-{}", std::process::id());
+		let name = format!("arara-kitty-fifo-{}", std::process::id());
 		let path = format!("/dev/shm/{name}");
 		let made = std::process::Command::new("mkfifo").arg(&path).status();
 		assert!(made.unwrap().success());
@@ -351,7 +351,7 @@ mod tests {
 	#[cfg(unix)]
 	#[test]
 	fn shared_memory_is_read_from_an_offset() {
-		let name = format!("/poopterm-kitty-offset-{}", std::process::id());
+		let name = format!("/arara-kitty-offset-{}", std::process::id());
 		for (keys, expected) in [
 			("t=s,O=2,S=3", &b"are"[..]),
 			("t=s,O=4,S=2", b"ed"),
@@ -373,7 +373,7 @@ mod tests {
 	#[cfg(all(unix, not(target_os = "macos")))]
 	#[test]
 	fn shared_memory_reads_stop_at_its_end() {
-		let name = format!("/poopterm-kitty-empty-{}", std::process::id());
+		let name = format!("/arara-kitty-empty-{}", std::process::id());
 		shared_memory(&name, b"");
 		assert_eq!(
 			load(&command("t=s"), name.clone().into_bytes()).unwrap(),
@@ -396,7 +396,7 @@ mod tests {
 	#[cfg(target_os = "linux")]
 	#[test]
 	fn shared_memory_names_may_leave_out_the_slash_on_linux() {
-		let name = format!("poopterm-kitty-bare-{}", std::process::id());
+		let name = format!("arara-kitty-bare-{}", std::process::id());
 		let slashed = format!("/{name}");
 		shared_memory(&slashed, b"bare");
 		assert_eq!(
@@ -419,10 +419,10 @@ mod tests {
 	fn shared_memory_names_are_passed_on_as_sent() {
 		// A NUL cannot be; which other names are valid is up to the system.
 		assert_eq!(
-			code(load(&command("t=s"), b"/poopterm\0kitty".to_vec())),
+			code(load(&command("t=s"), b"/arara\0kitty".to_vec())),
 			"EINVAL"
 		);
-		assert!(load(&command("t=s"), b"/poopterm-\xff".to_vec()).is_err());
+		assert!(load(&command("t=s"), b"/arara-\xff".to_vec()).is_err());
 		assert!(load(&command("t=s"), Vec::new()).is_err());
 	}
 
@@ -438,7 +438,7 @@ mod tests {
 	#[cfg(unix)]
 	#[test]
 	fn shared_memory_too_large_to_transfer_is_refused_and_still_unlinked() {
-		let name = format!("/poopterm-kitty-large-{}", std::process::id());
+		let name = format!("/arara-kitty-large-{}", std::process::id());
 		sparse_shared_memory(&name, MAX_TRANSFER + 1);
 		assert_eq!(
 			code(load(&command("t=s"), name.clone().into_bytes())),
@@ -504,7 +504,7 @@ mod tests {
 
 	#[test]
 	fn file_ranges_are_clamped_and_oversized_ones_refused() {
-		let path = sparse_file("poopterm-kitty-range", MAX_TRANSFER + 1);
+		let path = sparse_file("arara-kitty-range", MAX_TRANSFER + 1);
 		let name = path.to_str().unwrap().as_bytes().to_vec();
 		assert_eq!(code(load(&command("t=f"), name.clone())), "EFBIG");
 		assert_eq!(
@@ -587,7 +587,7 @@ mod tests {
 	#[test]
 	fn the_marker_counts_anywhere_in_the_path_below_a_temporary_directory() {
 		// nix-shell and many programs give their children a TMPDIR of their own.
-		let plain = directory(&std::env::temp_dir(), "poopterm-kitty-plain");
+		let plain = directory(&std::env::temp_dir(), "arara-kitty-plain");
 		assert!(deleted(&plain.join("tty-graphics-protocol-1.png")));
 		assert!(!deleted(&plain.join("image.png")));
 		let marked = directory(&plain, "tty-graphics-protocol");
@@ -598,7 +598,7 @@ mod tests {
 
 	#[test]
 	fn marked_files_outside_temporary_directories_are_kept() {
-		let base = directory(&std::env::temp_dir(), "poopterm-kitty-places")
+		let base = directory(&std::env::temp_dir(), "arara-kitty-places")
 			.canonicalize()
 			.unwrap();
 		let (temporary, other) = (directory(&base, "a"), directory(&base, "b"));
@@ -623,7 +623,7 @@ mod tests {
 	fn a_link_in_a_temporary_directory_does_not_reach_files_elsewhere() {
 		let here = std::env::current_dir().unwrap().join("target");
 		std::fs::create_dir_all(&here).unwrap();
-		let outside = directory(&here, "poopterm-kitty-linked");
+		let outside = directory(&here, "arara-kitty-linked");
 		let kept = outside.join("image.png");
 		std::fs::write(&kept, b"pixels").unwrap();
 		let link =
@@ -641,7 +641,7 @@ mod tests {
 	fn files_in_a_directory_others_can_change_are_kept() {
 		// Whoever can write there could swap a link in between our check and
 		// the deletion, and have us delete a file of ours elsewhere.
-		let shared = directory(&std::env::temp_dir(), "poopterm-kitty-shared");
+		let shared = directory(&std::env::temp_dir(), "arara-kitty-shared");
 		let inner = directory(&shared, "inner");
 		let file = inner.join("tty-graphics-protocol.png");
 		for mode in [0o777, 0o770, 0o702] {
@@ -662,8 +662,7 @@ mod tests {
 				"{payload:?}"
 			);
 		}
-		let missing =
-			std::env::temp_dir().join(format!("poopterm-kitty-missing-{}", std::process::id()));
+		let missing = std::env::temp_dir().join(format!("arara-kitty-missing-{}", std::process::id()));
 		assert_eq!(
 			code(load(
 				&command("t=f"),
@@ -690,7 +689,7 @@ mod tests {
 		for path in [
 			r"\\server\share\image.png",
 			r"\\?\C:\image.png",
-			r"\\.\pipe\poopterm",
+			r"\\.\pipe\arara",
 			r"C:\dir\NUL",
 		] {
 			let error = load(&command("t=f"), path.as_bytes().to_vec()).unwrap_err();
@@ -707,7 +706,7 @@ mod tests {
 	#[test]
 	fn shared_memory_transfers_are_unavailable() {
 		for keys in ["t=s", "t=s,O=1,S=2"] {
-			let error = load(&command(keys), b"/poopterm".to_vec()).unwrap_err();
+			let error = load(&command(keys), b"/arara".to_vec()).unwrap_err();
 			assert_eq!(error.code, "EINVAL", "{keys}");
 			assert!(
 				error.message.contains("not available"),

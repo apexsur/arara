@@ -67,7 +67,7 @@ fn the_active_tab_takes_the_terminals_own_background() {
 
 #[test]
 fn the_hairline_follows_the_rule_for_each_kind_of_theme() {
-	let dark = Theme::from_kind(ThemeKind::Poop);
+	let dark = Theme::from_kind(ThemeKind::Arara);
 	let light = Theme::from_kind(ThemeKind::CatppuccinLatte);
 	let hairline = |theme: &Theme| chrome_colors(theme).hairline;
 	assert_eq!(hairline(&dark), blend(dark.bg, dark.fg, percent(12)));
@@ -183,8 +183,8 @@ fn pane_dividers_take_the_hairline_alone() {
 			theme.kind
 		);
 	}
-	// Poop's caramel rim was too loud between panes.
-	let poop = Theme::from_kind(ThemeKind::Poop);
-	assert_ne!(hairline(&poop), poop.border);
-	assert!(ratio(hairline(&poop), poop.bg) < ratio(poop.border, poop.bg));
+	// Arara's caramel rim was too loud between panes.
+	let arara = Theme::from_kind(ThemeKind::Arara);
+	assert_ne!(hairline(&arara), arara.border);
+	assert!(ratio(hairline(&arara), arara.bg) < ratio(arara.border, arara.bg));
 }

@@ -88,10 +88,10 @@ impl Shell {
 		let mut env = BTreeMap::new();
 		env.insert("HOME".to_owned(), home.display().to_string());
 		env.insert("TERM".to_owned(), "xterm-256color".to_owned());
-		env.insert("SHELL".to_owned(), "poopsh".to_owned());
+		env.insert("SHELL".to_owned(), "ararash".to_owned());
 		// What the desktop app's shells are told, and who they run for.
 		env.insert("COLORTERM".to_owned(), "truecolor".to_owned());
-		env.insert("TERM_PROGRAM".to_owned(), "poopterm".to_owned());
+		env.insert("TERM_PROGRAM".to_owned(), "arara".to_owned());
 		let version = env!("CARGO_PKG_VERSION").to_owned();
 		env.insert("TERM_PROGRAM_VERSION".to_owned(), version);
 		for (key, value) in ONE_PROGRAM_AT_A_TIME {
@@ -131,7 +131,7 @@ impl Shell {
 	pub(crate) fn run(&mut self, line: &str) -> Ran {
 		let mut ran = Ran::default();
 		let Some(commands) = segments(line) else {
-			ran.output.extend(b"poopsh: unfinished quote\n");
+			ran.output.extend(b"ararash: unfinished quote\n");
 			self.status = 2;
 			return ran;
 		};
@@ -181,7 +181,7 @@ impl Shell {
 	/// prints to the terminal. Its status is the last stage's.
 	fn segment(&mut self, command: &str, ran: &mut Ran) -> i32 {
 		let Some(words) = split(command, self) else {
-			ran.output.extend(b"poopsh: unfinished quote\n");
+			ran.output.extend(b"ararash: unfinished quote\n");
 			return 2;
 		};
 		let stages = match pipeline::stages(words) {
@@ -190,7 +190,7 @@ impl Shell {
 			Err(message) => {
 				ran
 					.output
-					.extend(format!("poopsh: {message}\n").into_bytes());
+					.extend(format!("ararash: {message}\n").into_bytes());
 				return 2;
 			}
 		};
@@ -199,7 +199,7 @@ impl Shell {
 			let failed = |ran: &mut Ran, file: &str, error: std::io::Error| {
 				ran
 					.output
-					.extend(format!("poopsh: {file}: {error}\n").into_bytes());
+					.extend(format!("ararash: {file}: {error}\n").into_bytes());
 			};
 			let input = match &stage.input {
 				Some(file) => match fs::read(self.path(file)) {
@@ -429,9 +429,9 @@ impl Shell {
 		else {
 			ran
 				.output
-				.extend(format!("poopsh: {name}: command not found\n").into_bytes());
+				.extend(format!("ararash: {name}: command not found\n").into_bytes());
 			if crate::pkg::command::installable(&crate::pkg::root(&self.support), name) {
-				let hint = format!("poopsh: `pkg install {name}` adds it\n");
+				let hint = format!("ararash: `pkg install {name}` adds it\n");
 				ran.output.extend(hint.into_bytes());
 			}
 			return 127;
@@ -454,7 +454,7 @@ impl Shell {
 			Err(error) => {
 				ran
 					.errors
-					.extend(format!("poopsh: {name}: {error}\n").into_bytes());
+					.extend(format!("ararash: {name}: {error}\n").into_bytes());
 				126
 			}
 		}

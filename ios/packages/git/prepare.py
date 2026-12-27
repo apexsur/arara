@@ -1,4 +1,4 @@
-"""Prepares git's sources for Poopterm's build, in place of its Makefile:
+"""Prepares git's sources for Arara's build, in place of its Makefile:
 writes the headers git's generate-*.sh scripts make (command-list.h,
 config-list.h, hook-list.h) into a build directory, from the same inputs and
 in the same formats, and lists the C sources of the git program as the

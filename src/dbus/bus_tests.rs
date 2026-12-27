@@ -22,15 +22,15 @@ fn connections_call_each_other_and_receive_signals() {
 		"org.freedesktop.DBus",
 		"RequestName",
 	);
-	request.body = vec![Value::Str("org.poopterm.Test".into()), Value::U32(0)];
+	request.body = vec![Value::Str("org.arara.Test".into()), Value::U32(0)];
 	assert_eq!(server.call(request).unwrap().body, [Value::U32(1)]);
 	client
-		.add_match("type='signal',interface='org.poopterm.Test'")
+		.add_match("type='signal',interface='org.arara.Test'")
 		.unwrap();
 
 	let (mut server_tx, mut server_rx) = server.split();
 	let (mut client_tx, mut client_rx) = client.split();
-	let mut ping = Message::method_call("org.poopterm.Test", "/test", "org.poopterm.Test", "Ping");
+	let mut ping = Message::method_call("org.arara.Test", "/test", "org.arara.Test", "Ping");
 	let entry = Value::DictEntry(
 		Box::new(Value::Str("urgency".into())),
 		Box::new(Value::Variant(Box::new(Value::Byte(2)))),
@@ -54,7 +54,7 @@ fn connections_call_each_other_and_receive_signals() {
 	reply.reply_serial = Some(call.serial);
 	reply.body = vec![Value::U32(42)];
 	server_tx.send(reply).unwrap();
-	let mut signal = Message::method_call("", "/test", "org.poopterm.Test", "Pinged");
+	let mut signal = Message::method_call("", "/test", "org.arara.Test", "Pinged");
 	(signal.kind, signal.destination) = (Kind::Signal, None);
 	signal.body = vec![Value::U32(42), Value::Str("default".into())];
 	server_tx.send(signal).unwrap();

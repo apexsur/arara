@@ -20,7 +20,7 @@ const CELL: (usize, usize) = (10, 20);
 const WINDOW: (usize, usize) = (420, 260);
 /// The theme's background, which cells showing it leave to the window.
 fn bg() -> u32 {
-	Theme::from_kind(ThemeKind::Poop).bg
+	Theme::from_kind(ThemeKind::Arara).bg
 }
 /// The grid area, 6 pixels in from the window padding.
 const AREA: Rect = Rect {
@@ -61,7 +61,7 @@ impl Tab {
 		let terms = (places.iter())
 			.map(|place| {
 				let (cols, rows) = place.grid;
-				let theme = Theme::from_kind(ThemeKind::Poop);
+				let theme = Theme::from_kind(ThemeKind::Arara);
 				(
 					place.id,
 					Term::new(cols, rows, theme, "/".into()),

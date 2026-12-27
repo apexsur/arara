@@ -159,7 +159,7 @@ mod tests {
 
 	#[test]
 	fn status_values_come_from_their_own_line() {
-		let status = "Name:\tpoopterm\nVmPeak:\t  900000 kB\nVmHWM:\t   81234 kB\nVmRSS:\t 70000 kB\n";
+		let status = "Name:\tarara\nVmPeak:\t  900000 kB\nVmHWM:\t   81234 kB\nVmRSS:\t 70000 kB\n";
 		assert_eq!(status_kib(status, "VmHWM"), Some(81234));
 		assert_eq!(status_kib(status, "VmRSS"), Some(70000));
 		assert_eq!(status_kib("Name:\tx\nVmRSS:\t1 kB\n", "VmHWM"), None);

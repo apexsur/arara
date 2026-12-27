@@ -1,11 +1,11 @@
-# CodeQL configuration for poopterm (used by .github/workflows/codeql.yml).
+# CodeQL configuration for arara (used by .github/workflows/codeql.yml).
 #
-# Poopterm is a desktop application: paths from $HOME, XDG variables, the
+# Arara is a desktop application: paths from $HOME, XDG variables, the
 # config file and the command line are chosen by the person running it and
 # are not an attack surface. Untrusted input is what programs write to the
 # terminal (escape sequences, kitty and iTerm2 file transfers, hyperlinks);
 # keep those findings visible.
-name: poopterm CodeQL config
+name: arara CodeQL config
 
 queries:
   - uses: security-extended

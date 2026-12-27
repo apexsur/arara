@@ -102,7 +102,7 @@ fn the_refusal_names_the_level_the_missing_features_and_the_way_out() {
 	]);
 	assert!(refused);
 	assert!(
-		message.starts_with("poopterm: this build needs an x86-64-v2 CPU"),
+		message.starts_with("arara: this build needs an x86-64-v2 CPU"),
 		"{message}"
 	);
 	assert!(message.contains("lacks SSE4.2, POPCNT."), "{message}");
@@ -158,7 +158,7 @@ fn a_core_2_is_told_exactly_what_it_lacks() {
 	assert!(refused);
 	assert_eq!(
 		message.lines().next().unwrap(),
-		"poopterm: this build needs an x86-64-v2 CPU (from about 2009 on), \
+		"arara: this build needs an x86-64-v2 CPU (from about 2009 on), \
 		 and this one lacks SSE4.1, SSE4.2, POPCNT."
 	);
 }

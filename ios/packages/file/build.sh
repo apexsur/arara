@@ -1,6 +1,6 @@
 #!/bin/sh
-# Builds file (https://www.darwinsys.com/file/, BSD-2-Clause) as a
-# Poopterm command library: its sources as they come, with the
+# Builds file (https://www.darwinsys.com/file/, BSD-2-Clause) as an
+# Arara command library: its sources as they come, with the
 # hand-written config.h of this directory, and its magic database,
 # compiled by a copy of file built for this Mac, in share/file, where the
 # shell's MAGIC points.

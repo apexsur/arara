@@ -9,7 +9,7 @@ use crate::{
 
 /// A terminal with its main cursor hidden, so only extra cursors damage.
 fn screen(cols: usize, rows: usize) -> (Term, Parser) {
-	let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Arara), "/".into());
 	let mut parser = Parser::new();
 	parser.advance(&mut term, b"\x1b[?25l");
 	(term, parser)

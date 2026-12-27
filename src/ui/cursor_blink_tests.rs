@@ -97,7 +97,7 @@ fn frame_after(bytes: &str, reduce_motion: bool) -> Frame {
 	let mut term = crate::term::Term::new(
 		6,
 		2,
-		crate::theme::Theme::from_kind(crate::theme::ThemeKind::Poop),
+		crate::theme::Theme::from_kind(crate::theme::ThemeKind::Arara),
 		"/".into(),
 	);
 	term.reduce_motion = reduce_motion;

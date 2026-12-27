@@ -1,20 +1,20 @@
-Poopterm {version} "{codename}"
+Arara {version} "{codename}"
 A terminal emulator with its own GPU and software renderers, font engine
 and escape-sequence parser.
 
 USAGE
-  poopterm	Open a window running your login shell.
-  poopterm OPTION	Do what OPTION says instead, then exit.
+  ara	Open a window running your login shell.
+  ara OPTION	Do what OPTION says instead, then exit.
 
 OPTIONS
   -h, --help	Show this help.
   -V, --version	Print the version number.
       --app-id NAME	Open the window with this Wayland app id and
-	X11 class instead of poopterm, so compositor
+	X11 class instead of arara, so compositor
 	rules can single it out, as for a dropdown.
-      --print-terminfo [small]	Print Poopterm's terminfo entry, which tells
+      --print-terminfo [small]	Print Arara's terminfo entry, which tells
 	programs what it can draw. Shells get
-	TERM=xterm-poopterm once it is installed for
+	TERM=xterm-arara once it is installed for
 	every user, and xterm-256color until then.
 	The full entry needs ncurses 6.1; print the
 	small one for macOS's tic, which answers
@@ -23,7 +23,7 @@ OPTIONS
 	Print the hooks for zsh, bash, fish, nu or
 	powershell that mark prompts and commands
 	(OSC 133) and report the working directory
-	(OSC 7). Poopterm loads them by itself; print
+	(OSC 7). Arara loads them by itself; print
 	them to add them by hand.
       --benchmark [OPTIONS]	Feed real-world output to the parser and the
 	renderer, through a PTY, or to the terminal
@@ -54,31 +54,31 @@ BENCHMARK OPTIONS
       --markdown	Print the results as a Markdown table.
 
 ENVIRONMENT
-  POOPTERM_CONFIG	The config file to use instead of
+  ARARA_CONFIG	The config file to use instead of
 	{config}
-  POOPTERM_THEME	A theme for this run, such as nord or
+  ARARA_THEME	A theme for this run, such as nord or
 	catppuccin-latte, over the one in config.toml.
-  POOPTERM_RENDERER	auto, gpu or software for this run.
-  POOPTERM_FONT	A font file for this run, over font_path and
+  ARARA_RENDERER	auto, gpu or software for this run.
+  ARARA_FONT	A font file for this run, over font_path and
 	font_family in config.toml.
-  POOPTERM_FULL_REDRAW	When set, redraw the whole window every frame,
+  ARARA_FULL_REDRAW	When set, redraw the whole window every frame,
 	to rule out partial-redraw bugs.
-  POOPTERM_FRAME_STATS	A file to write frame timings to, as JSON.
+  ARARA_FRAME_STATS	A file to write frame timings to, as JSON.
   NO_COLOR	When set, print this help without color.
 
 EXAMPLES
   # Install the terminfo entry for every user
-  `poopterm --print-terminfo | sudo tic -x -`
+  `ara --print-terminfo | sudo tic -x -`
   # The same with macOS's own tic
-  `poopterm --print-terminfo small | sudo /usr/bin/tic -x -`
+  `ara --print-terminfo small | sudo /usr/bin/tic -x -`
   # Add the shell hooks to zsh by hand
-  `poopterm --print-shell-integration zsh >> ~/.zshrc`
+  `ara --print-shell-integration zsh >> ~/.zshrc`
   # Benchmark two workloads in a bigger terminal
-  `poopterm --benchmark --only log,tui --size 200x50`
+  `ara --benchmark --only log,tui --size 200x50`
   # Try the software renderer once
-  `POOPTERM_RENDERER=software poopterm`
+  `ARARA_RENDERER=software ara`
   # A window that compositor rules match by its app id
-  `poopterm --app-id dropdown`
+  `ara --app-id dropdown`
 
 Fonts, themes, shortcuts and the rest live in Settings.
-Documentation: https://github.com/poopware-laboratories/poopterm/tree/main/docs
+Documentation: https://github.com/apexsur/arara/tree/main/docs

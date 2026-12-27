@@ -1,5 +1,5 @@
 //! Which theme shows: the environment's, then the one configured for the
-//! desktop's appearance, then `theme`, then Poop's own.
+//! desktop's appearance, then `theme`, then Arara's own.
 use crate::{
 	theme::ThemeKind,
 	theme_follow::{Appearance, Choices, chosen, of_window},
@@ -65,10 +65,10 @@ fn names_that_are_no_theme_are_passed_over() {
 		light: Some("z"),
 		dark: Some("w"),
 	};
-	assert_eq!(chosen(all_wrong, Some(Appearance::Dark)), ThemeKind::Poop);
+	assert_eq!(chosen(all_wrong, Some(Appearance::Dark)), ThemeKind::Arara);
 	assert_eq!(
 		chosen(Choices::default(), Some(Appearance::Light)),
-		ThemeKind::Poop
+		ThemeKind::Arara
 	);
 }
 
@@ -108,7 +108,7 @@ fn reference(choices: Choices, appearance: Option<Appearance>) -> ThemeKind {
 			return kind;
 		}
 	}
-	ThemeKind::Poop
+	ThemeKind::Arara
 }
 
 #[test]
@@ -148,7 +148,7 @@ fn every_combination_of_missing_wrong_and_right_names_follows_the_order() {
 		ThemeKind::Nord,
 		ThemeKind::RosePineDawn,
 		ThemeKind::AmoledBlack,
-		ThemeKind::Poop,
+		ThemeKind::Arara,
 	];
 	assert_eq!(seen.len(), expected.len(), "{seen:?}");
 	assert!(expected.iter().all(|kind| seen.contains(kind)), "{seen:?}");
@@ -192,7 +192,7 @@ fn without_an_appearance_or_with_the_environment_set_the_old_rules_hold() {
 	);
 	assert_eq!(
 		Theme::from_config("", None, Some(Appearance::Dark)).kind,
-		ThemeKind::Poop
+		ThemeKind::Arara
 	);
 	// A config written before theme_light and theme_dark existed is read as before.
 	let old = "theme = \"gruvbox-dark\"\n";

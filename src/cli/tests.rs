@@ -23,7 +23,7 @@ fn plain(text: &str) -> String {
 #[test]
 fn color_needs_a_terminal_and_no_no_color_or_dumb_term() {
 	let set = |value: &str| Some(OsString::from(value));
-	assert!(wants_color(true, None, set("xterm-poopterm")));
+	assert!(wants_color(true, None, set("xterm-arara")));
 	assert!(wants_color(true, None, None));
 	assert!(!wants_color(false, None, set("xterm-256color")), "piped");
 	assert!(!wants_color(true, set("1"), None), "NO_COLOR=1");
@@ -128,7 +128,7 @@ fn shell_integration_without_a_shell_says_which_and_shows_how() {
 	assert_eq!(
 		plain_error(&message),
 		"error: --print-shell-integration needs a shell: zsh, bash, fish, nu or powershell\n  \
-		 For example: poopterm --print-shell-integration zsh >> ~/.zshrc\n"
+		 For example: ara --print-shell-integration zsh >> ~/.zshrc\n"
 	);
 }
 
@@ -142,7 +142,7 @@ fn an_unknown_option_suggests_the_one_meant() {
 		parse(args(&["--hepl"])),
 		Err(
 			"unknown option --hepl\nDid you mean `--help`?\n\
-		     Run `poopterm --help` to see every option."
+		     Run `ara --help` to see every option."
 				.into()
 		)
 	);
@@ -157,11 +157,11 @@ fn an_unknown_option_suggests_the_one_meant() {
 fn an_option_like_nothing_known_only_points_at_the_help() {
 	assert_eq!(
 		parse(args(&["--frobnicate"])),
-		Err("unknown option --frobnicate\nRun `poopterm --help` to see every option.".into())
+		Err("unknown option --frobnicate\nRun `ara --help` to see every option.".into())
 	);
 	assert_eq!(
 		parse(args(&[""])).unwrap_err(),
-		"unknown option \nRun `poopterm --help` to see every option."
+		"unknown option \nRun `ara --help` to see every option."
 	);
 }
 
@@ -207,15 +207,29 @@ fn edit_distance_counts_insertions_deletions_and_substitutions() {
 
 #[test]
 fn version_is_exactly_what_the_packages_check() {
-	// Formula/poopterm.rb, PKGBUILD and scripts/package-*.sh compare it.
+	// Formula/arara.rb, PKGBUILD and scripts/package-*.sh compare it.
 	assert_eq!(
 		version(Paint(false)),
-		format!("poopterm {}", env!("CARGO_PKG_VERSION"))
+		format!("arara {}", env!("CARGO_PKG_VERSION"))
 	);
 	assert_eq!(
 		version(Paint(true)),
-		format!("{ESC}1;34mpoopterm{ESC}0m {}", env!("CARGO_PKG_VERSION"))
+		format!("{ESC}1;34marara{ESC}0m {}", env!("CARGO_PKG_VERSION"))
 	);
+}
+
+/// The project is Arara and its command `ara`: `arara` runs TeX Live's.
+#[test]
+fn the_help_tells_people_to_run_ara() {
+	let help = help(Paint(false));
+	for line in help.lines().map(str::trim) {
+		assert!(!line.starts_with("arara"), "{line}");
+		assert!(!line.contains("arara --"), "{line}");
+		assert!(!line.ends_with(" arara"), "{line}");
+	}
+	assert!(help.contains("\n  ara "), "{help}");
+	assert!(help.contains("\n  ara OPTION "));
+	assert!(help.contains("ARARA_RENDERER=software ara\n"));
 }
 
 #[test]
@@ -258,7 +272,7 @@ fn rows_are_measured_in_characters_not_bytes() {
 
 #[test]
 fn plain_text_drops_the_markup() {
-	assert_eq!(plain("Run `poopterm` now"), "Run poopterm now\n");
+	assert_eq!(plain("Run `arara` now"), "Run arara now\n");
 	assert_eq!(plain("  # a note"), "  # a note\n");
 	assert_eq!(plain("USAGE"), "USAGE\n");
 	assert_eq!(plain(""), "");
@@ -276,16 +290,14 @@ fn color_marks_options_values_variables_and_commands() {
 			 {ESC}35mN{ESC}0m{pad}See {ESC}32mx{ESC}0m.\n"
 		)
 	);
-	let row = render("Title\n  POOPTERM_FONT\tA font.", Paint(true));
+	let row = render("Title\n  ARARA_FONT\tA font.", Paint(true));
 	assert!(
-		row.contains(&format!("  {ESC}1;36mPOOPTERM_FONT{ESC}0m ")),
+		row.contains(&format!("  {ESC}1;36mARARA_FONT{ESC}0m ")),
 		"{row:?}"
 	);
-	let row = render("Title\n  poopterm OPTION\tRun.", Paint(true));
+	let row = render("Title\n  ara OPTION\tRun.", Paint(true));
 	assert!(
-		row.contains(&format!(
-			"  {ESC}1;34mpoopterm{ESC}0m {ESC}35mOPTION{ESC}0m "
-		)),
+		row.contains(&format!("  {ESC}1;34mara{ESC}0m {ESC}35mOPTION{ESC}0m ")),
 		"{row:?}"
 	);
 }
@@ -314,15 +326,15 @@ fn the_help_fills_in_the_release_and_the_config_path() {
 	assert_eq!(
 		first,
 		format!(
-			"Poopterm {} \"{}\"",
+			"Arara {} \"{}\"",
 			env!("CARGO_PKG_VERSION"),
-			env!("POOPTERM_CODENAME")
+			env!("ARARA_CODENAME")
 		)
 	);
 	let config = if cfg!(target_os = "macos") {
-		"~/Library/Application Support/poopterm/config.toml"
+		"~/Library/Application Support/arara/config.toml"
 	} else {
-		"~/.config/poopterm/config.toml"
+		"~/.config/arara/config.toml"
 	};
 	assert!(text.contains(&format!("\n{}{config}\n", " ".repeat(COLUMN))));
 	assert!(!text.contains('{'), "every placeholder is filled");
@@ -456,7 +468,7 @@ fn an_unknown_benchmark_option_suggests_the_one_meant() {
 	assert_eq!(
 		wrong.to_string(),
 		"unknown benchmark option --mbi\nDid you mean `--mib`?\n\
-		 Run `poopterm --help` to see every benchmark option."
+		 Run `ara --help` to see every benchmark option."
 	);
 	let wrong = crate::bench::options(args(&["--no-rendr"])).err().unwrap();
 	assert!(wrong.to_string().contains("`--no-render`"));
@@ -553,7 +565,7 @@ fn only_app_id_accepts_an_equals_sign() {
 		Err(
 			"unknown option --print-shell-integration=zsh\n\
 			Did you mean `--print-shell-integration`?\n\
-			Run `poopterm --help` to see every option."
+			Run `ara --help` to see every option."
 				.into()
 		)
 	);
@@ -565,11 +577,11 @@ fn a_terminfo_entry_is_checked_when_parsed() {
 	assert_eq!(
 		parse(args(&["--print-terminfo", "SMALL"])).unwrap_err(),
 		"unknown terminfo entry SMALL\nDid you mean `small`?\n\
-		 Run `poopterm --help` to see every terminfo entry."
+		 Run `ara --help` to see every terminfo entry."
 	);
 	assert_eq!(
 		parse(args(&["--print-terminfo", ""])).unwrap_err(),
-		"unknown terminfo entry \nRun `poopterm --help` to see every terminfo entry."
+		"unknown terminfo entry \nRun `ara --help` to see every terminfo entry."
 	);
 }
 

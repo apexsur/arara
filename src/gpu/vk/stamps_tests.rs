@@ -405,7 +405,7 @@ fn each_queue_familys_timestamp_bits_are_its_own_and_none_past_the_last() {
 	let mut driver = machine(&[gpu(Kind::Integrated, families)]);
 	driver.timestamp_bits = Some(36);
 	let entry = install(driver);
-	let instance = entry.create_instance(c"poopterm").unwrap();
+	let instance = entry.create_instance(c"arara").unwrap();
 	let physical = instance.physical_devices().unwrap()[0];
 	assert_eq!(instance.timestamp_bits(physical, 0), 36);
 	assert_eq!(instance.timestamp_bits(physical, 1), 36);

@@ -543,7 +543,7 @@ mod tests {
 	fn a_frame_numbers_its_lines_from_the_history_base() {
 		// A three-row terminal with a short scrollback evicts lines as it
 		// prints, so its frame's first row is not line 0.
-		let mut term = Term::new(10, 3, Theme::from_kind(ThemeKind::Poop), "/".into());
+		let mut term = Term::new(10, 3, Theme::from_kind(ThemeKind::Arara), "/".into());
 		term.scrollback_limit = 4;
 		let mut parser = Parser::new();
 		for line in 0..12 {

@@ -1,6 +1,6 @@
 # Proposal: running macOS command-line programs on iOS
 
-Today every program Poopterm runs on an iPhone is ported by hand: its
+Today every program Arara runs on an iPhone is ported by hand: its
 sources compiled with the command shim (`ios/commands/poopterm_cmd.h`),
 which turns `exit`, `fork`, `exec`, `isatty` and the terminal calls into
 calls to the app, then linked as a library (`ios/packages/README.md`).
@@ -29,12 +29,12 @@ the parts that differ.
 | macOS program expects | On iOS | The layer |
 |---|---|---|
 | To be an executable (`MH_EXECUTE`, `LC_MAIN`) that dyld starts | Only libraries can be loaded, and the loader refuses executables | Load PIE executables like libraries: map the segments, bind, then call the `LC_MAIN` entry with `argc`/`argv`/`envp`/`apple` |
-| `exit`, `fork`, `execve`, `posix_spawn`, `waitpid`, `isatty`, `ioctl`, `tcgetattr`, `signal` from libSystem | They end the app or fail in the sandbox | Swap them in **at bind time**: when the program imports `_exit`, bind it to the shim's `poopterm_exit`. That is what the shim's macros do at compile time today, applied to a binary instead |
+| `exit`, `fork`, `execve`, `posix_spawn`, `waitpid`, `isatty`, `ioctl`, `tcgetattr`, `signal` from libSystem | They end the app or fail in the sandbox | Swap them in **at bind time**: when the program imports `_exit`, bind it to the shim's `arara_exit`. That is what the shim's macros do at compile time today, applied to a binary instead |
 | The macOS platform in `LC_BUILD_VERSION` | dyld refuses other platforms, but our loader can accept them | Accept macOS (platform 1) as well as iOS (2); refuse arm64e, which iOS apps cannot run |
 | Thread-local variables (`__thread_vars`; Rust's std, most C++) | The loader refuses them today | Set up TLV descriptors ourselves: one `pthread_key` per image and a thunk like dyld's `tlv_get_addr` |
 | C++ exceptions and Rust panics, which unwind through `__unwind_info` | libunwind finds only images dyld knows | Register each image's unwind sections (`__register_frame` for `__eh_frame`, or a find-sections hook) |
 | `/usr/lib/libncurses`, `libedit`, `libxml2`, `libiconv`, and Homebrew's `/opt/homebrew/opt/*/lib` | Some are in the iOS shared cache, some are not | Map install names: to iOS's own copy when it has one, to our builds (ncurses) or to the library's bottle under the package prefix otherwise |
-| `/etc`, `/usr/local`, `/tmp` and `$HOME` paths | The sandbox | A prefix under `~/Library/poopterm`, with `HOME` and `TMPDIR` set as the shell sets them now |
+| `/etc`, `/usr/local`, `/tmp` and `$HOME` paths | The sandbox | A prefix under `~/Library/arara`, with `HOME` and `TMPDIR` set as the shell sets them now |
 | Objective-C classes and Swift metadata | Only dyld registers an image with the runtimes | Out of scope at first: plain C, C++, Rust and Go command-line programs |
 
 ## How it would be built

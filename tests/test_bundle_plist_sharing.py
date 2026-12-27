@@ -22,7 +22,7 @@ class FileSharingTest(unittest.TestCase):
         self.assertGreater(len(reason), 40)
 
     def test_the_other_keys_the_app_needs_are_still_there(self):
-        self.assertEqual(self.info["CFBundleExecutable"], "Poopterm")
+        self.assertEqual(self.info["CFBundleExecutable"], "Arara")
         self.assertIn("stikdebug", self.info["LSApplicationQueriesSchemes"])
 
 

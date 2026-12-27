@@ -8,7 +8,7 @@ use crate::{
 
 /// A terminal of `cols` by `rows` that has been sent `bytes`.
 fn terminal(cols: usize, rows: usize, bytes: &[u8]) -> Term {
-	let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Arara), "/".into());
 	crate::parser::Parser::new().advance(&mut term, bytes);
 	term
 }

@@ -35,7 +35,7 @@ pub(super) fn run(shell: &str, args: &[&str], script: &str) -> Option<(String, S
 #[test]
 fn zsh_hooks_report_exit_status_and_directory_without_errors() {
 	let script = concat!(
-		"source shell-integration/zsh.zsh; cd /tmp; false; _poopterm_precmd; ",
+		"source shell-integration/zsh.zsh; cd /tmp; false; _arara_precmd; ",
 		"print -rn -- \"[$PATH]\""
 	);
 	let Some((stdout, stderr)) = run("zsh", &["-fc"], script) else {
@@ -51,7 +51,7 @@ fn zsh_hooks_report_exit_status_and_directory_without_errors() {
 fn bash_marks_command_input_after_the_prompt() {
 	let script = concat!(
 		"PS1='P> '; source shell-integration/bash.sh; printf '%s|' \"$PS1\"; ",
-		"false; __poopterm_prompt_command"
+		"false; __arara_prompt_command"
 	);
 	let Some((stdout, stderr)) = run("bash", &["--norc", "-c"], script) else {
 		return;
@@ -72,7 +72,7 @@ struct HostileDirectory {
 
 impl HostileDirectory {
 	fn new(shell: &str) -> Self {
-		let root = std::env::temp_dir().join(format!("poopterm-hooks-{}-{shell}", std::process::id()));
+		let root = std::env::temp_dir().join(format!("arara-hooks-{}-{shell}", std::process::id()));
 		let path = root.join("a b\x07\x1b]52;c;eA==\x07é%");
 		std::fs::create_dir_all(&path).unwrap();
 		Self { root, path }
@@ -90,7 +90,7 @@ const ENCODED_TAIL: &str = "/a%20b%07%1B%5D52%3Bc%3BeA%3D%3D%07%C3%A9%25";
 #[test]
 fn zsh_percent_encodes_unsafe_directory_bytes() {
 	let dir = HostileDirectory::new("zsh");
-	let script = "source shell-integration/zsh.zsh; cd -- \"$TARGET\"; _poopterm_precmd";
+	let script = "source shell-integration/zsh.zsh; cd -- \"$TARGET\"; _arara_precmd";
 	let Some(output) = shell_command("zsh")
 		.args(["-fc", script])
 		.env("TARGET", &dir.path)
@@ -108,7 +108,7 @@ fn zsh_percent_encodes_unsafe_directory_bytes() {
 #[test]
 fn bash_percent_encodes_unsafe_directory_bytes() {
 	let dir = HostileDirectory::new("bash");
-	let script = "source shell-integration/bash.sh; cd -- \"$TARGET\"; __poopterm_prompt_command";
+	let script = "source shell-integration/bash.sh; cd -- \"$TARGET\"; __arara_prompt_command";
 	let Some(output) = shell_command("bash")
 		.args(["--norc", "-c", script])
 		.env("TARGET", &dir.path)
@@ -128,7 +128,7 @@ pub(super) struct Scratch(pub(super) std::path::PathBuf);
 
 impl Scratch {
 	pub(super) fn new(name: &str) -> Self {
-		let dir = std::env::temp_dir().join(format!("poopterm-inject-{}-{name}", std::process::id()));
+		let dir = std::env::temp_dir().join(format!("arara-inject-{}-{name}", std::process::id()));
 		let _ = std::fs::remove_dir_all(&dir);
 		std::fs::create_dir_all(&dir).unwrap();
 		Self(dir)
@@ -159,7 +159,7 @@ pub(super) fn fake_ssh(dir: &std::path::Path) -> std::ffi::OsString {
 }
 
 #[test]
-fn ssh_uses_a_common_term_while_term_is_poopterm() {
+fn ssh_uses_a_common_term_while_term_is_arara() {
 	let scratch = Scratch::new("ssh");
 	let path = fake_ssh(&scratch.0);
 	for (shell, args, script) in [
@@ -192,7 +192,7 @@ fn ssh_uses_a_common_term_while_term_is_poopterm() {
 			.ok()
 			.map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
 		};
-		let Some(wrapped) = run("xterm-poopterm", "") else {
+		let Some(wrapped) = run("xterm-arara", "") else {
 			continue;
 		};
 		assert!(
@@ -204,7 +204,7 @@ fn ssh_uses_a_common_term_while_term_is_poopterm() {
 			other.contains("ssh-term=screen-256color"),
 			"{shell}: {other:?}"
 		);
-		let custom = run("xterm-poopterm", "ssh() { echo custom; }; ").unwrap();
+		let custom = run("xterm-arara", "ssh() { echo custom; }; ").unwrap();
 		assert!(
 			custom.contains("custom"),
 			"{shell} keeps a user's ssh function: {custom:?}"
@@ -228,7 +228,7 @@ fn zsh_injection_loads_hooks_and_restores_the_users_startup_files() {
 		std::fs::write(dir.join(".zshenv"), format!("ENV_FROM={}\n", dir.display())).unwrap();
 		std::fs::write(dir.join(".zshrc"), format!("RC_FROM={}\n", dir.display())).unwrap();
 	}
-	let probe = "print -r -- \"$+functions[_poopterm_precmd] ${ZDOTDIR-unset} $RC_FROM $ENV_FROM\"";
+	let probe = "print -r -- \"$+functions[_arara_precmd] ${ZDOTDIR-unset} $RC_FROM $ENV_FROM\"";
 	for original in [None, Some(&custom)] {
 		let mut command = shell_command("zsh");
 		command
@@ -287,7 +287,7 @@ fn bash_injection_loads_profiles_and_hooks_once_and_respects_off() {
 	let stderr = scratch.0.join("stderr");
 	let output = shell_command("bash")
 		.args(shell_args(Shell::Bash, &env))
-		.args(["-c", "printf 'probe=%s:%s:%s:%s' \"$PROFILE\" \"$RC_COUNT\" \"$__POOPTERM_INTEGRATION_LOADED\" \"${POOPTERM_BASH_RCFILE-unset}\""])
+		.args(["-c", "printf 'probe=%s:%s:%s:%s' \"$PROFILE\" \"$RC_COUNT\" \"$__ARARA_INTEGRATION_LOADED\" \"${ARARA_BASH_RCFILE-unset}\""])
 		.env("HOME", &home)
 		.envs(env)
 		.stderr(std::fs::File::create(&stderr).unwrap())
@@ -315,7 +315,7 @@ pub(super) const COMMAND: &str = "echo 'a;b' \u{e9}\x1b]2;x\x07";
 
 #[test]
 fn zsh_reports_command_lines_and_click_to_move() {
-	let script = "source shell-integration/zsh.zsh; _poopterm_precmd; _poopterm_preexec \"$COMMAND\"";
+	let script = "source shell-integration/zsh.zsh; _arara_precmd; _arara_preexec \"$COMMAND\"";
 	let Some(output) = shell_command("zsh")
 		.args(["-fc", script])
 		.env("COMMAND", COMMAND)
@@ -335,8 +335,7 @@ fn zsh_reports_command_lines_and_click_to_move() {
 
 #[test]
 fn fish_reports_command_lines_and_click_to_move() {
-	let script =
-		"source shell-integration/fish.fish; __poopterm_prompt; __poopterm_preexec \"$COMMAND\"";
+	let script = "source shell-integration/fish.fish; __arara_prompt; __arara_preexec \"$COMMAND\"";
 	let Some(args) = super::fish_tests::without_native_marks() else {
 		return;
 	};
@@ -360,7 +359,7 @@ fn fish_reports_command_lines_and_click_to_move() {
 
 #[test]
 fn bash_asks_for_click_to_move() {
-	let script = "source shell-integration/bash.sh; __poopterm_prompt_command";
+	let script = "source shell-integration/bash.sh; __arara_prompt_command";
 	let Some((stdout, _)) = run("bash", &["--norc", "-c"], script) else {
 		return;
 	};

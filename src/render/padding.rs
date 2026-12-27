@@ -121,7 +121,7 @@ mod tests {
 	const UNDER: u32 = 0x5a5a5a;
 
 	fn frame(input: &str) -> Frame {
-		let mut term = Term::new(4, 3, Theme::from_kind(ThemeKind::Poop), "/".into());
+		let mut term = Term::new(4, 3, Theme::from_kind(ThemeKind::Arara), "/".into());
 		Parser::new().advance(&mut term, input.as_bytes());
 		let mut frame = Frame::default();
 		term.snapshot(&mut frame);
@@ -141,7 +141,7 @@ mod tests {
 			px: 16.0,
 			ascent: 15,
 			scale: 1,
-			default_bg: Theme::from_kind(ThemeKind::Poop).bg,
+			default_bg: Theme::from_kind(ThemeKind::Arara).bg,
 			link_color: 0,
 			selection_colors: (0, 0),
 			match_colors: (0, 0),

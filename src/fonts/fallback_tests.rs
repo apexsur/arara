@@ -110,7 +110,7 @@ fn cache(files: Vec<FontFile>) -> Cache {
 
 /// A directory for one test, holding `fonts` written to `0.ttf`, `1.ttf`, ….
 pub(crate) fn installed(name: &str, fonts: &[Vec<u8>], ranges: &[(u32, u32)]) -> (PathBuf, Cache) {
-	let dir = std::env::temp_dir().join(format!("poopterm-fallback-{}-{name}", std::process::id()));
+	let dir = std::env::temp_dir().join(format!("arara-fallback-{}-{name}", std::process::id()));
 	let _ = fs::remove_dir_all(&dir);
 	fs::create_dir_all(&dir).unwrap();
 	let files = fonts
@@ -394,7 +394,7 @@ fn faces_of_one_collection_are_loaded_by_their_index() {
 	ttc.extend(((header + bundled.len()) as u32).to_be_bytes());
 	ttc.extend(rebase(&bundled, header));
 	ttc.extend(rebase(&han, header + bundled.len()));
-	let dir = std::env::temp_dir().join(format!("poopterm-fallback-{}-ttc", std::process::id()));
+	let dir = std::env::temp_dir().join(format!("arara-fallback-{}-ttc", std::process::id()));
 	fs::create_dir_all(&dir).unwrap();
 	let path = dir.join("fonts.ttc");
 	fs::write(&path, &ttc).unwrap();
@@ -612,7 +612,7 @@ fn fonts_sharing_the_page_but_lacking_the_character_are_not_tried() {
 	// ⏵ is in the fifth, past the fonts one character may load.
 	let mut bytes = vec![font_mapping(&[('⏴', 'A')]); 4];
 	bytes.push(font_mapping(&[('⏴', 'A'), ('⏵', 'B')]));
-	let dir = std::env::temp_dir().join(format!("poopterm-fallback-{}-exact", std::process::id()));
+	let dir = std::env::temp_dir().join(format!("arara-fallback-{}-exact", std::process::id()));
 	let _ = fs::remove_dir_all(&dir);
 	fs::create_dir_all(&dir).unwrap();
 	for (i, bytes) in bytes.iter().enumerate() {

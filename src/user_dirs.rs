@@ -1,5 +1,5 @@
 //! The names of the user's directories. Each has two: today's, and the one
-//! from before the rename, which stays in use where it exists. Nothing is
+//! from before the rename, which stays in use where only it exists. Nothing is
 //! moved or copied, so linked dotfiles and older releases keep working.
 //!
 //! Config, data, state and cache are one directory on macOS and iOS, so all
@@ -41,14 +41,14 @@ pub(crate) const IOS_SUPPORT: Names = Names {
 pub(crate) const IOS_LIBRARY: Names = USER;
 
 impl Names {
-	/// The directory to use inside `base`: the one with the new name where it
-	/// exists, else the old one.
+	/// The directory to use inside `base`: the one with the old name where
+	/// only it exists, else the new one.
 	pub(crate) fn inside(self, base: &Path) -> PathBuf {
-		let new = base.join(self.new);
-		if new.is_dir() {
+		let (new, old) = (base.join(self.new), base.join(self.old));
+		if new.is_dir() || !old.is_dir() {
 			new
 		} else {
-			base.join(self.old)
+			old
 		}
 	}
 }

@@ -9,19 +9,19 @@ GUI subsystem so launching the executable does not open a console window;
 debug builds keep the console for development. Started from a prompt with
 options that print (`--version`, `--help`, `--benchmark`, …), a release prints
 to that console (`sys::console`); the prompt does not wait for it, so pipe the
-output (`poopterm --version | more`) or use `start /wait` in scripts. New tabs start in the user's
+output (`ara --version | more`) or use `start /wait` in scripts. New tabs start in the user's
 profile folder (`FOLDERID_Profile`) unless a saved session names another.
-Releases attach `poopterm.exe` and `poopterm-<version>-windows-x64.zip`; run
+Releases attach `ara.exe` and `arara-<version>-windows-x64.zip`; run
 `scripts/winget-manifest.sh VERSION ZIP` to generate the winget manifests
 for the release. What is still missing is under "Known gaps".
 
 For an optimized binary, `python scripts/pgo.py dist` makes a profile-guided
-build at `target\release\poopterm.exe` (after `rustup component add
+build at `target\release\ara.exe` (after `rustup component add
 llvm-tools`); BOLT does not exist for Windows.
 
 ## The shape of the port
 
-Poopterm already separates the platform-neutral core from the platform layer:
+Arara already separates the platform-neutral core from the platform layer:
 `term`, `parser`, `vt`, `render`, `input`, `ui`, `graphics`, `inflate` and
 `fonts` are plain Rust; `sys` holds the calls `std` lacks. A Windows backend
 therefore implements the `sys` contract and a presenter, and everything above
@@ -95,9 +95,9 @@ ones are green.
    (`\\server\share`, `\\?\…`, `\\.\…`, reserved DOS names such as `CON`) are
    never resolved: they are copied as text or refused without touching the
    network or the device.
-7. **Desktop paths.** Config lives under roaming `poopterm`, data, state
-   and cache live under local `poopterm`, `poopterm-state` and
-   `poopterm-cache`, each resolved with `SHGetKnownFolderPath`
+7. **Desktop paths.** Config lives under roaming `arara`, data, state
+   and cache live under local `arara`, `arara-state` and
+   `arara-cache`, each resolved with `SHGetKnownFolderPath`
    (`FOLDERID_RoamingAppData` / `FOLDERID_LocalAppData`) with
    `%APPDATA%`/`%LOCALAPPDATA%` as a fallback only. The account lookup
    (`sys::user::uid`/`shell`/`login`) is Unix-only; Windows runtime paths
@@ -106,7 +106,7 @@ ones are green.
    hidden message-only window, and attention goes through winit.
 8. **Fonts.** `fonts::roots` hard-codes XDG and macOS paths. Windows scans
    `%WINDIR%\Fonts` and `%LOCALAPPDATA%\Microsoft\Windows\Fonts`, and the
-   database cache moves to `%LOCALAPPDATA%\poopterm`.
+   database cache moves to `%LOCALAPPDATA%\arara`.
 9. **Startup and CPU.** `cpu_baseline` places its check in `.init_array`,
    which is ELF. On Windows it is a CRT initializer in `.CRT$XIB` between
    the CRT's own `__xi_a` and `__xi_z` markers, returning 0 (`_PIFV`). A
@@ -117,7 +117,7 @@ ones are green.
     loader and builds a `VkWin32SurfaceCreateInfoKHR` from winit's
     `RawWindowHandle::Win32`. `gpu::mtl` and `objc` are `cfg`'d out. On
     Windows `renderer = "auto"` (the default) picks the software renderer;
-    only `renderer = "gpu"` (or `POOPTERM_RENDERER=gpu`) tries Vulkan,
+    only `renderer = "gpu"` (or `ARARA_RENDERER=gpu`) tries Vulkan,
     because the headless Vulkan tests are not a substitute for a real
     window and loader check.
 11. **CI and tests.** The Windows runner runs `cargo test`, a release build and
@@ -197,7 +197,7 @@ reach the desktop:
   PTY host) are not sent one.
 - **`ClosePseudoConsole` does not wait for the child.** The port keeps the
   pseudoconsole alive while the reader drains; the child is reaped when it
-  exits. Exiting `poopterm` while a shell is mid-write can still drop the
+  exits. Exiting `ara` while a shell is mid-write can still drop the
   tail of its output.
 - **Notifications are balloons.** Title, body and urgency reach the
   notification area, and a click focuses the session, but the balloon has

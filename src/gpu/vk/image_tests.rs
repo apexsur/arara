@@ -471,7 +471,7 @@ fn a_device_missing_an_image_function_is_not_made() {
 			swapchain: true,
 		}]);
 		driver.lacks.push(name);
-		let instance = Rc::new(install(driver).create_instance(c"poopterm").unwrap());
+		let instance = Rc::new(install(driver).create_instance(c"arara").unwrap());
 		let physical = instance.physical_devices().unwrap()[0];
 		assert_eq!(
 			Device::new(instance, physical, 0).err(),

@@ -11,17 +11,17 @@ pub(crate) const SOURCE: &str = r#"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-extern int poopterm_not_anywhere(void) __attribute__((weak_import));
+extern int arara_not_anywhere(void) __attribute__((weak_import));
 static const char *greeting = "hello";
 static const char **pointer = &greeting;
 static int constructed;
 static int counter;
 __attribute__((constructor)) static void construct(void) { constructed = 42; }
-int poopterm_test_entry(int value) {
+int arara_test_entry(int value) {
 	counter++;
 	if (value == 1) return (int)strlen(*pointer);
 	if (value == 2) return constructed;
-	if (value == 3) return poopterm_not_anywhere == NULL;
+	if (value == 3) return arara_not_anywhere == NULL;
 	if (value == 4) return counter;
 	if (value == 5) { char buf[16]; snprintf(buf, sizeof buf, "%d", 1234); return atoi(buf); }
 	return -1;
@@ -42,14 +42,14 @@ pub(crate) fn built(flags: &'static [&'static str]) -> Option<PathBuf> {
 	if !cfg!(target_vendor = "apple") {
 		return None;
 	}
-	let dir = std::env::temp_dir().join(format!("poopterm-macho-{}", std::process::id()));
+	let dir = std::env::temp_dir().join(format!("arara-macho-{}", std::process::id()));
 	fs::create_dir_all(&dir).unwrap();
 	let source = dir.join("lib.c");
 	fs::write(&source, SOURCE).unwrap();
 	let out = dir.join(format!("lib{}.dylib", built.len()));
 	let made = Command::new("cc")
 		.args(["-dynamiclib", "-O0", "-w", "-mmacosx-version-min=13.0"])
-		.args(["-Wl,-U,_poopterm_not_anywhere", "-o"])
+		.args(["-Wl,-U,_arara_not_anywhere", "-o"])
 		.arg(&out)
 		.arg(&source)
 		.args(flags)
@@ -148,7 +148,7 @@ fn fixups_rebase_its_own_pointers_and_bind_the_systems() {
 	}
 	let weak = imports
 		.iter()
-		.find(|import| import.name == "_poopterm_not_anywhere")
+		.find(|import| import.name == "_arara_not_anywhere")
 		.unwrap();
 	assert!(weak.weak);
 	assert!(
@@ -175,7 +175,7 @@ fn the_entry_is_found_by_its_exported_name_only() {
 	let Some((bytes, library)) = library() else {
 		return;
 	};
-	let entry = symbol(&bytes, &library, "_poopterm_test_entry").unwrap();
+	let entry = symbol(&bytes, &library, "_arara_test_entry").unwrap();
 	let text = &library.segments[0];
 	assert!(entry > 0 && entry < text.size, "in __TEXT");
 	assert_eq!(

@@ -42,6 +42,7 @@ fn the_small_entry_fits_old_tic_with_room_to_grow() {
 	}
 	let size = legacy_size().expect("tic wrote no entry");
 	// Leave room for one more short capability before the limit bites;
-	// tmux's margin capabilities took most of what was left.
-	assert!(size <= LEGACY_LIMIT - 64, "{size} bytes");
+	// tmux's margin capabilities and the entry's old names took most of what
+	// was left.
+	assert!(size <= LEGACY_LIMIT - 48, "{size} bytes");
 }

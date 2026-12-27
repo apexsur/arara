@@ -10,7 +10,12 @@ use crate::{
 
 /// A terminal with 10×20 pixel cells.
 pub(super) fn terminal(cols: usize, rows: usize) -> Term {
-	let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Poop), "/tmp".into());
+	let mut term = Term::new(
+		cols,
+		rows,
+		Theme::from_kind(ThemeKind::Arara),
+		"/tmp".into(),
+	);
 	term.cell_width = 10;
 	term.cell_height = 20;
 	term

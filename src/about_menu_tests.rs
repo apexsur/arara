@@ -84,13 +84,13 @@ fn menu_bar() -> (Object, Object) {
 	let app = item(&bar, "", None);
 	let app_menu = menu();
 	nest(&app, &app_menu);
-	let about = item(&app_menu, "About poopterm", Some(sel(STANDARD)));
+	let about = item(&app_menu, "About arara", Some(sel(STANDARD)));
 	// SAFETY: `separatorItem` takes nothing and returns an autoreleased item.
 	let separator: Raw = unsafe { class(c"NSMenuItem").unwrap().send(c"separatorItem", ()) };
 	// SAFETY: `addItem:` takes an item.
 	unsafe { app_menu.send::<()>(c"addItem:", (separator,)) };
-	item(&app_menu, "Hide poopterm", Some(sel(c"hide:")));
-	item(&app_menu, "Quit poopterm", Some(sel(c"terminate:")));
+	item(&app_menu, "Hide arara", Some(sel(c"hide:")));
+	item(&app_menu, "Quit arara", Some(sel(c"terminate:")));
 	(bar, about)
 }
 
@@ -107,9 +107,9 @@ fn the_about_item_of_the_app_menu_sends_our_action_to_our_target() {
 #[test]
 fn other_items_keep_their_actions_and_the_first_responder() {
 	let bar = menu();
-	let hide = item(&bar, "Hide poopterm", Some(sel(c"hide:")));
-	let quit = item(&bar, "Quit poopterm", Some(sel(c"terminate:")));
-	let title = item(&bar, "poopterm", None);
+	let hide = item(&bar, "Hide arara", Some(sel(c"hide:")));
+	let quit = item(&bar, "Quit arara", Some(sel(c"terminate:")));
+	let title = item(&bar, "arara", None);
 	// SAFETY: an `NSMenu`.
 	assert!(!unsafe { redirect(&bar) });
 	assert_eq!(action(&hide), Some(sel(c"hide:")));
@@ -155,7 +155,7 @@ fn every_about_item_is_pointed_at_us() {
 	// Two menus may both offer About, as the app and Help menus can.
 	let bar = menu();
 	let first = item(&bar, "About", Some(sel(STANDARD)));
-	let second = item(&bar, "About poopterm", Some(sel(STANDARD)));
+	let second = item(&bar, "About arara", Some(sel(STANDARD)));
 	// SAFETY: an `NSMenu`.
 	assert!(unsafe { redirect(&bar) });
 	assert_eq!(action(&first), Some(sel(OURS)));
@@ -252,7 +252,7 @@ fn an_item_titled_about_that_sends_something_else_is_left_alone() {
 	// Items are matched by what they do, not by their title, which is
 	// localized and names the process.
 	let bar = menu();
-	let help = item(&bar, "About poopterm", Some(sel(c"showHelp:")));
+	let help = item(&bar, "About arara", Some(sel(c"showHelp:")));
 	// SAFETY: an `NSMenu`.
 	assert!(!unsafe { redirect(&bar) });
 	assert_eq!(action(&help), Some(sel(c"showHelp:")));
@@ -286,7 +286,7 @@ fn the_item_keeps_its_title_shortcut_and_tag() {
 	// `isEnabled` a `BOOL`.
 	unsafe {
 		let title = Object::retained(about.send(c"title", ())).unwrap();
-		assert_eq!(crate::objc::text(&title), "About poopterm");
+		assert_eq!(crate::objc::text(&title), "About arara");
 		assert_eq!(about.send::<isize>(c"tag", ()), 7);
 		assert_ne!(about.send::<crate::objc::Bool>(c"isEnabled", ()), 0);
 	}
@@ -326,7 +326,7 @@ fn the_target_is_an_instance_of_our_own_registered_class() {
 	let target = target().unwrap();
 	// SAFETY: the target lives for the whole process.
 	let target = unsafe { Object::retained(target) }.unwrap();
-	let ours = class(c"PooptermAboutTarget").unwrap();
+	let ours = class(c"AraraAboutTarget").unwrap();
 	// SAFETY: `isMemberOfClass:` takes a class and returns a `BOOL`.
 	let member: crate::objc::Bool = unsafe { target.send(c"isMemberOfClass:", (ours.raw(),)) };
 	assert_ne!(member, 0);

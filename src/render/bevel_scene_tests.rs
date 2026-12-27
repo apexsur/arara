@@ -128,7 +128,7 @@ pub(crate) fn chrome_scenes(theme: &Theme, scale: usize, look: Look) -> Vec<(Str
 		link: None,
 		host: None,
 		place: Some("root@box"),
-		cwd: "poopterm",
+		cwd: "arara",
 		shell: &shell,
 		size: (80, 24),
 		theme: theme.kind.name(),

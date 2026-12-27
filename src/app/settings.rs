@@ -107,7 +107,7 @@ impl SettingsEditor {
 			if crate::variables::os("ARARA_FONT").is_some()
 				|| read_config_value("font_path").is_some_and(|path| !path.trim().is_empty())
 			{
-				self.status = "POOPTERM_FONT or font_path overrides the font chosen here.".into();
+				self.status = "ARARA_FONT or font_path overrides the font chosen here.".into();
 			}
 		}
 	}
@@ -165,7 +165,7 @@ impl App {
 		self.with_phone(|phone| phone.asked = false);
 		self.settings_editor = SettingsEditor::load();
 		let attributes = crate::platform::identify(Window::default_attributes())
-			.with_title("Poopterm Settings")
+			.with_title("Arara Settings")
 			.with_inner_size(LogicalSize::new(
 				(DEFAULT_SIZE.0 + NAV_WIDTH) as f64,
 				DEFAULT_SIZE.1 as f64,

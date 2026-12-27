@@ -8,7 +8,7 @@ use crate::{
 };
 
 fn styled(sgr: &str) -> Term {
-	let mut term = Term::new(10, 3, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(10, 3, Theme::from_kind(ThemeKind::Arara), "/".into());
 	Parser::new().advance(&mut term, format!("\x1b[{sgr}m").as_bytes());
 	term
 }

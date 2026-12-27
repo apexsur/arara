@@ -1,4 +1,4 @@
-//! DECDSR (`CSI ? Ps n`): the status reports about hardware Poopterm does
+//! DECDSR (`CSI ? Ps n`): the status reports about hardware Arara does
 //! not have (printer, user-defined keys, locator, macros, sessions).
 use crate::{
 	parser::Parser,
@@ -7,7 +7,7 @@ use crate::{
 };
 
 fn terminal() -> Term {
-	Term::new(20, 6, Theme::from_kind(ThemeKind::Poop), "/".into())
+	Term::new(20, 6, Theme::from_kind(ThemeKind::Arara), "/".into())
 }
 
 /// The replies to `bytes`, in order.

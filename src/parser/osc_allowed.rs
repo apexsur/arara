@@ -5,7 +5,7 @@
 use crate::term::Term;
 
 /// Each allowed category and its subcategories: the keywords of xterm's
-/// matching `disallowed*` resource for what Poopterm implements. xterm
+/// matching `disallowed*` resource for what Arara implements. xterm
 /// names no subcategories for titles. Window operations are the reports
 /// (`CSI 11/14/18/19 t`) and the title stack; nothing resizes the window.
 const CATEGORIES: [(&str, &[&str]); 6] = [

@@ -154,11 +154,11 @@ fn a_scene_records_each_operation_in_order() {
 #[test]
 fn unclipped_text_is_recorded_clipped_to_the_whole_target() {
 	let mut scene = Scene::new(64, 20);
-	scene.text(&mut fonts(), 2, 3, "poop", 12.0, 9, 0xffffff);
+	scene.text(&mut fonts(), 2, 3, "arara", 12.0, 9, 0xffffff);
 	let Command::Text { clip, text, .. } = &scene.commands[0] else {
 		panic!("{:?}", scene.commands);
 	};
-	assert_eq!((*clip, text.as_str()), ((0, 0, 64, 20), "poop"));
+	assert_eq!((*clip, text.as_str()), ((0, 0, 64, 20), "arara"));
 }
 
 #[test]
@@ -189,7 +189,7 @@ fn replayed_primitives_paint_what_direct_drawing_paints() {
 		p.button((75, 26, 40, 22), style(1), false);
 		p.rect(5, 5, 30, 10, 0xff0000);
 		p.round_rect(40, 4, 30, 20, 6, 0x00ff00);
-		p.text(fonts, 4, 22, "Hxg poop", 13.0, 10, 0xffffff);
+		p.text(fonts, 4, 22, "Hxg arara", 13.0, 10, 0xffffff);
 		p.text_clipped(
 			fonts,
 			4,
@@ -302,7 +302,7 @@ fn random_overlapping_operations_replay_like_direct_drawing() {
 					1 => p.round_rect(x, y, w, h, color as usize % 20, color),
 					2 => p.button((x, y, w, h), style(1 + kind % 3), kind % 2 == 0),
 					3 => p.text(fonts, x, y, "Ag 🐱", 9.0 + (w % 12) as f32, 8, color),
-					_ => p.text_clipped(fonts, x, y, "poop", 12.0, 9, color, (w, h, 20, 12)),
+					_ => p.text_clipped(fonts, x, y, "arara", 12.0, 9, color, (w, h, 20, 12)),
 				}
 			}
 		});

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds Info-ZIP's UnZip 6.0 (Info-ZIP license) as Poopterm command
+# Builds Info-ZIP's UnZip 6.0 (Info-ZIP license) as Arara command
 # libraries, its sources as they come, with the flags of its own macosx
 # recipe. unzip reads its own name to act as zipinfo, so that is a copy.
 #

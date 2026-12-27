@@ -4,5 +4,5 @@
 use libfuzzer_sys::fuzz_target;
 
 fuzz_target!(|data: &[u8]| {
-	poopterm::fuzzing::png_stream(data);
+	arara::fuzzing::png_stream(data);
 });

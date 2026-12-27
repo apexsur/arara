@@ -201,7 +201,7 @@ impl App {
 		}
 		self.reported_title.clone_from(&title);
 		if let Some(window) = &self.window {
-			window.set_title(&format!("{title} — poopterm"));
+			window.set_title(&format!("{title} — arara"));
 		}
 	}
 

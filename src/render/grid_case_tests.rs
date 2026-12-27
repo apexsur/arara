@@ -40,7 +40,7 @@ pub(crate) fn fonts() -> FontSet {
 }
 
 pub(crate) fn frame(input: &str) -> Frame {
-	let mut term = Term::new(30, 5, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(30, 5, Theme::from_kind(ThemeKind::Arara), "/".into());
 	Parser::new().advance(&mut term, input.as_bytes());
 	let mut frame = Frame::default();
 	term.snapshot(&mut frame);

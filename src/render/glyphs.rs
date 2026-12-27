@@ -1674,7 +1674,7 @@ mod family_preview_tests {
 
 	#[test]
 	fn a_missing_preview_family_falls_back_to_bundled() {
-		let fonts = FontSet::for_family("No Such Family For Poopterm", features::DEFAULT.to_vec());
+		let fonts = FontSet::for_family("No Such Family For Arara", features::DEFAULT.to_vec());
 		assert_eq!(fonts.primary().name(), Some("Bundled"));
 	}
 
@@ -1718,7 +1718,7 @@ mod family_more_tests {
 
 	#[test]
 	fn a_missing_family_preview_keeps_the_default_features() {
-		let fonts = FontSet::for_family("missing-for-poopterm", features::DEFAULT.to_vec());
+		let fonts = FontSet::for_family("missing-for-arara", features::DEFAULT.to_vec());
 		assert!(!fonts.shape_singles());
 	}
 
@@ -1776,7 +1776,7 @@ mod family_more_tests {
 	fn a_weighted_preview_of_a_missing_family_is_the_bundled_face() {
 		for weight in [100, 400, 900, 1000] {
 			let fonts = FontSet::for_family_weight(
-				"no-such-family-for-poopterm",
+				"no-such-family-for-arara",
 				features::DEFAULT.to_vec(),
 				weight,
 			);

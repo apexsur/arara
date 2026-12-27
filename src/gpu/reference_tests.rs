@@ -69,7 +69,7 @@ pub(crate) fn unlike_software<E>(
 	let paper = paper();
 	// Over a wallpaper, cells of the theme's background show it, as in the
 	// app.
-	let theme_bg = Theme::from_kind(ThemeKind::Poop).bg;
+	let theme_bg = Theme::from_kind(ThemeKind::Arara).bg;
 	let mut unlike = Vec::new();
 	for case in cases() {
 		for papered in [false, true] {

@@ -1,5 +1,5 @@
 //! `--app-id`: the Wayland app id and X11 class a window is opened with, so
-//! compositor rules can tell one Poopterm from another.
+//! compositor rules can tell one Arara from another.
 use super::{
 	Command, MAX_APP_ID, Paint, documented, error, parse, property_tests::Random, suggest,
 };
@@ -77,7 +77,7 @@ fn an_app_id_needs_a_value() {
 	assert_eq!(
 		error(&message, Paint(false)),
 		"error: --app-id needs a name\n  \
-		 For example: poopterm --app-id dropdown\n"
+		 For example: ara --app-id dropdown\n"
 	);
 }
 

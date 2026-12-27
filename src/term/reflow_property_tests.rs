@@ -9,7 +9,7 @@ use crate::{
 };
 
 fn terminal(cols: usize, rows: usize) -> Term {
-	let mut t = Term::new(cols, rows, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut t = Term::new(cols, rows, Theme::from_kind(ThemeKind::Arara), "/".into());
 	t.scrollback_limit = 100_000;
 	t
 }

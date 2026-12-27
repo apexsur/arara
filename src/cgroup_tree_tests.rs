@@ -37,9 +37,9 @@ fn our_cgroup_is_found_under_the_mount() {
 	let mount = Path::new("/sys/fs/cgroup");
 	let path = own_cgroup(
 		mount,
-		"0::/user.slice/app.slice/app-poopterm-terminal-7.scope\n",
+		"0::/user.slice/app.slice/app-arara-terminal-7.scope\n",
 	);
-	let expected = mount.join("user.slice/app.slice/app-poopterm-terminal-7.scope");
+	let expected = mount.join("user.slice/app.slice/app-arara-terminal-7.scope");
 	assert_eq!(path, Some(expected));
 }
 
@@ -149,7 +149,7 @@ fn a_cgroup_we_are_not_in_is_not_adopted() {
 
 #[test]
 fn a_missing_cgroup_is_not_adopted() {
-	let missing = std::env::temp_dir().join("poopterm-cgroup-missing-nowhere");
+	let missing = std::env::temp_dir().join("arara-cgroup-missing-nowhere");
 	assert!(Tree::adopt(&missing, 77, true, None).is_none());
 	assert!(!missing.exists());
 }
@@ -225,7 +225,7 @@ fn proc_self(from: &'static str, to: String, moves: usize) -> impl Fn(&str) -> S
 
 #[test]
 fn once_systemd_moves_us_the_layout_is_built_in_its_scope() {
-	let dir = cgroup("app-poopterm-terminal-77.scope", "12\n77\n", "cpu\n");
+	let dir = cgroup("app-arara-terminal-77.scope", "12\n77\n", "cpu\n");
 	let mount = dir.parent().unwrap();
 	let name = dir.file_name().unwrap().to_str().unwrap();
 	let read = proc_self("0::/user.slice\n", format!("0::/{name}\n"), 2);
@@ -262,7 +262,7 @@ fn if_systemd_never_moves_us_only_an_unshared_cgroup_is_used() {
 	let name = dir.file_name().unwrap().to_str().unwrap().to_owned();
 	let current = format!("0::/{name}\n");
 	let read = proc_self("", current, 0);
-	let scope = Some("app-poopterm-terminal-77.scope");
+	let scope = Some("app-arara-terminal-77.scope");
 	assert!(delegated(&read, mount, 77, None, scope, 3).is_none());
 	assert!(!dir.join("terminal").exists());
 }
@@ -371,7 +371,7 @@ fn without_attempts_the_scope_is_not_waited_for() {
 		mount,
 		77,
 		None,
-		Some("app-poopterm-terminal-77.scope"),
+		Some("app-arara-terminal-77.scope"),
 		0,
 	);
 	assert!(tree.is_some(), "our own cgroup, unshared, is used at once");

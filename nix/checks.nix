@@ -15,7 +15,7 @@ let
   cargoCheck =
     name: nativeBuildInputs: command:
     package.overrideAttrs (old: {
-      pname = "poopterm-${name}";
+      pname = "arara-${name}";
       src = lib.cleanSource ../.;
       # First on PATH, ahead of the package's minimal toolchain.
       nativeBuildInputs = [ toolchain ] ++ old.nativeBuildInputs ++ nativeBuildInputs;
@@ -38,7 +38,7 @@ in
   # The `fast` profile: release speed for the tests that need it, without
   # the release profile's fat LTO. The tests compile terminfo with tic and
   # spawn shells in a PTY; the memory benchmark's tests compare with ps, and
-  # the command-line tests run poopterm without a terminal through setsid.
+  # the command-line tests run arara without a terminal through setsid.
   #
   # Three tests need what only a regular system has, and run in CI's other
   # jobs: two run commands through PATH=/bin:/usr/bin, which in the sandbox
@@ -69,7 +69,7 @@ in
     cargo fmt --check
   '';
 
-  nixfmt = pkgs.runCommandLocal "poopterm-nixfmt" { nativeBuildInputs = [ pkgs.nixfmt ]; } ''
+  nixfmt = pkgs.runCommandLocal "arara-nixfmt" { nativeBuildInputs = [ pkgs.nixfmt ]; } ''
     nixfmt --check ${
       lib.escapeShellArgs [
         ../flake.nix

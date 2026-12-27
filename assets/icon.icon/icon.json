@@ -14,11 +14,11 @@
     {
       "layers" : [
         {
-          "image-name" : "poopterm-glyph.png",
+          "image-name" : "arara-glyph.png",
           "image-name-specializations" : [
-            { "appearance" : "dark", "value" : "poopterm-glyph-dark.png" }
+            { "appearance" : "dark", "value" : "arara-glyph-dark.png" }
           ],
-          "name" : "poopterm-glyph"
+          "name" : "arara-glyph"
         }
       ],
       "shadow" : { "kind" : "neutral", "opacity" : 0.5 },

@@ -4,7 +4,7 @@ use crate::fonts::features;
 use crate::theme::{Theme, ThemeKind};
 
 fn theme() -> Theme {
-	Theme::from_kind(ThemeKind::Poop)
+	Theme::from_kind(ThemeKind::Arara)
 }
 
 /// `theme`'s background as the picture holds it.
@@ -36,14 +36,14 @@ fn zero_size_has_no_preview() {
 #[test]
 fn a_family_we_do_not_have_still_uses_the_bundled_fallback() {
 	let preview = render(
-		"Poopterm Missing Font",
+		"Arara Missing Font",
 		&features::DEFAULT,
 		theme(),
 		16.0,
 		(200, 80),
 	)
 	.unwrap();
-	assert_eq!(preview.key.family, "Poopterm Missing Font");
+	assert_eq!(preview.key.family, "Arara Missing Font");
 	assert!(!preview.bitmap.pixels.is_empty());
 }
 
@@ -99,7 +99,7 @@ fn light_and_dark_themes_have_different_backgrounds() {
 	let dark = render(
 		"",
 		&features::DEFAULT,
-		Theme::from_kind(ThemeKind::Poop),
+		Theme::from_kind(ThemeKind::Arara),
 		16.0,
 		(200, 80),
 	)
@@ -195,7 +195,7 @@ fn the_bundled_family_offers_its_one_weight() {
 #[test]
 fn a_missing_family_still_offers_a_weight_to_draw() {
 	let preview = render(
-		"Poopterm Missing Weight Family",
+		"Arara Missing Weight Family",
 		&features::DEFAULT,
 		theme(),
 		16.0,
@@ -292,7 +292,7 @@ fn changing_only_the_font_size_changes_the_key() {
 
 #[test]
 fn a_preview_family_name_is_kept_exactly() {
-	for family in ["", "Bundled", "DejaVu Sans Mono", "Poopterm Missing"] {
+	for family in ["", "Bundled", "DejaVu Sans Mono", "Arara Missing"] {
 		let preview = render(family, &features::DEFAULT, theme(), 16.0, (180, 80)).unwrap();
 		assert_eq!(preview.key.family, family);
 	}
@@ -304,7 +304,7 @@ fn all_builtin_themes_produce_a_preview() {
 		ThemeKind::MacOsDark,
 		ThemeKind::MacOsLight,
 		ThemeKind::Nord,
-		ThemeKind::Poop,
+		ThemeKind::Arara,
 		ThemeKind::Dracula,
 		ThemeKind::SolarizedLight,
 	] {
@@ -429,7 +429,7 @@ fn a_minimum_width_and_height_still_render() {
 
 #[test]
 fn the_preview_is_nonempty_at_every_supported_theme_size_pair() {
-	for kind in [ThemeKind::Poop, ThemeKind::MacOsLight] {
+	for kind in [ThemeKind::Arara, ThemeKind::MacOsLight] {
 		for (width, height) in [(320, 120), (400, 160), (760, 180)] {
 			let preview = render(
 				"",
@@ -470,7 +470,7 @@ fn the_preview_leaves_room_for_the_feature_and_weight_rows() {
 
 #[test]
 fn the_preview_weights_are_sorted_unique_css_weights() {
-	for family in ["", "Poopterm Missing Weight Family"] {
+	for family in ["", "Arara Missing Weight Family"] {
 		let preview = render(family, &features::DEFAULT, theme(), 16.0, (200, 80)).unwrap();
 		let mut sorted = preview.weights.clone();
 		sorted.sort_unstable();
@@ -542,7 +542,7 @@ fn a_weight_preview_is_never_blank() {
 #[test]
 fn a_preview_at_a_missing_family_keeps_a_choosable_weight() {
 	let preview = render_weight(
-		"Poopterm Missing Weight Family",
+		"Arara Missing Weight Family",
 		&features::DEFAULT,
 		700,
 		theme(),

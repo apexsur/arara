@@ -9,24 +9,24 @@ if [ ! -f "$zip" ]; then
   exit 1
 fi
 sha=$(sha256sum "$zip" | cut -d' ' -f1)
-out="dist/winget/PoopwareLaboratories/Poopterm/$version"
-url="https://github.com/poopware-laboratories/poopterm/releases/download/v$version/poopterm-$version-windows-x64.zip"
+out="dist/winget/Apexsur/Arara/$version"
+url="https://github.com/apexsur/arara/releases/download/v$version/arara-$version-windows-x64.zip"
 mkdir -p "$out"
-cat > "$out/PoopwareLaboratories.Poopterm.yaml" <<YAML
-PackageIdentifier: PoopwareLaboratories.Poopterm
+cat > "$out/Apexsur.Arara.yaml" <<YAML
+PackageIdentifier: Apexsur.Arara
 PackageVersion: $version
 DefaultLocale: en-US
 ManifestType: version
 ManifestVersion: 1.10.0
 YAML
-cat > "$out/PoopwareLaboratories.Poopterm.installer.yaml" <<YAML
-PackageIdentifier: PoopwareLaboratories.Poopterm
+cat > "$out/Apexsur.Arara.installer.yaml" <<YAML
+PackageIdentifier: Apexsur.Arara
 PackageVersion: $version
 InstallerType: zip
 NestedInstallerType: portable
 NestedInstallerFiles:
-  - RelativeFilePath: poopterm.exe
-    PortableCommandAlias: poopterm
+  - RelativeFilePath: ara.exe
+    PortableCommandAlias: ara
 Installers:
   - Architecture: x64
     InstallerUrl: $url
@@ -34,23 +34,23 @@ Installers:
 ManifestType: installer
 ManifestVersion: 1.10.0
 YAML
-cat > "$out/PoopwareLaboratories.Poopterm.locale.en-US.yaml" <<YAML
-PackageIdentifier: PoopwareLaboratories.Poopterm
+cat > "$out/Apexsur.Arara.locale.en-US.yaml" <<YAML
+PackageIdentifier: Apexsur.Arara
 PackageVersion: $version
 PackageLocale: en-US
-Publisher: Poopware Laboratories
-PackageName: Poopterm
+Publisher: apexsur
+PackageName: Arara
 License: AGPL-3.0-or-later
-LicenseUrl: https://github.com/poopware-laboratories/poopterm/blob/main/LICENSE
+LicenseUrl: https://github.com/apexsur/arara/blob/main/LICENSE
 ShortDescription: A fast, hardware-accelerated terminal emulator written in Rust.
 Description: A fast, hardware-accelerated terminal emulator written in Rust, with its own Vulkan renderer, escape-sequence parser, font engine and image decoders.
-Moniker: poopterm
+Moniker: arara
 Tags:
   - terminal
   - terminal-emulator
   - rust
-PackageUrl: https://github.com/poopware-laboratories/poopterm
-PublisherUrl: https://github.com/poopware-laboratories
+PackageUrl: https://github.com/apexsur/arara
+PublisherUrl: https://github.com/apexsur
 ManifestType: defaultLocale
 ManifestVersion: 1.10.0
 YAML

@@ -63,7 +63,7 @@ fn memory(pairs: &[(u32, u32)]) -> Vec<MemoryType> {
 /// The memory types the bindings read from a driver with `given`.
 fn read(given: &[MemoryType]) -> Vec<MemoryType> {
 	let instance = install(with_memory(given))
-		.create_instance(c"poopterm")
+		.create_instance(c"arara")
 		.unwrap();
 	let device = instance.physical_devices().unwrap()[0];
 	let types = instance.memory_types(device);
@@ -102,7 +102,7 @@ fn at_most_32_memory_types_are_read_whatever_the_driver_claims() {
 #[test]
 fn memory_of_a_device_the_driver_never_listed_is_reported() {
 	let instance = install(with_memory(&memory(&[(0x1, 0)])))
-		.create_instance(c"poopterm")
+		.create_instance(c"arara")
 		.unwrap();
 	assert_eq!(instance.memory_types(RawPhysicalDevice(0x900 as _)), []);
 	let invalid = with(|driver| std::mem::take(&mut driver.invalid));

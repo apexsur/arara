@@ -8,7 +8,7 @@ use crate::{
 };
 
 fn terminal() -> Term {
-	Term::new(5, 3, Theme::from_kind(ThemeKind::Poop), "/".into())
+	Term::new(5, 3, Theme::from_kind(ThemeKind::Arara), "/".into())
 }
 
 fn feed(term: &mut Term, bytes: &str) {
@@ -315,7 +315,7 @@ fn erased_blanks_do_not_take_the_current_background() {
 
 #[test]
 fn scaled_text_is_erased_whole_or_kept_whole() {
-	let mut t = Term::new(8, 3, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut t = Term::new(8, 3, Theme::from_kind(ThemeKind::Arara), "/".into());
 	feed(
 		&mut t,
 		"\x1b]66;s=2;a\x07\x1b[1\"q\x1b]66;s=2;b\x07\x1b[0\"q\x1b[?2J",
@@ -329,7 +329,7 @@ fn scaled_text_is_erased_whole_or_kept_whole() {
 		assert!(multicell(x, y), "the protected block stays at ({x}, {y})");
 	}
 	// Erasing the top row of a block erases its lower half too.
-	let mut t = Term::new(8, 3, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut t = Term::new(8, 3, Theme::from_kind(ThemeKind::Arara), "/".into());
 	feed(&mut t, "\x1b]66;s=2;a\x07\x1b[1;1H\x1b[?2K");
 	let multicell = |x: usize, y: usize| t.extras.multicell(t.grid[y][x].extra).is_some();
 	assert!(

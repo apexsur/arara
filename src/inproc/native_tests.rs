@@ -19,7 +19,7 @@ mod toys;
 
 fn scratch(name: &str) -> PathBuf {
 	let dir = std::env::temp_dir().join(format!(
-		"poopterm-native-{name}-{}-{:?}",
+		"arara-native-{name}-{}-{:?}",
 		std::process::id(),
 		std::thread::current().id()
 	));
@@ -420,7 +420,7 @@ const HELLO_C: &str = r#"
 static int fib(int n) { return n < 2 ? n : fib(n - 1) + fib(n - 2); }
 static int counter = 40;
 int main(int argc, char **argv) {
-	char *text = strdup("poopterm");
+	char *text = strdup("arara");
 	counter += 2;
 	printf("hello from tcc: %s, fib(20)=%d, argc=%d, pi=%.3f, big=%ld, counter=%d\n",
 		text, fib(20), argc, 3.14159, 1L << 40, counter);
@@ -510,7 +510,7 @@ fn tcc_compiles_and_runs_c_in_memory() {
 	let shown = ran(&mut sh, "tcc -run hello.c a b; echo status $?");
 	assert!(
 		shown.contains(
-			"hello from tcc: poopterm, fib(20)=6765, argc=3, pi=3.142, big=1099511627776, counter=42\n"
+			"hello from tcc: arara, fib(20)=6765, argc=3, pi=3.142, big=1099511627776, counter=42\n"
 		),
 		"{shown}"
 	);
@@ -1113,7 +1113,7 @@ fn device_in(
 			.is_err()
 		{
 			// stderr belongs to the program running: leave a note in a file.
-			let note = std::env::temp_dir().join("poopterm-device-test-timeout.txt");
+			let note = std::env::temp_dir().join("arara-device-test-timeout.txt");
 			let _ = fs::write(note, on_screen.shown());
 			std::process::abort();
 		}
@@ -1339,7 +1339,7 @@ fn pipes_feed_each_stage_what_the_one_before_printed() {
 	);
 	assert_eq!(
 		ran(&mut sh, "sort < nope"),
-		"poopsh: nope: No such file or directory (os error 2)\n"
+		"ararash: nope: No such file or directory (os error 2)\n"
 	);
 	assert_eq!(sh.status, 1);
 }
@@ -1380,12 +1380,12 @@ fn a_command_pkg_installed_runs_from_the_path() {
 		archive.len()
 	);
 	fs::write(repo.join("index"), index).unwrap();
-	let packages = home.join("Library/poopterm/packages/bin");
+	let packages = home.join("Library/arara/packages/bin");
 	let path = format!("{}:{}", packages.display(), COMMANDS);
 	sh.env.insert("PATH".into(), path);
 	assert_eq!(
 		ran(&mut sh, "backwards"),
-		"poopsh: backwards: command not found\n"
+		"ararash: backwards: command not found\n"
 	);
 	ran(
 		&mut sh,

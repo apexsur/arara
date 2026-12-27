@@ -1,7 +1,7 @@
 //! A mockup of the whole window chrome, drawn from the same models the
 //! window uses, for before-and-after screenshots of chrome redesigns.
-//! Ignored: run it by hand with `POOPTERM_MOCKUP_DIR` set to where the PNGs
-//! go and `POOPTERM_MOCKUP_LOOK` to `flat`, `bevel` or `minimal`
+//! Ignored: run it by hand with `ARARA_MOCKUP_DIR` set to where the PNGs
+//! go and `ARARA_MOCKUP_LOOK` to `flat`, `bevel` or `minimal`
 //! (`cargo test --release -- --ignored chrome_mockup`).
 mod desktop_tests;
 
@@ -60,7 +60,7 @@ fn tabs() -> Vec<TabInfo> {
 		percent: Some(60),
 	};
 	vec![
-		tab("~/poopterm", None, None, 2),
+		tab("~/arara", None, None, 2),
 		tab("cargo build", Some(Marker::Working), Some(building), 1),
 		tab("vim main.rs", None, None, 1),
 		tab("htop", Some(Marker::Done), None, 1),
@@ -73,18 +73,18 @@ fn terminal(p: &mut Scene, fonts: &mut FontSet, theme: &Theme, (left, top): (usi
 	let ascent = fonts.mono_glyph('M', px).metrics.height as i32;
 	let lines: [&[(&str, u32)]; 7] = [
 		&[
-			("~/poopterm ", theme.palette[3]),
+			("~/arara ", theme.palette[3]),
 			("❯ cargo build --release", theme.fg),
 		],
 		&[
 			("   Compiling ", theme.palette[2]),
-			("poopterm v26.11.87", theme.fg),
+			("arara v26.11.87", theme.fg),
 		],
 		&[
 			("    Finished ", theme.palette[2]),
 			("`release` profile [optimized]", theme.fg),
 		],
-		&[("~/poopterm ", theme.palette[3]), ("❯ ls src", theme.fg)],
+		&[("~/arara ", theme.palette[3]), ("❯ ls src", theme.fg)],
 		&[(
 			"app  bench  fonts  gpu  render  term  ui  vt",
 			theme.palette[4],
@@ -94,7 +94,7 @@ fn terminal(p: &mut Scene, fonts: &mut FontSet, theme: &Theme, (left, top): (usi
 			("bold ", theme.palette[1]),
 			("italic ", theme.palette[5]),
 		],
-		&[("~/poopterm ", theme.palette[3]), ("❯ ", theme.fg)],
+		&[("~/arara ", theme.palette[3]), ("❯ ", theme.fg)],
 	];
 	let advance = fonts.mono_glyph('M', px).metrics.advance_width.ceil() as usize;
 	for (row, spans) in lines.iter().enumerate() {
@@ -129,7 +129,7 @@ fn status(
 		link: None,
 		host: None,
 		place: Some("s1oplus"),
-		cwd: "poopterm",
+		cwd: "arara",
 		shell: &shell,
 		size: (100, 30),
 		theme: theme.kind.name(),
@@ -336,15 +336,15 @@ fn save_pixels(pixels: &[u32], (width, height): (usize, usize), path: &std::path
 }
 
 #[test]
-#[ignore = "writes screenshots; run by hand with POOPTERM_MOCKUP_DIR"]
+#[ignore = "writes screenshots; run by hand with ARARA_MOCKUP_DIR"]
 fn chrome_mockup() {
-	let dir = std::path::PathBuf::from(std::env::var("POOPTERM_MOCKUP_DIR").unwrap());
+	let dir = std::path::PathBuf::from(std::env::var("ARARA_MOCKUP_DIR").unwrap());
 	std::fs::create_dir_all(&dir).unwrap();
-	let look = match std::env::var("POOPTERM_MOCKUP_LOOK").as_deref() {
+	let look = match std::env::var("ARARA_MOCKUP_LOOK").as_deref() {
 		Ok(name) => Look::named(name).unwrap(),
 		Err(_) => Look::Flat,
 	};
-	for (name, kind) in [("dark", ThemeKind::Poop), ("light", ThemeKind::MacOsLight)] {
+	for (name, kind) in [("dark", ThemeKind::Arara), ("light", ThemeKind::MacOsLight)] {
 		let theme = Theme::from_kind(kind);
 		save(
 			&compact(&theme, look),

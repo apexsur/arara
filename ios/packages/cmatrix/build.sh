@@ -1,6 +1,6 @@
 #!/bin/sh
-# Builds cmatrix (https://github.com/abishekvashok/cmatrix, GPL-3.0) as a
-# Poopterm command library: its source as it comes, with the hand-written
+# Builds cmatrix (https://github.com/abishekvashok/cmatrix, GPL-3.0) as an
+# Arara command library: its source as it comes, with the hand-written
 # config.h of this directory, over our own ncurses.
 #
 #   ios/packages/cmatrix/build.sh <iphonesimulator|iphoneos|macosx> <output>

@@ -249,7 +249,7 @@ fn gathered_diagnostics_name_the_release_setting_and_device() {
 	let release = format!(
 		"{} \"{}\"",
 		env!("CARGO_PKG_VERSION"),
-		env!("POOPTERM_CODENAME")
+		env!("ARARA_CODENAME")
 	);
 	let labels: Vec<&str> = diagnostics.facts.iter().map(|(label, _)| *label).collect();
 	assert_eq!(
@@ -388,7 +388,7 @@ fn each_section_has_the_designs_footnote() {
 #[test]
 fn the_log_intro_counts_what_the_log_keeps() {
 	let intro = super::diagnostics_page::log_intro();
-	assert!(intro.starts_with("Warnings Poopterm printed to standard error, oldest first."));
+	assert!(intro.starts_with("Warnings Arara printed to standard error, oldest first."));
 	assert!(
 		intro.ends_with(&format!("The last {} are kept.", crate::warnings::KEPT)),
 		"{intro}"

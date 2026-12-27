@@ -32,7 +32,7 @@ What was hardened on top of `local/maximized`, and what it cost.
 
 ## Cost
 
-None measurable. `poopterm --benchmark --repeat 3`, Apple Silicon,
+None measurable. `ara --benchmark --repeat 3`, Apple Silicon,
 release, alternating preview / hardened / hardened / preview (overall
 MB/s, parse and with rendering):
 

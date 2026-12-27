@@ -1,6 +1,6 @@
 # Testing
 
-Poopterm is developed test-first, with at least three lines of tests for
+Arara is developed test-first, with at least three lines of tests for
 every line of production code in each pull request (see the workflow in
 [`AGENTS.md`](../AGENTS.md#workflow-31-test-driven-development)). This page
 covers where tests live and how to write them; the 3:1 check counts the
@@ -97,7 +97,7 @@ RUSTFLAGS=-Zsanitizer=address ASAN_OPTIONS=detect_leaks=0 CARGO_TARGET_DIR=targe
 ## Fuzzing
 
 The parsers of untrusted input have coverage-guided `cargo-fuzz` targets in
-`fuzz/`, all driven through the hidden `poopterm::fuzzing` facade, which is
+`fuzz/`, all driven through the hidden `arara::fuzzing` facade, which is
 compiled only with the `fuzzing` feature that only the fuzz crate turns on:
 
 | Target | What it checks |
@@ -190,7 +190,7 @@ drawing code, also compare a fixed screen before and after:
    text, 256 colors, wide and combining characters, box drawing).
 2. Launch both builds with it, using a temporary config so your own settings
    and sessions are untouched:
-   `POOPTERM_CONFIG=/tmp/cfg/config.toml SHELL=/path/fake-shell.sh target/release/poopterm`
+   `ARARA_CONFIG=/tmp/cfg/config.toml SHELL=/path/fake-shell.sh target/release/ara`
 3. Screenshot both windows at the same size and compare them with
    ImageMagick: `magick compare -metric AE before.png after.png diff.png`.
    Zero differing pixels means the change is visually neutral.
@@ -208,7 +208,7 @@ Notes:
   text out at the initial 80 columns, and the screenshot depends on timing.
 - **Damage tracking.** Most frames redraw only changed rows. To check partial
   redraws, make the fake shell print in steps (scrolling, cursor moves), screenshot the same build with and without
-  `POOPTERM_FULL_REDRAW=1`, and compare. That variable disables partial
+  `ARARA_FULL_REDRAW=1`, and compare. That variable disables partial
   redraws.
 - Where screenshots are unavailable (a compositor without a screenshot tool,
   CI, a cloud session), render the
@@ -218,7 +218,7 @@ Notes:
 - **Screenshots for a pull request** go in `docs/screenshots/<topic>/` in
   that same pull request, never on a separate branch (`main` is the only
   long-lived branch). Link them by their path on `main`
-  (`https://github.com/poopware-laboratories/poopterm/blob/main/docs/screenshots/<topic>/<file>.png?raw=true`);
+  (`https://github.com/apexsur/arara/blob/main/docs/screenshots/<topic>/<file>.png?raw=true`);
   the links work once the pull request merges.
 - Debug builds panic if a thread locks a terminal it already holds, so run
   new UI code paths in a debug build at least once.

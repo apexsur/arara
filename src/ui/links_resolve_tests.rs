@@ -14,7 +14,7 @@ impl Drop for Scratch {
 }
 
 fn scratch(name: &str) -> Scratch {
-	let dir = std::env::temp_dir().join(format!("poopterm-resolve-{}-{name}", std::process::id()));
+	let dir = std::env::temp_dir().join(format!("arara-resolve-{}-{name}", std::process::id()));
 	let _ = fs::remove_dir_all(&dir);
 	fs::create_dir_all(&dir).unwrap();
 	// Resolved, so expected paths match what the checks compare.
