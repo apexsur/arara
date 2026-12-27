@@ -22,10 +22,10 @@ def pinned_nightly():
     return datetime.date.fromisoformat(channel[1])
 
 
-def locked_day(name):
-    """The UTC day of the commit flake.lock pins for the input `name`."""
+def locked_at(name):
+    """When the commit flake.lock pins for the input `name` was made, in UTC."""
     node = LOCK['nodes'][LOCK['nodes']['root']['inputs'][name]]
-    return datetime.datetime.fromtimestamp(node['locked']['lastModified'], datetime.UTC).date()
+    return datetime.datetime.fromtimestamp(node['locked']['lastModified'], datetime.UTC)
 
 
 def fileset(text):
@@ -54,14 +54,16 @@ class Toolchain(unittest.TestCase):
         self.assertNotRegex(FLAKE, r'\d{4}-\d{2}-\d{2}')
 
     def test_the_locked_rust_overlay_knows_the_pinned_nightly(self):
-        # rust-overlay lists a nightly from the day after its date at the
-        # earliest: moving the pin past the lock fails every Nix build.
-        # Move it with `nix flake update rust-overlay`.
-        self.assertGreater(locked_day('rust-overlay'), pinned_nightly())
+        # rust-overlay lists a nightly between 07:30 and 09:00 UTC on its own
+        # day: moving the pin past the lock fails every Nix build. Move it
+        # with `nix flake update rust-overlay`.
+        listed = datetime.datetime.combine(pinned_nightly(), datetime.time(7, 30), datetime.UTC)
+        self.assertGreaterEqual(locked_at('rust-overlay'), listed)
 
-    def test_the_lock_day_is_read_from_the_named_input(self):
+    def test_the_lock_time_is_read_from_the_named_input(self):
+        self.assertGreater(locked_at('rust-overlay'), datetime.datetime(2026, 1, 1, tzinfo=datetime.UTC))
         with self.assertRaises(KeyError):
-            locked_day('no-such-input')
+            locked_at('no-such-input')
 
     def test_rust_overlay_builds_against_the_locked_nixpkgs(self):
         overlay = LOCK['nodes'][LOCK['nodes']['root']['inputs']['rust-overlay']]

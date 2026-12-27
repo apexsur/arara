@@ -11,10 +11,10 @@
 # checksum, when rust-toolchain.toml moves to a new major version.
 set -euo pipefail
 
-version=23.1.7
+version=23.1.8
 directory=${1:?usage: scripts/fetch-bolt.sh DIRECTORY}
 name=LLVM-$version-Linux-X64
-sum=bfee2ae6c504a25959214f4af7bfaa7e29b4aaef54f98f59daa3385449c5baf0
+sum=d14d3b1a4aa77813d489e79ea27c9dd8f9d560f6be416ece307dffaf8e3a4c0b
 if [[ $(uname -m) != x86_64 ]]; then
 	echo "fetch-bolt.sh: only for x86-64, not $(uname -m)" >&2
 	exit 1
