@@ -141,8 +141,6 @@ Open:
 
 - Sample-based PGO (AutoFDO) from perf profiles of real use, with nightly
   `-Zprofile-sample-use` ([#35](https://github.com/apexsur/arara/issues/35)).
-- Hot-function ordering and identical code folding at link time, which
-  also works on macOS ([#38](https://github.com/apexsur/arara/issues/38)).
 
 Done (the issues hold the numbers):
 

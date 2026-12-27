@@ -26,7 +26,8 @@ if [[ ${1:-} == --inside ]]; then
 	. "$HOME/.cargo/env"
 	rustup toolchain install --profile minimal
 	if [[ ${2:-release} == dist ]]; then
-		rustup component add llvm-tools
+		# rust-src: the profiled builds compile the standard library too.
+		rustup component add llvm-tools rust-src
 		# An X server, what Arara opens a window with, and Mesa's software
 		# GPU: training uses the terminal in a real window.
 		apt-get install -qy --no-install-recommends xvfb libxtst6 libx11-xcb1 libxcursor1 libxi6 libxrandr2 \
