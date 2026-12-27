@@ -80,29 +80,28 @@ find your tools; see [macOS app bundle](docs/configuration.md#macos-app-bundle).
 <details>
 <summary><b>Debian and Ubuntu</b> (APT)</summary>
 
-Packages for x86-64 Debian 12 or newer are published through the
-[pooplabs APT repository](https://github.com/poopware-laboratories/pooplabs-apt-repo):
+Packages for Debian 12 or newer, on x86-64 and on 64-bit and 32-bit ARM, are
+in the [apexsur package feed](https://apexsur.github.io/packages/). Its page
+has the commands to add it. Then:
 
 ```sh
-echo 'deb [trusted=yes] https://poopware-laboratories.github.io/pooplabs-apt-repo/ ./' \
-  | sudo tee /etc/apt/sources.list.d/pooplabs.list
-sudo apt update
 sudo apt install poopterm
 ```
 
-The repository is unsigned, so `trusted=yes` skips APT's signature check;
-install from it only if you trust Poopterm Labs. The package includes the
-desktop launcher, icons and terminfo entry.
+The package includes the desktop launcher, icons and terminfo entry.
 
-On 64-bit ARM, releases after 26.12.1 carry an arm64 package on the
-[releases page](https://github.com/poopware-laboratories/poopterm/releases):
+If you added the feed at its old address, which ended in
+`/pooplabs-apt-repo/`, [remove that one](https://apexsur.github.io/packages/#moving).
+It gets no more updates and is no longer part of this project.
+
+Without the feed, take the `.deb` for your processor from the
+[releases page](https://github.com/apexsur/pica/releases):
 
 ```sh
 sudo apt install ./poopterm_*-1_arm64.deb
 ```
 
-On 32-bit ARM (`armhf`: ARMv7 with VFPv3, NEON not needed) take the
-`poopterm_*-1_armhf.deb` of releases after 26.12.1 the same way.
+The `armhf` one is for 32-bit ARM: ARMv7 with VFPv3, NEON not needed.
 
 </details>
 
@@ -111,11 +110,12 @@ On 32-bit ARM (`armhf`: ARMv7 with VFPv3, NEON not needed) take the
 
 Each [release](https://github.com/poopware-laboratories/poopterm/releases)
 carries an RPM package for 64-bit Fedora and related distributions, with the
-same profile-guided build, launcher, icons and terminfo entry. There is no
-DNF repository yet, so updates are installed the same way:
+same profile-guided build, launcher, icons and terminfo entry. To get updates
+too, add the [apexsur package feed](https://apexsur.github.io/packages/), whose
+page has the commands. Then:
 
 ```sh
-sudo dnf install ./poopterm-26.11.0-1.x86_64.rpm
+sudo dnf install poopterm
 ```
 
 </details>
