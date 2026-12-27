@@ -462,3 +462,57 @@ fn marking_an_empty_history_does_nothing() {
 	assert!(s.is_empty());
 	assert!(!s.wrapped(0));
 }
+
+#[test]
+fn rows_cut_by_narrowing_leave_room_for_new_ones() {
+	let mut s = Scrollback::default();
+	let wide: Vec<String> = (0..64).map(|n| format!("{n:02}").repeat(20)).collect();
+	for line in &wide {
+		push(&mut s, &row(line, 40), PAD, 100);
+	}
+	assert_eq!(
+		s.capacity().0,
+		64 * 40,
+		"the ring is full, the limit is not"
+	);
+	s.truncate_cols(5);
+	let mut kept: Vec<String> = wide.iter().map(|line| line[..5].to_owned()).collect();
+	for n in 0..36 {
+		let line = format!("new{n:02}");
+		assert_eq!(push(&mut s, &row(&line, 5), PAD, 100), (0, 5));
+		kept.push(line);
+		assert_eq!(lines(&s), kept, "after {n} new rows");
+	}
+}
+
+#[test]
+fn random_widths_pops_and_limits_keep_every_row() {
+	let mut rng = crate::bench::corpus::Rng::new(143);
+	for round in 0..150 {
+		let (mut s, mut kept) = (Scrollback::default(), Vec::<String>::new());
+		// Limits on both sides of the 64 rows a new ring has room for.
+		let limit = 1 + rng.below(200);
+		for width in 0..6 {
+			let cols = 1 + rng.below(60);
+			s.truncate_cols(cols);
+			kept.iter_mut().for_each(|line| line.truncate(cols));
+			for n in 0..rng.below(120) {
+				if rng.below(20) == 0 {
+					assert_eq!(s.pop_back().map(|cells| text(&cells)), kept.pop());
+				}
+				let mut line = format!("{n:03}").repeat(20);
+				line.truncate(cols - rng.below(cols.min(3)));
+				let evicted = (kept.len() + 1).saturating_sub(limit);
+				let pushed = push(&mut s, &row(&line, cols), PAD, limit);
+				assert_eq!(pushed, (evicted, line.len()));
+				kept.drain(..evicted);
+				kept.push(line);
+			}
+			assert_eq!(
+				lines(&s),
+				kept,
+				"round {round}, width {width}: {cols} columns"
+			);
+		}
+	}
+}
