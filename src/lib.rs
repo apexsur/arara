@@ -118,6 +118,12 @@ mod theme_palette_tests;
 #[cfg(test)]
 mod theme_upstream_tests;
 mod ui;
+mod user_dirs;
+#[cfg(all(test, unix))]
+mod user_dirs_tests;
+mod variables;
+#[cfg(test)]
+mod variables_tests;
 mod vt;
 mod wallpaper;
 mod warnings;

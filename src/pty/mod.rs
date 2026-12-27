@@ -372,10 +372,10 @@ pub(crate) fn spawn_session(
 }
 
 /// Whether tabs run the in-process shell: always on iOS, where no other
-/// program may run, and on request (`POOPTERM_IN_PROCESS`) elsewhere.
+/// program may run, and on request (`ARARA_IN_PROCESS`) elsewhere.
 #[cfg(unix)]
 pub(crate) fn in_process() -> bool {
-	cfg!(target_os = "ios") || std::env::var_os("POOPTERM_IN_PROCESS").is_some()
+	cfg!(target_os = "ios") || crate::variables::os("ARARA_IN_PROCESS").is_some()
 }
 
 /// How a tab starts `shell` in `cwd`: with its integration arguments, and

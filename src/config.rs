@@ -12,6 +12,7 @@ use crate::ui::{
 	font_size::{FontSize, SETTINGS_MAX, SETTINGS_MIN},
 	frame::WindowFrame,
 };
+use crate::user_dirs::{IOS_SUPPORT, USER};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum RendererPreference {
@@ -262,10 +263,10 @@ fn at_path(operation: &str, path: &Path, error: io::Error) -> io::Error {
 	)
 }
 
-/// Config file location: `$POOPTERM_CONFIG`, then the platform config
+/// Config file location: `$ARARA_CONFIG`, then the platform config
 /// directory, then `./poopterm/config.toml` as a last resort.
 pub fn config_path() -> PathBuf {
-	let override_path = env::var_os("POOPTERM_CONFIG").map(PathBuf::from);
+	let override_path = crate::variables::os("ARARA_CONFIG").map(PathBuf::from);
 	let home = home_dir();
 	if let Some(path) = config_override(override_path, home.as_deref(), cfg!(target_os = "ios")) {
 		return path;
@@ -285,7 +286,7 @@ fn ios_support_dir(home: &Path) -> PathBuf {
 }
 
 fn ios_config_path(home: &Path) -> PathBuf {
-	ios_support_dir(home).join("Poopterm/config.toml")
+	ios_user_dir(home, None).join("config.toml")
 }
 
 #[cfg_attr(
@@ -294,8 +295,8 @@ fn ios_config_path(home: &Path) -> PathBuf {
 )]
 fn ios_user_dir(home: &Path, xdg: Option<PathBuf>) -> PathBuf {
 	xdg
-		.map(|path| path.join("poopterm"))
-		.unwrap_or_else(|| ios_support_dir(home).join("Poopterm"))
+		.map(|path| USER.inside(&path))
+		.unwrap_or_else(|| IOS_SUPPORT.inside(&ios_support_dir(home)))
 }
 
 /// Per-user configuration directory.
@@ -304,7 +305,7 @@ fn config_dir() -> Option<PathBuf> {
 	{
 		windows_dir(
 			"APPDATA",
-			"poopterm",
+			USER,
 			crate::sys::known_folder::roaming_app_data,
 			|name| env::var_os(name),
 		)
@@ -321,7 +322,7 @@ pub fn data_dir() -> Option<PathBuf> {
 	{
 		windows_dir(
 			"LOCALAPPDATA",
-			"poopterm",
+			USER,
 			crate::sys::known_folder::local_app_data,
 			|name| env::var_os(name),
 		)
@@ -336,7 +337,7 @@ pub fn state_dir() -> Option<PathBuf> {
 	{
 		windows_dir(
 			"LOCALAPPDATA",
-			"poopterm-state",
+			crate::user_dirs::STATE,
 			crate::sys::known_folder::local_app_data,
 			|name| env::var_os(name),
 		)
@@ -351,7 +352,7 @@ pub fn cache_dir() -> Option<PathBuf> {
 	{
 		windows_dir(
 			"LOCALAPPDATA",
-			"poopterm-cache",
+			crate::user_dirs::CACHE,
 			crate::sys::known_folder::local_app_data,
 			|name| env::var_os(name),
 		)
@@ -412,14 +413,14 @@ pub(crate) fn preferred_home(
 	}
 }
 
-/// The known folder `known` names, else `%<variable>%`, each with `leaf`
-/// appended. Data, state and cache get different leaves (`poopterm`,
+/// The known folder `known` names, else `%<variable>%`, each with one of
+/// `names` appended. Data, state and cache get different names (`poopterm`,
 /// `poopterm-state`, `poopterm-cache`): one shared directory would let
 /// clearing the cache wipe the session state with it.
 #[cfg(any(windows, test))]
 fn windows_dir(
 	variable: &str,
-	leaf: &str,
+	names: crate::user_dirs::Names,
 	known: fn() -> Option<PathBuf>,
 	lookup: impl Fn(&str) -> Option<OsString>,
 ) -> Option<PathBuf> {
@@ -430,10 +431,10 @@ fn windows_dir(
 				.map(PathBuf::from)
 				.filter(|base| !base.as_os_str().is_empty() && base.is_absolute())
 		})?;
-	Some(base.join(leaf))
+	Some(names.inside(&base))
 }
 
-/// `poopterm` inside an XDG base directory. On macOS, an unset variable
+/// Our directory inside an XDG base directory. On macOS, an unset variable
 /// means Application Support instead of `default`; iOS always uses its sandboxed
 /// Application Support directory unless a sandbox-local XDG path is set.
 #[cfg(not(windows))]
@@ -451,7 +452,14 @@ fn user_dir(variable: &str, default: &str) -> Option<PathBuf> {
 	} else {
 		default
 	};
-	Some(xdg_base(env::var_os(variable), home.as_deref(), default)?.join("poopterm"))
+	unix_dir(env::var_os(variable), home.as_deref(), default)
+}
+
+/// Our directory in the XDG base directory `value` names, else in `default`
+/// under `home`.
+#[cfg(not(windows))]
+fn unix_dir(value: Option<OsString>, home: Option<&Path>, default: &str) -> Option<PathBuf> {
+	Some(USER.inside(&xdg_base(value, home, default)?))
 }
 
 fn config_override(value: Option<PathBuf>, home: Option<&Path>, ios: bool) -> Option<PathBuf> {
@@ -508,8 +516,14 @@ pub fn quote_config_string(value: &str) -> String {
 }
 
 #[cfg(test)]
+#[path = "config_dirs_tests.rs"]
+mod dirs_tests;
+
+#[cfg(test)]
 mod tests {
 	use super::*;
+	#[cfg(windows)]
+	use crate::user_dirs::{CACHE, STATE};
 
 	#[test]
 	fn the_shell_calls_documents_home_on_ios_and_the_home_elsewhere() {
@@ -647,7 +661,7 @@ mod tests {
 		let known = || Some(PathBuf::from(r"C:\Users\me\AppData\Roaming"));
 		let env = |name: &str| (name == "APPDATA").then(|| OsString::from(r"C:\stale"));
 		assert_eq!(
-			windows_dir("APPDATA", "poopterm", known, env),
+			windows_dir("APPDATA", USER, known, env),
 			Some(PathBuf::from(r"C:\Users\me\AppData\Roaming\poopterm"))
 		);
 	}
@@ -658,18 +672,15 @@ mod tests {
 		let none = || None;
 		let env = |name: &str| (name == "LOCALAPPDATA").then(|| OsString::from(r"C:\Local"));
 		assert_eq!(
-			windows_dir("LOCALAPPDATA", "poopterm-cache", none, env),
+			windows_dir("LOCALAPPDATA", CACHE, none, env),
 			Some(PathBuf::from(r"C:\Local\poopterm-cache"))
 		);
 		// An empty variable names nothing, and no source at all gives none.
 		assert_eq!(
-			windows_dir("LOCALAPPDATA", "poopterm", none, |_| Some(OsString::new())),
+			windows_dir("LOCALAPPDATA", USER, none, |_| Some(OsString::new())),
 			None
 		);
-		assert_eq!(
-			windows_dir("LOCALAPPDATA", "poopterm", none, |_| None),
-			None
-		);
+		assert_eq!(windows_dir("LOCALAPPDATA", USER, none, |_| None), None);
 	}
 
 	#[cfg(windows)]
@@ -678,11 +689,11 @@ mod tests {
 		let empty = || Some(PathBuf::new());
 		let env = |name: &str| (name == "APPDATA").then(|| OsString::from(r"C:\Roaming"));
 		assert_eq!(
-			windows_dir("APPDATA", "poopterm", empty, env),
+			windows_dir("APPDATA", USER, empty, env),
 			Some(PathBuf::from(r"C:\Roaming\poopterm"))
 		);
 		assert_eq!(
-			windows_dir("APPDATA", "poopterm", empty, |_| None),
+			windows_dir("APPDATA", USER, empty, |_| None),
 			None,
 			"an empty folder is no directory"
 		);
@@ -693,7 +704,7 @@ mod tests {
 	fn a_trailing_separator_on_the_base_does_not_double() {
 		let known = || Some(PathBuf::from(r"C:\Users\me\AppData\Local\"));
 		assert_eq!(
-			windows_dir("LOCALAPPDATA", "poopterm-state", known, |_| None),
+			windows_dir("LOCALAPPDATA", STATE, known, |_| None),
 			Some(PathBuf::from(r"C:\Users\me\AppData\Local\poopterm-state"))
 		);
 	}
@@ -704,7 +715,7 @@ mod tests {
 		// whatever directory the process happened to start in.
 		let none = || None;
 		let env = |name: &str| (name == "LOCALAPPDATA").then(|| OsString::from("relative"));
-		assert_eq!(windows_dir("LOCALAPPDATA", "poopterm", none, env), None);
+		assert_eq!(windows_dir("LOCALAPPDATA", USER, none, env), None);
 	}
 
 	#[cfg(windows)]
@@ -713,7 +724,7 @@ mod tests {
 		let known = || Some(PathBuf::from("relative"));
 		let env = |name: &str| (name == "LOCALAPPDATA").then(|| OsString::from(r"C:\Local"));
 		assert_eq!(
-			windows_dir("LOCALAPPDATA", "poopterm", known, env),
+			windows_dir("LOCALAPPDATA", USER, known, env),
 			Some(PathBuf::from(r"C:\Local\poopterm"))
 		);
 	}
@@ -724,7 +735,7 @@ mod tests {
 		let empty = || Some(PathBuf::new());
 		let env = |name: &str| (name == "APPDATA").then(|| OsString::from(r"C:\Roaming"));
 		assert_eq!(
-			windows_dir("APPDATA", "poopterm", empty, env),
+			windows_dir("APPDATA", USER, empty, env),
 			Some(PathBuf::from(r"C:\Roaming\poopterm"))
 		);
 	}
@@ -735,7 +746,7 @@ mod tests {
 		let known = || Some(PathBuf::from(r"C:\Users\me\AppData\Roaming"));
 		let env = |name: &str| (name == "APPDATA").then(|| OsString::from("relative"));
 		assert_eq!(
-			windows_dir("APPDATA", "poopterm", known, env),
+			windows_dir("APPDATA", USER, known, env),
 			Some(PathBuf::from(r"C:\Users\me\AppData\Roaming\poopterm"))
 		);
 	}
@@ -746,7 +757,7 @@ mod tests {
 		let known = || Some(PathBuf::from("relative"));
 		let env = |name: &str| (name == "APPDATA").then(|| OsString::from(r"C:\Roaming"));
 		assert_eq!(
-			windows_dir("APPDATA", "poopterm", known, env),
+			windows_dir("APPDATA", USER, known, env),
 			Some(PathBuf::from(r"C:\Roaming\poopterm"))
 		);
 	}
@@ -756,7 +767,7 @@ mod tests {
 	fn two_relative_bases_name_no_directory() {
 		let known = || Some(PathBuf::from("known"));
 		let env = |_: &str| Some(OsString::from("environment"));
-		assert_eq!(windows_dir("APPDATA", "poopterm", known, env), None);
+		assert_eq!(windows_dir("APPDATA", USER, known, env), None);
 	}
 
 	#[cfg(windows)]
@@ -764,7 +775,7 @@ mod tests {
 	fn a_drive_root_is_absolute() {
 		let known = || Some(PathBuf::from(r"C:\"));
 		assert_eq!(
-			windows_dir("APPDATA", "poopterm", known, |_| None),
+			windows_dir("APPDATA", USER, known, |_| None),
 			Some(PathBuf::from(r"C:\poopterm"))
 		);
 	}
@@ -774,7 +785,7 @@ mod tests {
 	fn a_drive_with_forward_slashes_is_absolute() {
 		let env = |_: &str| Some(OsString::from("C:/Users/me"));
 		assert_eq!(
-			windows_dir("APPDATA", "poopterm", || None, env),
+			windows_dir("APPDATA", USER, || None, env),
 			Some(PathBuf::from("C:/Users/me/poopterm"))
 		);
 	}
@@ -783,7 +794,7 @@ mod tests {
 	#[test]
 	fn a_relative_variable_name_is_never_resolved_against_the_cwd() {
 		let env = |_: &str| Some(OsString::from(r".\relative"));
-		assert_eq!(windows_dir("APPDATA", "poopterm", || None, env), None);
+		assert_eq!(windows_dir("APPDATA", USER, || None, env), None);
 	}
 
 	#[cfg(windows)]
@@ -791,7 +802,7 @@ mod tests {
 	fn a_trailing_separator_on_the_environment_base_does_not_double() {
 		let env = |name: &str| (name == "LOCALAPPDATA").then(|| OsString::from(r"C:\Local\"));
 		assert_eq!(
-			windows_dir("LOCALAPPDATA", "poopterm", || None, env),
+			windows_dir("LOCALAPPDATA", USER, || None, env),
 			Some(PathBuf::from(r"C:\Local\poopterm"))
 		);
 	}
@@ -801,7 +812,7 @@ mod tests {
 		assert_eq!(
 			windows_dir(
 				"APPDATA",
-				"poopterm",
+				USER,
 				|| Some(PathBuf::new()),
 				|_| Some(OsString::new())
 			),
@@ -833,7 +844,7 @@ mod tests {
 	#[cfg(windows)]
 	#[test]
 	fn the_config_file_is_config_toml_under_the_config_directory() {
-		if std::env::var_os("POOPTERM_CONFIG").is_some() {
+		if crate::variables::os("ARARA_CONFIG").is_some() {
 			return; // the environment names the file itself
 		}
 		let path = config_path();

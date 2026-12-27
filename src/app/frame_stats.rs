@@ -1,6 +1,6 @@
 //! Frame timing for benchmarks: how long each frame took to paint and
 //! show, and how long typing took to reach the screen. Recorded only when
-//! `POOPTERM_FRAME_STATS` names a file, which gets the samples as JSON on
+//! `ARARA_FRAME_STATS` names a file, which gets the samples as JSON on
 //! exit, for a benchmark to summarize.
 use std::{
 	ffi::OsString,
@@ -10,7 +10,7 @@ use std::{
 };
 
 /// The environment variable naming the report's file.
-pub(super) const VARIABLE: &str = "POOPTERM_FRAME_STATS";
+pub(super) const VARIABLE: &str = "ARARA_FRAME_STATS";
 /// Samples kept per measure; a benchmark needs far fewer.
 pub(super) const MAX_SAMPLES: usize = 1 << 16;
 

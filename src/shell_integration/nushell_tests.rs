@@ -198,8 +198,8 @@ fn injection_loads_the_hook_and_restores_xdg_data_dirs() {
 /// socket the command sees, with `env` set before the hook runs.
 fn term_around(line: &str, env: &[(&str, &str)]) -> Option<String> {
 	let script = "source shell-integration/nushell.nu; \
-		__poopterm_before_command $env.LINE; let during = $env.TERM; \
-		let socket = $env.SSH_AUTH_SOCK; __poopterm_before_prompt; \
+		__arara_before_command $env.LINE; let during = $env.TERM; \
+		let socket = $env.SSH_AUTH_SOCK; __arara_before_prompt; \
 		print -n $'($during) ($env.TERM) ($socket) ($env.__POOPTERM_RESTORE_TERM? | default cleared)'";
 	let mut vars = vec![
 		("LINE", line),
@@ -271,7 +271,7 @@ fn ssh_keeps_the_term_when_asked_or_when_it_is_not_poopterms() {
 #[test]
 fn a_prompt_without_ssh_before_it_leaves_the_term_alone() {
 	let script = "source shell-integration/nushell.nu; $env.TERM = 'xterm-poopterm'; \
-		__poopterm_before_prompt; print -n $'($env.TERM) ($env.__POOPTERM_RESTORE_TERM? | default none)'";
+		__arara_before_prompt; print -n $'($env.TERM) ($env.__POOPTERM_RESTORE_TERM? | default none)'";
 	let Some((stdout, stderr)) = nu(script, &[]) else {
 		return;
 	};

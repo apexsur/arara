@@ -142,7 +142,7 @@ impl Drop for Scratch {
 }
 
 /// A fake `ssh` on PATH that prints the TERM it was started with.
-fn fake_ssh(dir: &std::path::Path) -> std::ffi::OsString {
+pub(super) fn fake_ssh(dir: &std::path::Path) -> std::ffi::OsString {
 	let bin = dir.join("bin");
 	std::fs::create_dir_all(&bin).unwrap();
 	let ssh = bin.join("ssh");

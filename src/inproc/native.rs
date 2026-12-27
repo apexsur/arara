@@ -183,7 +183,7 @@ pub(crate) fn run(library: &Path, run: &Run) -> Result<Ran, String> {
 	})
 }
 
-/// Every command goes through our loader, not dyld (`POOPTERM_LOADER=1`
+/// Every command goes through our loader, not dyld (`ARARA_LOADER=1`
 /// does the same): for testing the loader on real programs.
 #[cfg(target_vendor = "apple")]
 pub(crate) static FORCE_LOADER: std::sync::atomic::AtomicBool =
@@ -194,7 +194,7 @@ pub(crate) static FORCE_LOADER: std::sync::atomic::AtomicBool =
 #[cfg(target_vendor = "apple")]
 pub(crate) fn open(path: &Path) -> Result<crate::jit::Opened, String> {
 	let force = FORCE_LOADER.load(std::sync::atomic::Ordering::Relaxed)
-		|| std::env::var_os("POOPTERM_LOADER").is_some_and(|value| value == "1");
+		|| crate::variables::os("ARARA_LOADER").is_some_and(|value| value == "1");
 	crate::jit::open(path, force)
 }
 

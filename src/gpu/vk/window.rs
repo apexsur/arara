@@ -106,7 +106,7 @@ impl GpuWindow {
 			presenter: window.platform().presenter().to_owned(),
 			cpu: chosen.kind == Kind::Cpu,
 		};
-		let disable = std::env::var(optional::VARIABLE).ok();
+		let disable = crate::variables::text(optional::VARIABLE);
 		let offered = instance.device_extensions(physical)?;
 		let mut optional = Optional::found(&offered, disable.as_deref());
 		optional.keep_supported(|feature| instance.has_feature(physical, feature));

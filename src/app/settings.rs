@@ -67,7 +67,12 @@ impl SettingsEditor {
 		let text = std::fs::read_to_string(config_path()).unwrap_or_default();
 		let value = |key| config::value(&text, key);
 		Self {
-			theme: Theme::from_config(&text, std::env::var("POOPTERM_THEME").ok().as_deref(), None).kind,
+			theme: Theme::from_config(
+				&text,
+				crate::variables::text("ARARA_THEME").as_deref(),
+				None,
+			)
+			.kind,
 			palette_overrides: palette_overrides(&text),
 			preferences: Preferences::parse(&text),
 			picked_style: None,
@@ -99,7 +104,7 @@ impl SettingsEditor {
 		self.copied.clear();
 		if page == SettingsPage::Fonts && self.fonts.families.is_empty() {
 			self.fonts.families = crate::fonts::system_fonts().monospace_families();
-			if std::env::var_os("POOPTERM_FONT").is_some()
+			if crate::variables::os("ARARA_FONT").is_some()
 				|| read_config_value("font_path").is_some_and(|path| !path.trim().is_empty())
 			{
 				self.status = "POOPTERM_FONT or font_path overrides the font chosen here.".into();
@@ -562,7 +567,7 @@ impl App {
 	/// What the Diagnostics page shows now.
 	pub(super) fn diagnostics(&self) -> Diagnostics {
 		// pr-check: window glue: reads the real renderer, environment and warnings
-		let variable = std::env::var(backend::VARIABLE).ok();
+		let variable = crate::variables::text(backend::VARIABLE);
 		let preference = backend::preference(self.preferences.renderer, variable.as_deref());
 		let gpu = self.renderer.as_ref().and_then(renderer::Renderer::facts);
 		let home = crate::config::home_dir();

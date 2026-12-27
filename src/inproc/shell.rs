@@ -400,7 +400,8 @@ impl Shell {
 			}
 			"pkg" => {
 				let root = crate::pkg::root(&self.support);
-				let source = self.env.get("POOPTERM_PKG_SOURCE").map(String::as_str);
+				let source =
+					crate::variables::find("ARARA_PKG_SOURCE", |name| self.env.get(name)).map(String::as_str);
 				let fetch = |url: &str| crate::pkg::fetch::fetch(url, crate::pkg::DOWNLOAD_LIMIT);
 				let default = crate::pkg::source::default();
 				let (text, status) =

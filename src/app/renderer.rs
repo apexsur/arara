@@ -206,7 +206,7 @@ impl Renderer {
 		window: Arc<Window>,
 		preference: RendererPreference,
 	) -> Result<(Self, Drawing), String> {
-		let variable = std::env::var(backend::VARIABLE).ok();
+		let variable = crate::variables::text(backend::VARIABLE);
 		let preference = backend::preference(preference, variable.as_deref());
 		// The Windows GPU path is not verified with a real window and
 		// loader yet, so there `Auto` stays on software; only an explicit

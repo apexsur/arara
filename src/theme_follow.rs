@@ -1,4 +1,4 @@
-//! Which theme to show: `POOPTERM_THEME`, else `theme_light` or
+//! Which theme to show: `ARARA_THEME`, else `theme_light` or
 //! `theme_dark` for the desktop's appearance when one is set for it, else
 //! `theme`, else Poop's own.
 use crate::theme::ThemeKind;
