@@ -21,6 +21,11 @@ def job(id, name, conclusion):
 
 
 GREEN = [job(1, 'check', 'success'), job(3, 'freebsd', 'success')]
+# What main's run of 2026-12-27 left behind: no Mac for either job, so
+# mac-checked had nothing to go by and failed, on a runner of its own.
+NO_MAC_ON_MAIN = GREEN + [job(2, 'macos', 'cancelled'), job(4, 'ios', 'cancelled'), job(9, 'CI passed', 'success'),
+                          job(5, 'mac-checked', 'failure'), job(10, 'release', 'skipped')]
+EXIT_1 = ['Process completed with exit code 1.']
 
 
 class Decision(unittest.TestCase):
@@ -51,6 +56,17 @@ class Decision(unittest.TestCase):
         jobs = GREEN + [job(2, 'macos', 'cancelled'), job(9, 'CI passed', 'failure'),
                         job(10, 'release', 'skipped'), job(11, 'release-ios', 'skipped')]
         self.assertTrue(retry_ci.should_rerun(jobs, {2: STRANDED}, attempt=1))
+
+    def test_a_run_on_main_that_got_no_mac_runs_again(self):
+        self.assertTrue(retry_ci.should_rerun(NO_MAC_ON_MAIN, {2: STRANDED, 4: STRANDED, 5: EXIT_1}, attempt=1))
+
+    def test_a_mac_job_that_failed_for_real_stays_final_on_main(self):
+        jobs = GREEN + [job(2, 'macos', 'failure'), job(4, 'ios', 'cancelled'), job(5, 'mac-checked', 'failure')]
+        self.assertFalse(retry_ci.should_rerun(jobs, {2: EXIT_1, 4: STRANDED, 5: EXIT_1}, attempt=1))
+
+    def test_the_mac_check_failing_by_itself_is_no_reason_to_rerun(self):
+        jobs = GREEN + [job(2, 'macos', 'success'), job(4, 'ios', 'success'), job(5, 'mac-checked', 'failure')]
+        self.assertFalse(retry_ci.should_rerun(jobs, {5: EXIT_1}, attempt=1))
 
     def test_it_gives_up_after_the_third_attempt(self):
         jobs = GREEN + [job(2, 'macos', 'cancelled')]
@@ -126,6 +142,12 @@ class Main(unittest.TestCase):
         _, _, reruns = self.run_main(jobs, {2: STRANDED}, event='push', newest=77)
         self.assertEqual(reruns, ['77'])
 
+    def test_a_push_or_weekly_release_that_got_no_mac_runs_again(self):
+        for event in ['push', 'schedule', 'workflow_dispatch']:
+            said, _, reruns = self.run_main(NO_MAC_ON_MAIN, {2: STRANDED, 4: STRANDED, 5: EXIT_1}, event=event)
+            self.assertEqual(reruns, ['77'], event)
+            self.assertIn('only jobs without a runner failed', said)
+
     def test_a_release_left_without_its_ios_app_is_finished_whatever_came_after(self):
         # release-ios has a group of its own, and its draft still needs it.
         jobs = GREEN + [job(2, 'macos', 'success'), job(4, 'ios', 'success'), job(11, 'release-ios', 'cancelled')]
@@ -167,6 +189,14 @@ class Workflow(unittest.TestCase):
         shared = re.findall(r"group: ci-(\w+)-\$\{\{ github\.event_name == 'push' && github\.ref", CI)
         self.assertEqual(sorted(shared), sorted(retry_ci.SHARED))
         self.assertIn('RUN_EVENT: ${{ github.event.workflow_run.event }}', WORKFLOW)
+
+    def test_the_jobs_it_looks_past_only_repeat_what_others_said(self):
+        # Under these names, and always run, so that they fail with the jobs they need.
+        for name in retry_ci.SUMMARIES:
+            found = re.search(rf'\n  (?:{name}:\n|[\w-]+:\n    name: {name}\n)((?:    .*\n)+)', CI)
+            self.assertIsNotNone(found, name)
+            self.assertRegex(found[1], r'(?m)^    needs: \[')
+            self.assertRegex(found[1], r'(?m)^    if: always\(\)')
 
     def test_it_runs_only_for_failed_runs(self):
         self.assertIn("if: github.event.workflow_run.conclusion == 'failure'", WORKFLOW)
