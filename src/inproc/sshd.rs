@@ -329,7 +329,7 @@ fn running() -> MutexGuard<'static, Option<Running>> {
 /// The host key file, in the app's support folder (not the shared one the
 /// Files app shows).
 pub(crate) fn host_key(support: &Path) -> PathBuf {
-	support.join("Library/poopterm/ssh/host_ed25519")
+	crate::pkg::library(support).join("ssh/host_ed25519")
 }
 
 /// The `sshd` built-in: its output and exit status. `env` is the shell's;

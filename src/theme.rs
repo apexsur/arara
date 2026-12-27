@@ -1,5 +1,4 @@
 //! Built-in color themes and the xterm 256-color palette.
-use std::env;
 
 use crate::ui::contrast::{TEXT, luminance, readable};
 
@@ -328,12 +327,12 @@ impl Theme {
 	/// it (see `theme_follow`).
 	pub(crate) fn load_for(appearance: Option<crate::theme_follow::Appearance>) -> Self {
 		let text = std::fs::read_to_string(crate::config::config_path()).unwrap_or_default();
-		let env = env::var("POOPTERM_THEME").ok();
+		let env = crate::variables::text("PICA_THEME");
 		Self::from_config(&text, env.as_deref(), appearance)
 	}
 
 	/// [`Self::load_for`] from the config file's `text` and the
-	/// environment's `POOPTERM_THEME`.
+	/// environment's `PICA_THEME`.
 	pub(crate) fn from_config(
 		text: &str,
 		env: Option<&str>,

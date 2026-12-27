@@ -1,9 +1,11 @@
 # >>> poopterm shell integration >>>
 # Poopterm loads this file when it starts PowerShell; dot-source it yourself
 # to enable OSC 133 and OSC 7 in another terminal.
-if ($env:__POOPTERM_INTEGRATION_LOADED -eq '1') {
+# Loaded once, under either name: a second script would mark prompts twice.
+if ($env:__PICA_INTEGRATION_LOADED -eq '1' -or $env:__POOPTERM_INTEGRATION_LOADED -eq '1') {
     return
 }
+$env:__PICA_INTEGRATION_LOADED = '1'
 $env:__POOPTERM_INTEGRATION_LOADED = '1'
 
 $global:__poopterm_osc = [char]27 + ']'

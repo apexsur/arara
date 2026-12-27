@@ -16,6 +16,8 @@ mod nushell_tests;
 #[cfg(all(test, windows))]
 mod powershell_tests;
 #[cfg(all(test, unix))]
+mod released_tests;
+#[cfg(all(test, unix))]
 mod tests;
 #[cfg(test)]
 mod uri_tests;

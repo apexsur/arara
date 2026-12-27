@@ -17,9 +17,15 @@ mod tar;
 /// The most an index or an archive may be.
 pub(crate) const DOWNLOAD_LIMIT: usize = 256 << 20;
 
+/// The folder in `home`'s `Library` holding what the in-process shell keeps
+/// out of the user's sight: packages and the ssh server's host key.
+pub(crate) fn library(home: &Path) -> PathBuf {
+	crate::user_dirs::IOS_LIBRARY.inside(&home.join("Library"))
+}
+
 /// Where packages are installed for the user whose home is `home`.
 pub(crate) fn root(home: &Path) -> PathBuf {
-	home.join("Library/poopterm/packages")
+	library(home).join("packages")
 }
 
 #[cfg(test)]

@@ -39,7 +39,7 @@ pub(crate) const fn candidates(
 }
 
 /// The variable that sets the renderer for one run, over `config.toml`.
-pub(crate) const VARIABLE: &str = "POOPTERM_RENDERER";
+pub(crate) const VARIABLE: &str = "PICA_RENDERER";
 
 /// The renderer to use: the one `value`, that of [`VARIABLE`], names, else
 /// the `configured` one.

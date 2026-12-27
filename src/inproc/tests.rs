@@ -533,6 +533,42 @@ fn the_environment_can_point_pkg_elsewhere() {
 	assert!(!saved.exists(), "the environment's source is not saved");
 }
 
+/// The shell's own environment names the source by either name; the new one
+/// wins.
+#[test]
+fn either_variable_points_pkg_elsewhere() {
+	let (mut sh, home) = shell();
+	let source = |name: &str| format!("file://{}/index", home.join(name).display());
+	let (old, new) = (source("old"), source("new"));
+	ran(&mut sh, &format!("export PICA_PKG_SOURCE={new}"));
+	assert_eq!(ran(&mut sh, "pkg source"), format!("{new}\n"));
+	ran(&mut sh, &format!("export POOPTERM_PKG_SOURCE={old}"));
+	assert_eq!(ran(&mut sh, "pkg source"), format!("{new}\n"));
+	ran(&mut sh, "unset PICA_PKG_SOURCE");
+	assert_eq!(ran(&mut sh, "pkg source"), format!("{old}\n"));
+}
+
+/// Programs, their data and the packages list move together: all of it is in
+/// the one `Library` folder chosen, `pica` once that exists.
+#[test]
+fn packages_are_found_under_whichever_library_folder_is_there() {
+	let home = crate::scratch_tests::Scratch::new("inproc", "library");
+	for library in ["Library/poopterm", "Library/pica"] {
+		let packages = home.join(library).join("packages");
+		let share = packages.join("share/tcc");
+		fs::create_dir_all(share.join("include")).unwrap();
+		let bin = packages.join("bin").display().to_string();
+		assert_eq!(command_path(None, &home, None), bin);
+		assert_eq!(tcc(None, &home, None), Some(share));
+		assert_eq!(crate::pkg::root(&home), packages);
+		assert_eq!(
+			super::sshd::host_key(&home),
+			home.join(library).join("ssh/host_ed25519"),
+			"the ssh host key stays with them"
+		);
+	}
+}
+
 #[test]
 fn programs_see_who_they_run_for_and_which_terminal_runs_them() {
 	let (sh, _) = shell();

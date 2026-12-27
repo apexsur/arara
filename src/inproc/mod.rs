@@ -120,7 +120,7 @@ pub(crate) fn data_dir(
 		return None;
 	}
 	let bundled = exe_dir.map(|dir| dir.join(name));
-	let installed = support.join("Library/poopterm/packages/share").join(name);
+	let installed = crate::pkg::root(support).join("share").join(name);
 	bundled
 		.into_iter()
 		.chain([installed])
@@ -152,13 +152,13 @@ pub(crate) fn data_value(dir: &Path, marker: &str, names_file: bool) -> String {
 	value.display().to_string()
 }
 
-/// Where the shell looks for programs: `POOPTERM_COMMANDS` when set, else
+/// Where the shell looks for programs: `PICA_COMMANDS` when set, else
 /// the app's `Frameworks` directory, then packages installed under `home`.
 pub(crate) fn command_path(exe_dir: Option<&Path>, home: &Path, chosen: Option<&str>) -> String {
 	if let Some(chosen) = chosen {
 		return chosen.to_owned();
 	}
-	let packages = home.join("Library/poopterm/packages/bin");
+	let packages = crate::pkg::root(home).join("bin");
 	exe_dir
 		.map(|dir| dir.join("Frameworks"))
 		.into_iter()
@@ -185,7 +185,7 @@ pub(crate) fn start_directory(cwd: PathBuf, home: &Path) -> PathBuf {
 /// packages.
 pub(crate) fn login_shell(cwd: PathBuf, home: PathBuf, support: PathBuf) -> Shell {
 	let exe = std::env::current_exe().ok();
-	let chosen = std::env::var("POOPTERM_COMMANDS").ok();
+	let chosen = crate::variables::text("PICA_COMMANDS");
 	let path = command_path(
 		exe.as_deref().and_then(Path::parent),
 		&support,

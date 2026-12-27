@@ -1,8 +1,21 @@
 # >>> poopterm shell integration >>>
 # Source this file from ~/.bashrc to enable OSC 133 and OSC 7 integration.
-if [[ ${__POOPTERM_INTEGRATION_LOADED:-} == 1 ]]; then
+
+# Remote hosts rarely have our terminfo entry; connect with a common TERM
+# instead. Set PICA_SSH_KEEP_TERM=1 (or POOPTERM_SSH_KEEP_TERM=1) to keep
+# ours. This comes before the guard: an older script, loaded first, knows
+# only xterm-poopterm.
+if [[ ( $TERM == xterm-pica || $TERM == xterm-poopterm ) &&
+	-z ${PICA_SSH_KEEP_TERM-}${POOPTERM_SSH_KEEP_TERM-} ]] && ! declare -F ssh >/dev/null; then
+	ssh() { TERM=xterm-256color command ssh "$@"; }
+fi
+
+# Loaded once, under either name: a second script would mark prompts twice.
+if [[ -n ${__PICA_INTEGRATION_LOADED-}${__POOPTERM_INTEGRATION_LOADED-} ]]; then
 	return
 fi
+__PICA_INTEGRATION_LOADED=1
+# shellcheck disable=SC2034 # scripts of older releases read it
 __POOPTERM_INTEGRATION_LOADED=1
 
 __poopterm_original_prompt_command=${PROMPT_COMMAND-}
@@ -56,12 +69,6 @@ __poopterm_prompt_command() {
 	# Naming the host keeps ssh sessions' directories apart from local ones.
 	printf ']133;A;cl=line]7;file://%s%s' "$HOSTNAME" "$REPLY"
 }
-
-# Remote hosts rarely have poopterm's terminfo entry; connect with a common
-# TERM instead. Set POOPTERM_SSH_KEEP_TERM=1 to keep xterm-poopterm.
-if [[ $TERM == xterm-poopterm && -z ${POOPTERM_SSH_KEEP_TERM-} ]] && ! declare -F ssh >/dev/null; then
-	ssh() { TERM=xterm-256color command ssh "$@"; }
-fi
 
 PROMPT_COMMAND=__poopterm_prompt_command
 # B marks where command input starts, so it belongs at the end of the prompt.

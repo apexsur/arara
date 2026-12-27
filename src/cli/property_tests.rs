@@ -288,7 +288,8 @@ fn every_variable_the_help_lists_is_one_the_code_reads() {
 	let variables = variables();
 	assert!(variables.len() >= 7, "{variables:?}");
 	for variable in variables {
-		let quoted = format!("\"{variable}\"");
+		// The code names each by its new name, which stands for both.
+		let quoted = format!("\"{}\"", variable.replace("POOPTERM_", "PICA_"));
 		assert!(
 			files.iter().any(|file| file.contains(&quoted)),
 			"{variable} is listed but never read"

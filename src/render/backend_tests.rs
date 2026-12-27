@@ -517,7 +517,7 @@ fn an_environment_value_naming_no_renderer_leaves_the_configured_one() {
 
 #[test]
 fn the_renderer_variable_is_the_name_users_set() {
-	assert_eq!(VARIABLE, "POOPTERM_RENDERER");
+	assert_eq!(VARIABLE, "PICA_RENDERER");
 }
 
 #[test]
