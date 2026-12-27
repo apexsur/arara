@@ -162,6 +162,19 @@ mod tests {
 	}
 
 	#[test]
+	fn hash_forms_refuse_characters_of_several_bytes() {
+		for len in [3, 6, 9, 12] {
+			for wide in ["é", "अ"] {
+				for before in 0..=len - wide.len() {
+					let after = len - wide.len() - before;
+					let bad = format!("#{}{wide}{}", "a".repeat(before), "f".repeat(after));
+					assert_eq!(parse_color(bad.as_bytes()), None, "{bad}");
+				}
+			}
+		}
+	}
+
+	#[test]
 	fn rgbi_takes_clipped_floats() {
 		assert_eq!(parse_color(b"rgbi:1/0.5/0"), Some(0xff_80_00));
 		assert_eq!(parse_color(b"rgbi:2/-1/1e-1"), Some(0xff_00_1a));

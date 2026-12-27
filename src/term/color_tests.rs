@@ -250,3 +250,24 @@ fn a_malformed_cie_specification_changes_nothing() {
 	Parser::new().advance(&mut t, b"\x1b]4;5;CIELab:50/0\x07\x1b]4;5;CIELab:x/0/0\x07");
 	assert_eq!(t.indexed_color(5), before);
 }
+
+#[test]
+fn colors_with_characters_of_several_bytes_change_nothing() {
+	let mut t = terminal();
+	let before = (t.indexed_color(1), t.default_fg, t.default_bg);
+	for color in ["#éa", "#aé", "#अ", "#12é45", "#🦜ab"] {
+		for command in ["4;1", "5;0", "10", "11", "12", "17"] {
+			send(&mut t, &format!("\x1b]{command};{color}\x07"));
+		}
+		send(&mut t, &format!("\x1b]21;foreground={color}\x07"));
+	}
+	assert_eq!((t.indexed_color(1), t.default_fg, t.default_bg), before);
+	assert_eq!(t.colors.cursor, terminal().colors.cursor);
+	// A valid color after a bad one in the same sequence still counts.
+	send(&mut t, "\x1b]4;1;#éa;2;#123456\x07ok");
+	assert_eq!(
+		(t.indexed_color(1), t.indexed_color(2)),
+		(before.0, 0x123456)
+	);
+	assert_eq!((t.grid[0][0].ch, t.grid[0][1].ch), ('o', 'k'));
+}
