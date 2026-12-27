@@ -9,7 +9,13 @@ use super::{
 	pen::{Ink, Pen},
 	window_icons::WindowIcon,
 };
-use crate::graphics::{Bitmap, Placement};
+use crate::{
+	graphics::{Bitmap, Placement},
+	ui::{
+		bevel::Look,
+		harpia::{Finish, Lift, PLATE, plate},
+	},
+};
 use std::sync::Arc;
 
 /// A rectangle in physical pixels: x, y, width, height.
@@ -59,6 +65,8 @@ pub(crate) struct Scene {
 	pub width: usize,
 	pub height: usize,
 	pub commands: Vec<Command>,
+	/// What Harpia's surfaces are finished in.
+	pub finish: Finish,
 }
 
 /// Records what `draw` draws into a scene the size of `p`, then replays it
@@ -80,7 +88,14 @@ impl Scene {
 			width,
 			height,
 			commands: Vec::new(),
+			finish: Finish::default(),
 		}
+	}
+
+	/// This scene with Harpia's surfaces in `finish`.
+	pub(crate) fn finished(mut self, finish: Finish) -> Self {
+		self.finish = finish;
+		self
 	}
 
 	pub(crate) fn fill(&mut self, color: u32) {
@@ -106,7 +121,14 @@ impl Scene {
 	}
 
 	pub(crate) fn button(&mut self, rect: Rect, style: ButtonStyle, hovered: bool) {
-		self.commands.push(Command::Button(rect, style, hovered));
+		if self.finish == Finish::Steel || style.look != Look::Harpia {
+			self.commands.push(Command::Button(rect, style, hovered));
+			return;
+		}
+		let lift = if hovered { Lift::High } else { Lift::Rest };
+		let (face, s) = (plate(style.background, lift), style.scale);
+		self.focusable(rect);
+		super::harpia::surface(self, rect, PLATE * s, face, s);
 	}
 
 	/// Marks `rect` as something the keyboard can focus. It paints nothing.
@@ -269,6 +291,7 @@ impl Scene {
 			width: width + dx,
 			height: height + dy,
 			commands: commands.collect(),
+			finish: self.finish,
 		}
 	}
 
@@ -355,6 +378,7 @@ impl Scene {
 			width,
 			height,
 			commands: commands.collect(),
+			finish: self.finish,
 		}
 	}
 

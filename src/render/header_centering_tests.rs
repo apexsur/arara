@@ -19,6 +19,7 @@ fn tab(title: &str, close: Option<bool>) -> HeaderTab<'_> {
 		badge: None,
 		shape: TabShape::Floating,
 		panes: None,
+		place: None,
 		progress: None,
 		close,
 		active: false,

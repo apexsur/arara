@@ -70,6 +70,7 @@ fn tab(width: usize, close: Option<bool>) -> HeaderTab<'static> {
 		badge: Some(Badge::Dot(0xff8800)),
 		shape: TabShape::Row,
 		panes: None,
+		place: None,
 		progress: None,
 		close,
 		active: false,

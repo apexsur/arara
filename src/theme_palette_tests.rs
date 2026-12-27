@@ -176,12 +176,15 @@ fn cursor_and_selection_come_only_from_themes_that_publish_them() {
 	);
 	let alucard = Theme::from_kind(ThemeKind::Alucard);
 	assert_eq!(alucard.selection, Some((0x1F1F1F, 0xCFCFDE)));
+	let arara = Theme::from_kind(ThemeKind::Arara);
+	assert_eq!(arara.cursor, Some(0xBCD0E4));
+	assert_eq!(arara.selection, Some((0xF8FAFC, 0x56677A)));
 	for kind in [
 		ThemeKind::MacOsDark,
 		ThemeKind::RosePine,
 		ThemeKind::Bark,
 		ThemeKind::GruvboxDark,
-		ThemeKind::Arara,
+		ThemeKind::Cocoa,
 	] {
 		let theme = Theme::from_kind(kind);
 		assert_eq!(
@@ -247,7 +250,7 @@ fn the_cycle_reaches_dracula_and_gruvbox_after_amoled() {
 	assert_eq!(ThemeKind::Alucard.next(), ThemeKind::GruvboxDark);
 	assert_eq!(ThemeKind::GruvboxDark.next(), ThemeKind::GruvboxLight);
 	assert_eq!(ThemeKind::GruvboxLight.next(), ThemeKind::TokyoNight);
-	assert_eq!(built_in().len(), 34);
+	assert_eq!(built_in().len(), 36);
 }
 
 #[test]
@@ -344,7 +347,13 @@ fn third_party_themes_name_their_authors_and_mit_license() {
 			(author, source, "MIT")
 		);
 	}
-	for kind in [ThemeKind::Arara, ThemeKind::AmoledBlack, ThemeKind::Custom] {
+	for kind in [
+		ThemeKind::Arara,
+		ThemeKind::AraraLight,
+		ThemeKind::Cocoa,
+		ThemeKind::AmoledBlack,
+		ThemeKind::Custom,
+	] {
 		assert_eq!(kind.credit().license, "AGPL-3.0-or-later");
 	}
 }
@@ -360,6 +369,8 @@ fn a_credit_reads_as_one_line() {
 #[test]
 fn exactly_the_themes_with_a_published_terminal_table_carry_brights() {
 	let published = [
+		ThemeKind::Arara,
+		ThemeKind::AraraLight,
 		ThemeKind::CatppuccinLatte,
 		ThemeKind::CatppuccinFrappe,
 		ThemeKind::CatppuccinMacchiato,
@@ -420,6 +431,7 @@ fn the_light_themes_are_exactly_the_ones_with_a_light_background() {
 			ThemeKind::KanagawaLotus,
 			ThemeKind::AyuLight,
 			ThemeKind::LightOwl,
+			ThemeKind::AraraLight,
 		]
 	);
 }

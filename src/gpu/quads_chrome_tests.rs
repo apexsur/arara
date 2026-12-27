@@ -59,7 +59,7 @@ pub(super) fn both(scene: &Scene) -> (Vec<u32>, Vec<u32>, QuadPen) {
 	(painted, gpu.draw(&pen), pen)
 }
 
-pub(super) fn assert_draws_like_software(scene: &Scene, what: &str) {
+pub(crate) fn assert_draws_like_software(scene: &Scene, what: &str) {
 	let (painted, drawn, pen) = both(scene);
 	assert!(pen.complete, "{what}: the atlas ran out");
 	assert!(painted.iter().any(|&pixel| pixel != BG), "{what}: blank");
@@ -240,6 +240,7 @@ fn tab(title: &str) -> TabInfo {
 		marker: None,
 		progress: None,
 		panes: 1,
+		place: None,
 	}
 }
 
@@ -281,6 +282,7 @@ fn the_window_chrome_draws_as_software_paints_it_in_every_theme() {
 				host: None,
 				place: Some("root@box"),
 				cwd: "src/arara",
+				program: "/bin/zsh",
 				shell: &shell,
 				size: (80, 24),
 				theme: theme.kind.name(),

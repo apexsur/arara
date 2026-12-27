@@ -83,6 +83,7 @@ impl ApplicationHandler<UserEvent> for App {
 			crate::about_menu::show_about_with(move || {
 				let _ = proxy.send_event(UserEvent::About);
 			});
+			self.start_summoning();
 		}
 		// pr-check: end window glue
 		// A desktop window fits the first grid; on a phone the screen is the size.
@@ -275,6 +276,8 @@ impl ApplicationHandler<UserEvent> for App {
 			// pr-check: window glue: only a real app menu sends this
 			#[cfg(target_os = "macos")]
 			UserEvent::About => self.open_about(event_loop),
+			#[cfg(target_os = "macos")]
+			UserEvent::Summon => self.summoned(),
 			// pr-check: end window glue
 			// pr-check: window glue: only UIKit's keyboard notifications send this
 			#[cfg(target_os = "ios")]

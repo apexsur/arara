@@ -15,6 +15,7 @@ fn input(shell: &ShellIntegration) -> StatusInput<'_> {
 		host: None,
 		place: None,
 		cwd: "arara",
+		program: "/bin/zsh",
 		shell,
 		size: (80, 24),
 		theme: "arara",
@@ -107,6 +108,7 @@ fn control_characters_never_reach_the_bar() {
 	let input = StatusInput {
 		place: Some("ro\not"),
 		cwd: "di\r\x1br",
+		program: "/bin/zsh",
 		theme: "ar\tara",
 		broadcast: false,
 		paused: false,
@@ -271,6 +273,7 @@ fn a_directory_alone_loses_its_control_characters_too() {
 	let shell = ShellIntegration::default();
 	let input = StatusInput {
 		cwd: "\x1b]8;;evil\x07src",
+		program: "/bin/zsh",
 		..input(&shell)
 	};
 	assert_eq!(status_text(&input).0, "]8;;evilsrc");

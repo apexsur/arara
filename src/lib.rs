@@ -25,6 +25,8 @@ mod cgroup;
 mod cgroup_tree;
 mod cli;
 mod clipboard;
+#[cfg(all(unix, any(test, not(any(target_os = "macos", target_os = "ios")))))]
+mod clipboard_files;
 #[cfg(test)]
 #[path = "../build/codename.rs"]
 mod codename;
@@ -33,6 +35,8 @@ mod cpu;
 mod cpu_baseline;
 #[cfg(all(unix, not(target_os = "macos")))]
 mod dbus;
+#[cfg(all(test, unix))]
+mod files_and_folders_tests;
 mod fonts;
 mod gif;
 #[cfg_attr(
@@ -61,6 +65,14 @@ mod ios_window;
 #[cfg(target_vendor = "apple")]
 #[allow(unsafe_code)]
 mod jit;
+#[cfg(target_os = "macos")]
+mod mac_hotkey;
+#[cfg(all(test, target_os = "macos"))]
+mod mac_keys_tests;
+#[cfg(target_os = "macos")]
+mod mac_layout;
+#[cfg(target_os = "macos")]
+mod mac_pasteboard;
 #[cfg(target_os = "macos")]
 mod mac_window;
 mod mapped;
@@ -105,10 +117,12 @@ mod term;
 mod terminfo;
 mod terminfo_caps;
 mod theme;
+mod theme_arara;
 mod theme_community;
 #[cfg(test)]
 mod theme_community_tests;
 mod theme_credits;
+mod theme_custom;
 mod theme_follow;
 #[cfg(test)]
 mod theme_follow_tests;
@@ -182,6 +196,7 @@ fn run(command: Command) -> Result<(), Box<dyn Error>> {
 			if let Some(id) = app_id {
 				platform::set_app_id(id);
 			}
+			config::rename_old_dirs();
 			app::run()?;
 		}
 		Command::Help => print!("{}", cli::help(paint)),

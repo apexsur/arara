@@ -139,13 +139,13 @@ mod tests {
 	}
 
 	#[test]
-	fn the_default_padding_keeps_the_grid_eight_pixels_off_every_edge() {
+	fn the_default_padding_keeps_the_grid_sixteen_pixels_off_every_edge() {
 		let padded = linux(&Preferences::default());
 		let bare = linux(&unpadded());
-		assert_eq!((padded.margin, padded.left), (8, 8));
-		assert_eq!(padded.top, bare.top + 8);
+		assert_eq!((padded.margin, padded.left), (16, 16));
+		assert_eq!(padded.top, bare.top + 16);
 		let retina = layout(&chrome(2.0, false), 2, &Preferences::default(), 0);
-		assert_eq!((retina.margin, retina.left), (16, 16));
+		assert_eq!((retina.margin, retina.left), (32, 32));
 	}
 
 	fn linux(prefs: &Preferences) -> Layout {

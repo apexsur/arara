@@ -1,8 +1,9 @@
 //! Text and widgets shared by the Settings window's pages.
-use super::settings_view::ROW_HEIGHT;
+use super::{settings_harpia, settings_view::ROW_HEIGHT};
 use crate::render::{
 	bevel, bevel_controls,
 	blend::blend,
+	harpia,
 	header::centered_text,
 	optical::label_top,
 	painter::ButtonStyle,
@@ -13,7 +14,7 @@ use crate::ui::{
 	bevel_controls::Palette,
 	metrics::Corner,
 	settings_layout::{FOOTER, controls},
-	ui_font::ellipsize_to_width,
+	ui_font::{ellipsize_to_width, text_width},
 };
 
 /// The switch of `row` in a window `width` physical pixels wide: 34 by 20,
@@ -50,20 +51,25 @@ pub(super) fn blur_switch_rect(width: usize, row: usize, s: usize) -> Rect {
 }
 
 /// The segmented control of `row` in a window `width` physical pixels
-/// wide: 156 by 28, 24 from the right edge, centered on the row's 40.
+/// wide: 78 for each of its `count` segments, less where the row's label
+/// needs the room, by 28, 24 from the right edge, centered on the row's 40.
+fn track_rect(width: usize, row: usize, s: usize, count: usize) -> Rect {
+	let count = count.max(1);
+	let wide = count * ((width / s).saturating_sub(156) / count).clamp(48, 78);
+	let x = width.saturating_sub((wide + 24) * s);
+	(x, (row + 6) * s, wide * s, 28 * s)
+}
+
+/// The control of two segments, as [`track_rect`] places it.
+#[cfg(test)]
 pub(super) fn segmented_rect(width: usize, row: usize, s: usize) -> Rect {
-	(
-		width.saturating_sub(180 * s),
-		(row + 6) * s,
-		156 * s,
-		28 * s,
-	)
+	track_rect(width, row, s, 2)
 }
 
 /// Segment `index` of `count` in the control of `row`: the track inside a
 /// two pixel inset, split evenly.
 pub(super) fn segment_rect(width: usize, row: usize, s: usize, index: usize, count: usize) -> Rect {
-	let (x, y, w, h) = segmented_rect(width, row, s);
+	let (x, y, w, h) = track_rect(width, row, s, count);
 	let each = (w - 4 * s) / count.max(1);
 	(x + 2 * s + index * each, y + 2 * s, each, h - 4 * s)
 }
@@ -77,7 +83,7 @@ pub(super) fn segment_at(
 	(px, py): (usize, usize),
 	count: usize,
 ) -> Option<usize> {
-	let (x, y, w, h) = segmented_rect(width, row, s);
+	let (x, y, w, h) = track_rect(width, row, s, count);
 	if !((x..x + w).contains(&px) && (y..y + h).contains(&py)) {
 		return None;
 	}
@@ -166,11 +172,10 @@ impl Pen<'_> {
 	}
 
 	/// How wide `text` is at `size` times the base size, in physical
-	/// pixels: the sum of the primary font's advances.
+	/// pixels: the sum of its advances, each rounded up as drawing moves.
 	pub(super) fn width(&mut self, text: &str, size: f32) -> usize {
-		let (font, px) = (self.fonts.primary(), self.px * size);
-		let advances = text.chars().map(|c| font.metrics(c, px).advance_width);
-		advances.sum::<f32>().ceil() as usize
+		let px = self.px * size;
+		text_width(text, |ch| self.fonts.advance(ch, px))
 	}
 
 	/// Draws `text` centered in the physical rectangle `rect`.
@@ -186,9 +191,19 @@ impl Pen<'_> {
 		self.text(p, rect.0 + rect.2.saturating_sub(text_w) / 2, y, text, size);
 	}
 
+	/// `size`, or the largest under it that fits every one of `labels` in
+	/// `room` physical pixels, so a row of names stays even; never under half.
+	pub(super) fn size_within(&mut self, labels: &[&str], room: usize, size: f32) -> f32 {
+		let (mut fits, least) = (size, size / 2.0);
+		while fits > least && labels.iter().any(|label| self.width(label, fits) > room) {
+			fits -= 0.02;
+		}
+		fits.max(least)
+	}
+
 	/// Draws `text` in the middle of `rect` by its capitals, so labels with
 	/// and without descenders share a baseline.
-	fn label(&mut self, p: &mut Scene, rect: Rect, text: &str, size: f32, color: u32) {
+	pub(super) fn label(&mut self, p: &mut Scene, rect: Rect, text: &str, size: f32, color: u32) {
 		let (x, y, w, h) = rect;
 		let left = x + w.saturating_sub(self.width(text, size)) / 2;
 		let px = self.px * size;
@@ -222,6 +237,10 @@ impl Pen<'_> {
 		let from_right = controls(p.width / s.max(1));
 		let x = p.width.saturating_sub(from_right * s);
 		let (y, w, h) = (row * s, (from_right - 24) * s, ROW_HEIGHT * s);
+		if style.look == Look::Harpia {
+			let key = (label, active, hovered(x, y, w, h));
+			return settings_harpia::key(self, p, style, (row, (x, w)), key);
+		}
 		p.button((x, y, w, h), style, active || hovered(x, y, w, h));
 		self.text(p, x + 12 * s, row + 10, label, 0.76);
 	}
@@ -230,6 +249,10 @@ impl Pen<'_> {
 	pub(super) fn stepper(&mut self, p: &mut Scene, style: ButtonStyle, row: usize, value: &str) {
 		let s = self.scale;
 		let from_right = controls(p.width / s.max(1));
+		if style.look == Look::Harpia {
+			let ends = [from_right, 24].map(|end| p.width.saturating_sub(end * s));
+			return settings_harpia::stepper(self, p, style, (row, ends[0], ends[1]), value);
+		}
 		if style.look == Look::Minimal {
 			let left = p.width.saturating_sub(from_right * s);
 			let right = p.width.saturating_sub(72 * s);
@@ -278,6 +301,11 @@ impl Pen<'_> {
 	) {
 		let s = self.scale;
 		let (x, y, w, h) = rect;
+		if style.look == Look::Harpia {
+			p.focusable(hit_around(rect, row, s));
+			let parts = (rect, knob_rect(rect, on, s));
+			return harpia::switch(p, parts, (style.background, self.color), on, s);
+		}
 		if style.look == Look::Bevel {
 			p.focusable(hit_around(rect, row, s));
 			let look = crate::ui::bevel_controls::switch(self.palette(style), on);
@@ -323,7 +351,15 @@ impl Pen<'_> {
 	) {
 		let s = self.scale;
 		let track = blend(style.background, style.border, 70);
-		let (x, y, w, h) = segmented_rect(p.width, row, s);
+		let (x, y, w, h) = track_rect(p.width, row, s, labels.len());
+		let room = segment_rect(p.width, row, s, 0, labels.len()).2 - 4 * s;
+		if style.look == Look::Harpia {
+			let part = |index| segment_rect(p.width, row, s, index, labels.len());
+			let parts: Vec<Rect> = (0..labels.len()).map(part).collect();
+			let track = (x, y, w, h);
+			let size = self.size_within(labels, room, 0.74);
+			return settings_harpia::segmented(self, p, style, (track, &parts), (labels, selected, size));
+		}
 		let (mut fg, mut muted) = (self.color, blend(self.color, style.background, 70));
 		let bevel = style.look == Look::Bevel;
 		if bevel {
@@ -355,10 +391,11 @@ impl Pen<'_> {
 				muted
 			};
 			if style.look == Look::Minimal {
-				self.label(p, rect, label, 0.74, color);
+				let size = self.size_within(labels, room, 0.74);
+				self.label(p, rect, label, size, color);
 				continue;
 			}
-			let size = 0.76;
+			let size = self.size_within(labels, room, 0.76);
 			let text_x = rect.0 + rect.2.saturating_sub(self.width(label, size)) / 2;
 			self.tinted(p, text_x, rect.1 / s + 4, label, size, color);
 		}
@@ -375,7 +412,7 @@ impl Pen<'_> {
 
 	/// A page's hint under its title: one line, or on a page too narrow for
 	/// it, wrapped at a word onto a second line, cut with an ellipsis when
-	/// two lines are not enough.
+	/// two lines are not enough. Two lines start higher, to clear the page.
 	pub(super) fn hint(&mut self, p: &mut Scene, text: &str) {
 		const SIZE: f32 = 0.72;
 		let (s, x) = (self.scale, 24 * self.scale);
@@ -394,9 +431,9 @@ impl Pen<'_> {
 			let line = self.fit(text, room, SIZE);
 			return self.text(p, x, 68, &line, SIZE);
 		};
-		self.text(p, x, 68, &text[..split], SIZE);
+		self.text(p, x, 58, &text[..split], SIZE);
 		let rest = self.fit(&text[split + 1..], room, SIZE);
-		self.text(p, x, 85, &rest, SIZE);
+		self.text(p, x, 75, &rest, SIZE);
 	}
 
 	/// The footer at the bottom of every page: its `button`, labelled and
@@ -412,8 +449,8 @@ impl Pen<'_> {
 		let s = self.scale;
 		let rect @ (save_x, save_y, save_w, save_h) = footer_rect((p.width, p.height), width, s);
 		let under = hovered(save_x, save_y, save_w, save_h);
-		if style.look == Look::Minimal {
-			return super::settings_minimal::footer(self, p, rect, (label, status), style.accent, under);
+		if style.look.quiet() {
+			return super::settings_minimal::footer(self, p, rect, (label, status), style, under);
 		}
 		p.button(rect, style, under);
 		let label_w = self.width(label, 1.0);

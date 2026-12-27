@@ -34,11 +34,22 @@ impl Shortcut {
 
 	/// The chord of an action that has none: no key matches it, and its
 	/// empty binding in the config stands for the default.
-	fn unbound() -> Self {
+	pub(crate) fn unbound() -> Self {
 		Self {
 			mods: Modifiers::default(),
 			key: String::new(),
 		}
+	}
+
+	#[cfg(target_os = "macos")]
+	pub(crate) fn mods(&self) -> Modifiers {
+		self.mods
+	}
+
+	/// The key's name in the config: a character or a word such as `up`.
+	#[cfg(target_os = "macos")]
+	pub(crate) fn key(&self) -> &str {
+		&self.key
 	}
 
 	pub(crate) fn is_unbound(&self) -> bool {
@@ -188,22 +199,39 @@ pub(crate) enum ShortcutAction {
 	/// Labels what is worth copying on the screen, to pick by its letters.
 	QuickSelect,
 	Settings,
+	/// Brings Arara forward from any app, or hides it when it is in front.
+	Summon,
 }
+
+/// Whether a chord can work while another app is in front, as summoning
+/// needs.
+pub(crate) const SUMMONS: bool = cfg!(target_os = "macos");
+/// How many shortcuts the Shortcuts page has, with and without summoning.
+const TABS: usize = if SUMMONS { 11 } else { 10 };
 
 impl ShortcutAction {
 	/// The tab and window shortcuts, on the Shortcuts page.
-	pub(crate) const TABS: [Self; 10] = [
-		Self::NewTab,
-		Self::CommandPalette,
-		Self::CycleTheme,
-		Self::Search,
-		Self::CloseTab,
-		Self::PreviousPrompt,
-		Self::NextPrompt,
-		Self::ZoomIn,
-		Self::ZoomOut,
-		Self::ZoomReset,
-	];
+	pub(crate) const TABS: [Self; TABS] = {
+		let own = [
+			Self::NewTab,
+			Self::CommandPalette,
+			Self::CycleTheme,
+			Self::Search,
+			Self::CloseTab,
+			Self::PreviousPrompt,
+			Self::NextPrompt,
+			Self::ZoomIn,
+			Self::ZoomOut,
+			Self::ZoomReset,
+		];
+		let mut tabs = [Self::Summon; TABS];
+		let mut i = 0;
+		while i < own.len() {
+			tabs[TABS - own.len() + i] = own[i];
+			i += 1;
+		}
+		tabs
+	};
 
 	/// The pane shortcuts, on the Panes page.
 	pub(crate) const PANES: [Self; 8] = {
@@ -228,8 +256,8 @@ impl ShortcutAction {
 
 	/// Every shortcut: the tab and window ones, the pane ones, then the
 	/// clipboard ones.
-	pub(crate) const ALL: [Self; 24] = {
-		let mut all = [Self::NewTab; 24];
+	pub(crate) const ALL: [Self; TABS + 14] = {
+		let mut all = [Self::NewTab; TABS + 14];
 		let (tabs, panes) = (Self::TABS.len(), Self::PANES.len());
 		let mut i = 0;
 		while i < all.len() {
@@ -264,6 +292,7 @@ impl ShortcutAction {
 			Self::NextTab => "Next tab",
 			Self::QuickSelect => "Quick select",
 			Self::Settings => "Settings",
+			Self::Summon => "Summon Arara",
 		}
 	}
 
@@ -286,6 +315,7 @@ impl ShortcutAction {
 			Self::NextTab => "shortcut_next_tab",
 			Self::QuickSelect => "shortcut_quick_select",
 			Self::Settings => "shortcut_settings",
+			Self::Summon => "shortcut_summon",
 		}
 	}
 }
@@ -310,6 +340,8 @@ pub(crate) struct Shortcuts {
 	pub next_tab: Shortcut,
 	pub quick_select: Shortcut,
 	pub settings: Shortcut,
+	/// Unbound unless the config names a chord: it is taken from every app.
+	pub summon: Shortcut,
 }
 
 impl Shortcuts {
@@ -320,6 +352,7 @@ impl Shortcuts {
 	}
 
 	pub(super) fn for_platform(text: &str, mac: bool) -> Self {
+		let text = &if mac { on_cmd(text) } else { text.to_owned() };
 		let primary = if mac { "super" } else { "ctrl" };
 		let get = |key: &str, default: &str| {
 			config::value(text, key)
@@ -376,6 +409,9 @@ impl Shortcuts {
 			),
 			settings: get("shortcut_settings", &format!("{primary}+,")),
 			quick_select: get("shortcut_quick_select", &format!("{primary}+shift+space")),
+			summon: config::value(text, "shortcut_summon")
+				.and_then(|binding| Shortcut::parse(&binding))
+				.unwrap_or_else(Shortcut::unbound),
 		};
 		let written = ShortcutAction::ALL.map(|action| {
 			config::value(text, action.config_key()).and_then(|binding| Shortcut::parse(&binding))
@@ -416,6 +452,7 @@ impl Shortcuts {
 			ShortcutAction::NextTab => &self.next_tab,
 			ShortcutAction::QuickSelect => &self.quick_select,
 			ShortcutAction::Settings => &self.settings,
+			ShortcutAction::Summon => &self.summon,
 		}
 	}
 
@@ -438,6 +475,7 @@ impl Shortcuts {
 			ShortcutAction::NextTab => self.next_tab = shortcut,
 			ShortcutAction::QuickSelect => self.quick_select = shortcut,
 			ShortcutAction::Settings => self.settings = shortcut,
+			ShortcutAction::Summon => self.summon = shortcut,
 		}
 	}
 
@@ -463,6 +501,37 @@ impl Shortcuts {
 			.into_iter()
 			.find(|other| *other != action && self.get(*other) == shortcut)
 	}
+}
+
+/// The config key macOS's Save writes, and its value: the bindings beside it
+/// are the user's own, even those with Ctrl.
+pub(crate) const MARK: (&str, &str) = ("shortcut_defaults", "2");
+
+/// Config `text` without the bindings that are only other platforms' Ctrl
+/// defaults, so that macOS's own with Cmd take their place. Releases before
+/// Cmd became the default wrote them all with every Save; a file with
+/// [`MARK`] was saved since.
+fn on_cmd(text: &str) -> String {
+	if config::value(text, MARK.0).is_some() {
+		return text.to_owned();
+	}
+	let old = Shortcuts::for_platform("", false);
+	let dated = |line: &str| {
+		ShortcutAction::ALL.into_iter().any(|action| {
+			let own = config::value(line, action.config_key());
+			let own = own.and_then(|binding| Shortcut::parse(&binding));
+			own.is_some_and(|own| !own.is_unbound() && own == *old.get(action))
+		})
+	};
+	let lines = text.lines().filter(|line| !dated(line));
+	lines.flat_map(|line| [line, "\n"]).collect()
+}
+
+/// Whether `mods` hold the key that turns a click into following a link and
+/// S into Save: Cmd on macOS, where Ctrl belongs to the program and
+/// Ctrl-click is a right click, and Ctrl or Super elsewhere.
+pub(crate) fn primary(mods: Modifiers, mac: bool) -> bool {
+	mods.super_key || (mods.ctrl && !mac)
 }
 
 /// The fixed tab shortcuts leave Ctrl+digits to macOS terminal programs.

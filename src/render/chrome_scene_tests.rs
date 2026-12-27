@@ -24,12 +24,12 @@ use crate::{
 	},
 };
 
-pub(super) fn fonts() -> FontSet {
+pub(crate) fn fonts() -> FontSet {
 	FontSet::new(Font::from_bytes(BUNDLED, 0).unwrap(), Vec::new())
 }
 
 /// Every built-in theme.
-pub(super) fn themes() -> Vec<Theme> {
+pub(crate) fn themes() -> Vec<Theme> {
 	let mut kinds = vec![ThemeKind::MacOsDark];
 	while kinds.last().unwrap().next() != ThemeKind::MacOsDark {
 		kinds.push(kinds.last().unwrap().next());
@@ -44,6 +44,7 @@ pub(super) fn info(title: &str) -> TabInfo {
 		marker: None,
 		progress: None,
 		panes: 1,
+		place: None,
 	}
 }
 
@@ -54,7 +55,7 @@ fn inside((x, y, w, h): Rect, (bx, by, bw, bh): Rect) -> bool {
 /// Checks that nothing in `scene` reaches outside `bounds`: shapes by
 /// their rectangle, clipped text by its clip, and other text by its advance
 /// and line height.
-pub(super) fn assert_inside(scene: &Scene, bounds: Rect, what: &str) {
+pub(crate) fn assert_inside(scene: &Scene, bounds: Rect, what: &str) {
 	let fonts = &mut fonts();
 	let whole = (0, 0, scene.width, scene.height);
 	assert!(!scene.commands.is_empty(), "{what}: nothing recorded");
@@ -232,6 +233,7 @@ fn the_status_bar_draws_only_inside_its_strip() {
 				host: None,
 				place: Some("root@box"),
 				cwd: &long,
+				program: "/bin/zsh",
 				shell: &shell,
 				size: (80, 24),
 				theme: theme.kind.name(),

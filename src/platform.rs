@@ -85,6 +85,21 @@ pub(crate) fn set_window_opacity(window: &Window, opacity: usize, blur: bool) {
 	unsafe { crate::mac_window::apply(view, look, crate::mac_window::background_blur) };
 }
 
+/// Shows `window` in front of every app, or hides the app if it is there.
+#[cfg(target_os = "macos")]
+pub(crate) fn summon(window: &Window) {
+	use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
+	let handle = window.window_handle().map(|handle| handle.as_raw());
+	let Ok(RawWindowHandle::AppKit(handle)) = handle else {
+		return;
+	};
+	// SAFETY: a class method that takes nothing and returns the application.
+	let app = unsafe { objc2::msg_send![objc2::class!(NSApplication), sharedApplication] };
+	// SAFETY: the application, and the live NSView winit gave for this
+	// window, on the UI thread.
+	unsafe { crate::mac_window::summon(app, handle.ns_view.as_ptr().cast()) };
+}
+
 /// The mouse buttons the system says are held right now (bit 0 is the left
 /// button), or `None` where the window system always delivers releases.
 #[cfg(target_os = "macos")]

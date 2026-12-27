@@ -4,14 +4,16 @@ use super::{
 	bevel::{glossy, relief},
 	blend::blend,
 	glyphs::FontSet,
+	harpia::{self, Facing},
 	header::{
 		Badge, Finish, HeaderButton, HeaderTab, Rect, Style, centered_text, draw_button, draw_progress,
-		draw_tab, edge_of, finish,
+		draw_tab, edge_of, finish, tab_surface,
 	},
 	scene::Scene,
 };
 use crate::ui::{
 	bevel::{Look, bar_light, dark, ink_on, raised},
+	harpia::{PLATE, text},
 	metrics::{Corner, pill_radius},
 };
 
@@ -50,7 +52,9 @@ pub(crate) fn draw_sidebar(p: &mut Scene, fonts: &mut FontSet, sidebar: &Sidebar
 	let (style, scale) = (sidebar.style, sidebar.style.scale);
 	p.rect(x, y, width, height, style.colors.bar);
 	let edge = (x + width).saturating_sub(scale);
-	if style.colors.look == Look::Bevel {
+	if style.colors.look == Look::Harpia {
+		harpia::bar(p, sidebar.area, style.colors.bar, scale, Facing::Right);
+	} else if style.colors.look == Look::Bevel {
 		// Lit from above and the left: a light line inside the dark edge.
 		let light = bar_light(style.colors.bar, dark(style.colors.bar));
 		p.rect(x, y, width, scale, light.highlight);
@@ -81,8 +85,13 @@ fn draw_rail_tab(p: &mut Scene, fonts: &mut FontSet, style: Style, row: &Sidebar
 	let (scale, colors, tab) = (style.scale, style.colors, &row.tab);
 	let (x, y, width, height) = row.rect;
 	let fill = super::minimal::tab_fill(colors, tab);
-	let surface = fill.unwrap_or(colors.bar);
+	let surface = tab_surface(colors, tab);
 	let ink = match fill {
+		Some(fill) if colors.look == Look::Harpia => {
+			let steel = harpia::tab_plate(colors, fill);
+			harpia::surface(p, row.rect, PLATE * scale, steel, scale);
+			text(steel, colors.fg)
+		}
 		Some(fill) if colors.look == Look::Bevel => rail_bevel(p, style, row.rect, (tab, fill)),
 		Some(fill) => {
 			p.round_rect(x, y, width, height, Corner::Control.radius(scale), fill);

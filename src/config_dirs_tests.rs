@@ -100,3 +100,62 @@ fn the_ios_config_file_is_in_the_directory_chosen() {
 	fs::create_dir_all(support.join("Arara")).unwrap();
 	assert_eq!(ios_config_path(&home), support.join("Arara/config.toml"));
 }
+
+#[test]
+fn paths_into_a_renamed_directory_are_changed_in_the_config() {
+	let base = Scratch::new("config-dirs", "repoint");
+	let (old, new) = (base.join("poopterm"), base.join("arara"));
+	let file = base.join("config.toml");
+	let quoted = |path: PathBuf| quote_config_string(&path.display().to_string());
+	let config = |dir: &Path| {
+		format!(
+			"# poopterm\nwallpaper = {}\nother = {}\nterm = \"xterm-poopterm\"\n",
+			quoted(dir.join("sea.png")),
+			quoted(base.join("poopterm-pictures/sea.png")),
+		)
+	};
+	fs::write(&file, config(&old)).unwrap();
+	repoint(&file, &old, &new).unwrap();
+	assert_eq!(fs::read_to_string(&file).unwrap(), config(&new));
+}
+
+#[test]
+fn a_config_without_such_paths_is_not_written_nor_made() {
+	let base = Scratch::new("config-dirs", "untouched");
+	let (old, new) = (base.join("poopterm"), base.join("arara"));
+	let file = base.join("config.toml");
+	repoint(&file, &old, &new).unwrap();
+	assert!(!file.exists(), "none is made");
+	fs::write(&file, "theme = \"nord\"\n").unwrap();
+	let mut locked = fs::metadata(&file).unwrap().permissions();
+	locked.set_readonly(true);
+	fs::set_permissions(&file, locked).unwrap();
+	repoint(&file, &old, &new).expect("a read-only file is only read");
+}
+
+#[test]
+fn renaming_goes_through_every_directory_and_then_the_config() {
+	use std::sync::OnceLock;
+	static BASE: OnceLock<PathBuf> = OnceLock::new();
+	let scratch = Scratch::new("config-dirs", "rename-all");
+	let base = BASE.get_or_init(|| scratch.to_path_buf());
+	let config = || Some(USER.inside(&BASE.get()?.join("config")));
+	let data = || Some(USER.inside(&BASE.get()?.join("data")));
+	for kind in ["config", "data"] {
+		fs::create_dir_all(base.join(kind).join("poopterm")).unwrap();
+	}
+	let line = |path: &str| {
+		let path = base.join(path).join("sea.png");
+		format!(
+			"wallpaper = {}\n",
+			quote_config_string(&path.display().to_string())
+		)
+	};
+	let find = || config().unwrap().join("config.toml");
+	fs::write(find(), line("data/poopterm")).unwrap();
+	// The same directory twice, as on macOS, and one that is not there.
+	rename_dirs(&[config, config, data, || None], &find);
+	assert_eq!(find(), base.join("config/arara/config.toml"));
+	assert_eq!(fs::read_to_string(find()).unwrap(), line("data/arara"));
+	assert!(!base.join("data/poopterm").exists());
+}

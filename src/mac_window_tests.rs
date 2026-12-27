@@ -3,7 +3,7 @@
 //! radius through fake symbols. The debug build's message checks also hold
 //! each argument and return type to the fakes' signatures, which are
 //! AppKit's.
-use super::{apply, set_radius};
+use super::{COMES_ALONG, FULL_SCREEN, apply, set_radius, summon};
 use crate::blur::{MAC_RADIUS, mac_look};
 use objc2::{
 	AnyThread, DefinedClass, define_class, msg_send,
@@ -26,6 +26,8 @@ struct State {
 	number: Cell<isize>,
 	window: Cell<*mut AnyObject>,
 	layer: Cell<*mut AnyObject>,
+	active: Cell<bool>,
+	style: Cell<usize>,
 }
 
 impl State {
@@ -101,6 +103,53 @@ define_class!(
 		fn window_number(&self) -> isize {
 			self.ivars().number.get()
 		}
+
+		#[unsafe(method(isActive))]
+		fn is_active(&self) -> bool {
+			self.ivars().active.get()
+		}
+
+		#[unsafe(method(styleMask))]
+		fn style_mask(&self) -> usize {
+			self.ivars().style.get()
+		}
+
+		#[unsafe(method(collectionBehavior))]
+		fn behavior(&self) -> usize {
+			0x80
+		}
+
+		#[unsafe(method(setCollectionBehavior:))]
+		fn set_behavior(&self, behavior: usize) {
+			self.ivars().say(format!("behavior {behavior:#x}"));
+		}
+
+		#[unsafe(method(hide:))]
+		fn hide(&self, _sender: *mut AnyObject) {
+			self.ivars().active.set(false);
+			self.ivars().say("hide".into());
+		}
+
+		#[unsafe(method(unhide:))]
+		fn unhide(&self, _sender: *mut AnyObject) {
+			self.ivars().say("unhide".into());
+		}
+
+		#[unsafe(method(deminiaturize:))]
+		fn deminiaturize(&self, _sender: *mut AnyObject) {
+			self.ivars().say("out of the Dock".into());
+		}
+
+		#[unsafe(method(activateIgnoringOtherApps:))]
+		fn activate(&self, others: bool) {
+			self.ivars().active.set(true);
+			self.ivars().say(format!("activate {others}"));
+		}
+
+		#[unsafe(method(makeKeyAndOrderFront:))]
+		fn order_front(&self, _sender: *mut AnyObject) {
+			self.ivars().say("front".into());
+		}
 	}
 );
 
@@ -111,6 +160,8 @@ fn fake(log: &Log) -> Retained<Fake> {
 		number: Cell::new(42),
 		window: Cell::new(ptr::null_mut()),
 		layer: Cell::new(ptr::null_mut()),
+		active: Cell::new(false),
+		style: Cell::new(0),
 	};
 	let object = Fake::alloc().set_ivars(state);
 	// SAFETY: NSObject's `init` takes nothing and returns the object.
@@ -288,4 +339,50 @@ fn this_system_has_both_symbols() {
 	for name in [c"CGSMainConnectionID", c"CGSSetWindowBackgroundBlurRadius"] {
 		assert!(crate::sys::dl::any_symbol(name).is_some(), "{name:?}");
 	}
+}
+
+/// What one press of the summoning chord sends to `app` and the window.
+fn pressed(scene: &Scene, app: &Fake) -> Vec<String> {
+	// SAFETY: the fakes answer the messages and live through the call.
+	unsafe { summon(raw(app), raw(&scene.view)) };
+	std::mem::take(&mut *scene.log.borrow_mut())
+}
+
+#[test]
+fn a_press_brings_the_window_to_the_space_in_view_and_the_next_hides_it() {
+	let scene = scene();
+	let app = fake(&scene.log);
+	let comes = format!("behavior {:#x}", 0x80 | COMES_ALONG);
+	let shown = [
+		&*comes,
+		"unhide",
+		"out of the Dock",
+		"activate true",
+		"front",
+	];
+	for round in 0..2 {
+		assert_eq!(pressed(&scene, &app), shown, "round {round}");
+		assert_eq!(pressed(&scene, &app), ["hide"], "round {round}");
+	}
+}
+
+#[test]
+fn a_full_screen_window_keeps_the_space_it_is() {
+	let scene = scene();
+	scene.window.ivars().style.set(FULL_SCREEN | 0xf);
+	let app = fake(&scene.log);
+	assert_eq!(
+		pressed(&scene, &app),
+		["unhide", "out of the Dock", "activate true", "front"]
+	);
+}
+
+#[test]
+fn a_view_that_lost_its_window_brings_nothing_forward() {
+	let scene = scene();
+	scene.view.ivars().window.set(ptr::null_mut());
+	let app = fake(&scene.log);
+	assert_eq!(pressed(&scene, &app), [""; 0]);
+	app.ivars().active.set(true);
+	assert_eq!(pressed(&scene, &app), ["hide"], "the app can still leave");
 }

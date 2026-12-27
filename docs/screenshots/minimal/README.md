@@ -2,9 +2,8 @@
 
 Open Settings with **⌘,** on macOS or **Ctrl+,** on Linux. In **Layout**,
 select **Minimal** under **Chrome style** and click **Save**.
-You can switch back to **Flat** at any time. The glossy Bevel style is not
-in Settings; it is turned on only by `chrome_style = "bevel"` in
-[`config.toml`](../../configuration.md).
+You can switch back to **Harpia** at any time. The older Flat and Bevel styles
+are no longer offered; a config that names one opens in Harpia.
 
 ## Tab strip and status bar
 
@@ -12,7 +11,7 @@ The new tab button follows the last visible tab, leaving the rest of the
 header available for dragging. A build in progress keeps its indicator.
 The status bar shows the working directory and grid size at rest.
 
-| Flat · macOS | Minimal · macOS |
+| Flat, no longer offered · macOS | Minimal · macOS |
 | --- | --- |
 | ![Flat tab strip and status bar](flat.png) | ![Minimal tabs in Tokyo Night](macos.png) |
 
@@ -25,11 +24,6 @@ The status bar shows the working directory and grid size at rest.
 | Appearance | Layout |
 | --- | --- |
 | ![Previewing the Tokyo Night palette](appearance.png) | ![Choosing Minimal and saving it](settings.png) |
-
-With `chrome_style = "bevel"` written in `config.toml`, the control shows neither
-choice selected, and saving other settings keeps Bevel:
-
-![Settings in the Bevel style, with neither Flat nor Minimal selected](bevel-from-config.png)
 
 These previews use Arara's terminal parser, grid and UI renderer with a
 sample session. The macOS traffic lights are drawn for the preview. Linux

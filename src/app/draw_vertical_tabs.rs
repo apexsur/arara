@@ -67,8 +67,12 @@ impl App {
 			px: ui.px * 0.82,
 			theme: &self.theme,
 		});
-		sidebar.style.colors.look = self.preferences.chrome_style;
-		paint(p, &mut self.ui_fonts, |s, f| draw_sidebar(s, f, &sidebar));
 		// pr-check: end window glue
+		sidebar.style.colors.wear(self.preferences.chrome_style);
+		let finish = self.preferences.finish;
+		paint(p, &mut self.ui_fonts, |s, f| {
+			s.finish = finish;
+			draw_sidebar(s, f, &sidebar);
+		});
 	}
 }

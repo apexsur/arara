@@ -165,7 +165,7 @@ fn hint_lines(size: (usize, usize), scale: usize, hint: &str) -> Vec<(String, (u
 	texts(&record_in(size, scale, |pen, p, _| pen.hint(p, hint)))
 }
 
-const LAYOUT_HINT: &str = "Tabs, toolbar buttons, the bottom bar, and the window frame.";
+const LAYOUT_HINT: &str = "Tabs, buttons, bars, blocks and the window frame.";
 
 #[test]
 fn a_hint_that_fits_is_one_line_under_the_title() {
@@ -181,8 +181,9 @@ fn a_hint_too_wide_for_a_phone_wraps_at_a_word_onto_a_second_line() {
 		let s = scale;
 		let lines = hint_lines(PHONE, scale, LAYOUT_HINT);
 		assert_eq!(lines.len(), 2, "{lines:?}");
-		assert_eq!(lines[0].1, (24 * s, 68 * s));
-		assert_eq!(lines[1].1, (24 * s, 85 * s));
+		// Higher than a single line, to end above the page's first row.
+		assert_eq!(lines[0].1, (24 * s, 58 * s));
+		assert_eq!(lines[1].1, (24 * s, 75 * s));
 		assert_eq!(format!("{} {}", lines[0].0, lines[1].0), LAYOUT_HINT);
 		record_in(PHONE, scale, |pen, _, _| {
 			for (text, at) in &lines {

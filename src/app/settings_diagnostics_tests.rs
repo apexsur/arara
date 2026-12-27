@@ -52,6 +52,29 @@ struct Line {
 	mono: bool,
 }
 
+/// [`sample`] with two shells and the fonts of an ordinary window.
+pub(super) fn busy(drawing: Drawing, warnings: usize) -> Diagnostics {
+	let shell = |tab, program: &str| Shell {
+		tab,
+		program: program.into(),
+		pid: Some(4100 + tab as u32),
+		backend: Backend::Pty,
+		cgroup: Some(Cgroup {
+			path: format!("/user.slice/arara/tab-{tab}"),
+			memory: Some(48 << 20),
+			cpu: Some(Duration::from_millis(1840)),
+		}),
+	};
+	Diagnostics {
+		processes: Processes {
+			delegation: Delegation::Tree("/user.slice/arara".into()),
+			shells: vec![shell(1, "bash"), shell(2, "vim")],
+		},
+		fonts: fonts("DejaVu Sans Mono", &["Noto Color Emoji".into()], &[]),
+		..sample(drawing, warnings)
+	}
+}
+
 pub(super) fn sample(drawing: Drawing, warnings: usize) -> Diagnostics {
 	Diagnostics {
 		version: "26.11.30 \"Test\"".into(),
@@ -315,13 +338,13 @@ fn graphics_on_the_gpu_marks_each_feature_with_a_full_ring_in_green() {
 		assert_eq!(round_rects(&commands), marks);
 		for (i, name) in NAMES.into_iter().enumerate() {
 			let top = FEATURES_TOP + i * ROW;
-			let name_line = line_at(&commands, s, (24, top + 8)).unwrap();
+			let name_line = line_at(&commands, s, (24, top + 5)).unwrap();
 			assert_eq!((name_line.text.as_str(), name_line.color), (name, FG));
-			let how = line_at(&commands, s, (COLUMNS[1] + 20, top + 8)).unwrap();
+			let how = line_at(&commands, s, (COLUMNS[1] + 20, top + 5)).unwrap();
 			assert_eq!(how.text, "Hardware accelerated");
 			assert_eq!((how.color, how.px), (COLORS.accelerated, px(BODY)));
 		}
-		let detail = line_at(&commands, s, (COLUMNS[2], FEATURES_TOP + 9)).unwrap();
+		let detail = line_at(&commands, s, (COLUMNS[2], FEATURES_TOP + 5)).unwrap();
 		assert_eq!(detail.text, "Vulkan; glyph outlines drawn in shaders");
 		assert_eq!((detail.color, detail.px), (COLORS.muted, px(SMALL)));
 	}
@@ -350,7 +373,7 @@ fn graphics_on_a_cpu_device_marks_each_feature_in_yellow_and_says_limited() {
 			((x + 3 * s, y + 3 * s, 6 * s, 6 * s), 3 * s, COLORS.limited),
 		]
 	);
-	let how = line_at(&commands, s, (COLUMNS[1] + 20, FEATURES_TOP + 8)).unwrap();
+	let how = line_at(&commands, s, (COLUMNS[1] + 20, FEATURES_TOP + 5)).unwrap();
 	assert_eq!(
 		(how.text.as_str(), how.color),
 		("Hardware accelerated, limited", COLORS.limited)
@@ -631,7 +654,7 @@ fn fonts_name_the_primary_the_fallbacks_and_the_loaded_fonts() {
 		..sample(Drawing::Gpu, 0)
 	};
 	let commands = draw(1, &diagnostics, Section::Fonts, "");
-	let first = CONTENT_TOP + HEADING_GAP;
+	let first = CONTENT_TOP + HEADING_GAP + 5;
 	for (i, (label, value)) in [
 		("Primary", "Terminal Mono"),
 		("Fallbacks", "Bundled, Noto Color Emoji"),
@@ -677,7 +700,7 @@ fn a_long_font_name_is_cut_to_its_row() {
 		"",
 		&|_, _, _, _| false,
 	);
-	let name = text_at(&commands, 1, (COLUMNS[1], CONTENT_TOP + HEADING_GAP)).unwrap();
+	let name = text_at(&commands, 1, (COLUMNS[1], CONTENT_TOP + HEADING_GAP + 5)).unwrap();
 	assert!(name.ends_with('\u{2026}'), "{name:?}");
 	let width = bundled_width(name.chars().count(), BODY, 1);
 	assert!(
@@ -693,7 +716,7 @@ fn fonts_rows_show_none_for_empty_lists() {
 		..sample(Drawing::Gpu, 0)
 	};
 	let commands = draw(1, &diagnostics, Section::Fonts, "");
-	let first = CONTENT_TOP + HEADING_GAP;
+	let first = CONTENT_TOP + HEADING_GAP + 5;
 	assert_eq!(
 		text_at(&commands, 1, (COLUMNS[1], first + FONT_STRIDE)).as_deref(),
 		Some("None")
@@ -723,7 +746,7 @@ fn a_long_list_of_fallbacks_is_cut_to_the_fonts_row() {
 		let value = text_at(
 			&commands,
 			s,
-			(COLUMNS[1], CONTENT_TOP + HEADING_GAP + FONT_STRIDE),
+			(COLUMNS[1], CONTENT_TOP + HEADING_GAP + 5 + FONT_STRIDE),
 		)
 		.unwrap();
 		assert!(value.ends_with('\u{2026}'), "x{s}: {value:?}");
@@ -743,7 +766,7 @@ fn fonts_labels_sit_at_the_value_column_at_every_scale() {
 	};
 	for s in [1, 2] {
 		let commands = draw(s, &diagnostics, Section::Fonts, "");
-		let first = CONTENT_TOP + HEADING_GAP;
+		let first = CONTENT_TOP + HEADING_GAP + 5;
 		for (i, label) in ["Primary", "Fallbacks", "System loaded"]
 			.into_iter()
 			.enumerate()
@@ -790,13 +813,13 @@ fn graphics_in_software_draws_empty_rings_and_the_reason() {
 			((158, top + 2, 8, 8), 4, COLORS.page)
 		]
 	);
-	let how = line_at(&commands, s, (176, FEATURES_TOP + 8)).unwrap();
+	let how = line_at(&commands, s, (176, FEATURES_TOP + 5)).unwrap();
 	assert_eq!(
 		(how.text.as_str(), how.color),
 		("Software only", COLORS.software)
 	);
 	assert_eq!(
-		text_at(&commands, s, (COLUMNS[2], FEATURES_TOP + 9)).as_deref(),
+		text_at(&commands, s, (COLUMNS[2], FEATURES_TOP + 5)).as_deref(),
 		Some("renderer = \"software\" in config.toml or ARARA_RENDERER")
 	);
 }
@@ -828,7 +851,7 @@ fn a_long_reason_is_cut_to_the_window() {
 			"",
 			&|_, _, _, _| false,
 		);
-		let detail = text_at(&commands, 1, (COLUMNS[2], FEATURES_TOP + 9)).unwrap();
+		let detail = text_at(&commands, 1, (COLUMNS[2], FEATURES_TOP + 5)).unwrap();
 		assert!(
 			detail.starts_with("The GPU failed while drawing"),
 			"{detail}"
@@ -1135,7 +1158,7 @@ fn graphics_says_of_each_feature_what_the_copied_report_says() {
 		let report = report(&diagnostics);
 		for i in 0..5 {
 			let top = FEATURES_TOP + i * ROW;
-			let [name, how, detail] = [(24, top + 8), (176, top + 8), (384, top + 9)]
+			let [name, how, detail] = [(24, top + 5), (176, top + 5), (384, top + 5)]
 				.map(|at| text_at(&commands, 1, at).unwrap());
 			let line = format!("\n  {name:<17}{how}: {detail}\n");
 			assert!(report.contains(&line), "{line:?} not in\n{report}");

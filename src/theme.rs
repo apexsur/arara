@@ -4,20 +4,6 @@ use crate::ui::contrast::{TEXT, luminance, readable};
 
 // ---- Built-in themes --------------------------------------------------------
 
-pub(crate) const DEFAULT_FG: u32 = 0xE8D5B0; // cream
-pub(crate) const DEFAULT_BG: u32 = 0x24170B; // dark chocolate
-pub(crate) const BORDER_COL: u32 = 0x7A4E1F; // caramel rim
-pub(crate) const PALETTE: [u32; 8] = [
-	0x1E1409, // black
-	0xD9534F, // red
-	0x8BC34A, // green
-	0xE0B040, // yellow
-	0x5C9BD6, // blue
-	0xB06AC8, // magenta
-	0x4FB6B0, // cyan
-	0xE8D5B0, // white
-];
-
 /// Selected text's foreground and background, unless a program sets them.
 pub(crate) const SELECTION_COLORS: (u32, u32) = (0x1E1E2E, 0x89B4FA);
 /// The same on light themes, where the light blue would barely show.
@@ -43,14 +29,10 @@ pub(crate) struct Theme {
 /// What a theme leaves to Arara: the Arara colors, xterm's brights, the
 /// cursor in the text color and the default selection.
 const UNSET: Theme = Theme {
-	kind: ThemeKind::Arara,
-	fg: DEFAULT_FG,
-	bg: DEFAULT_BG,
-	border: BORDER_COL,
-	palette: PALETTE,
 	bright: None,
 	cursor: None,
 	selection: None,
+	..crate::theme_arara::HARPIA
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -68,6 +50,9 @@ pub(crate) enum ThemeKind {
 	Bark,
 	AmoledBlack,
 	Arara,
+	AraraLight,
+	/// Arara's browns before Harpia.
+	Cocoa,
 	Dracula,
 	Alucard,
 	GruvboxDark,
@@ -108,7 +93,9 @@ impl ThemeKind {
 			"bark" => Some(Self::Bark),
 			"amoled-black" | "amoled" => Some(Self::AmoledBlack),
 			// `poop` before the rename.
-			"arara" | "poop" => Some(Self::Arara),
+			"arara" | "harpia" | "poop" => Some(Self::Arara),
+			"arara-light" | "harpia-light" => Some(Self::AraraLight),
+			"cocoa" => Some(Self::Cocoa),
 			"dracula" => Some(Self::Dracula),
 			"alucard" | "dracula-light" => Some(Self::Alucard),
 			"gruvbox" | "gruvbox-dark" => Some(Self::GruvboxDark),
@@ -132,6 +119,8 @@ impl ThemeKind {
 			Self::Bark => "bark",
 			Self::AmoledBlack => "amoled-black",
 			Self::Arara => "arara",
+			Self::AraraLight => "arara-light",
+			Self::Cocoa => "cocoa",
 			Self::Dracula => "dracula",
 			Self::Alucard => "alucard",
 			Self::GruvboxDark => "gruvbox-dark",
@@ -158,7 +147,9 @@ impl ThemeKind {
 			Self::Alucard => Self::GruvboxDark,
 			Self::GruvboxDark => Self::GruvboxLight,
 			Self::GruvboxLight => Self::TokyoNight,
-			Self::Arara => Self::MacOsDark,
+			Self::Arara => Self::AraraLight,
+			Self::AraraLight => Self::Cocoa,
+			Self::Cocoa => Self::MacOsDark,
 			Self::Custom => Self::MacOsDark,
 			community => crate::theme_community::after(community),
 		}
@@ -306,16 +297,14 @@ impl Theme {
 				],
 				..UNSET
 			},
-			ThemeKind::Arara => Self { kind, ..UNSET },
+			ThemeKind::Arara | ThemeKind::AraraLight | ThemeKind::Cocoa => {
+				crate::theme_arara::theme(kind)
+			}
 			ThemeKind::Dracula
 			| ThemeKind::Alucard
 			| ThemeKind::GruvboxDark
 			| ThemeKind::GruvboxLight => crate::theme_more::theme(kind),
-			ThemeKind::Custom => {
-				let mut theme = Self::from_kind(ThemeKind::Arara);
-				theme.kind = ThemeKind::Custom;
-				theme
-			}
+			ThemeKind::Custom => Self { kind, ..UNSET },
 			community => crate::theme_community::theme(community),
 		}
 	}
@@ -362,6 +351,11 @@ impl Theme {
 			}
 		}
 		theme.override_colors(|index| value(&format!("color{index}")).and_then(|v| parse_color(&v)));
+		if kind == ThemeKind::Custom
+			&& let Some(own) = crate::theme_custom::Colors::saved(text, &theme)
+		{
+			return own.theme();
+		}
 		theme
 	}
 
@@ -383,6 +377,10 @@ impl Theme {
 	/// Colors 8 to 15: the theme's own, or else xterm's, made readable on a
 	/// light background.
 	pub(crate) fn bright_colors(&self) -> [u32; 8] {
+		// The user's own theme is drawn as it was picked.
+		if let (ThemeKind::Custom, Some(picked)) = (self.kind, self.bright) {
+			return picked;
+		}
 		readable_brights(self.bright.unwrap_or(BRIGHT), self.fg, self.bg)
 	}
 }
@@ -562,6 +560,8 @@ mod tests {
 			(ThemeKind::Bark, "bark"),
 			(ThemeKind::AmoledBlack, "amoled-black"),
 			(ThemeKind::Arara, "arara"),
+			(ThemeKind::AraraLight, "arara-light"),
+			(ThemeKind::Cocoa, "cocoa"),
 			(ThemeKind::Custom, "custom"),
 		];
 		for (kind, name) in themes {
@@ -572,10 +572,10 @@ mod tests {
 
 	/// Configs written before the rename say `poop`.
 	#[test]
-	fn the_arara_theme_keeps_its_old_name_and_its_colors() {
+	fn the_arara_theme_keeps_its_old_name_and_cocoa_its_old_colors() {
 		assert_eq!(ThemeKind::parse("poop"), Some(ThemeKind::Arara));
 		assert_eq!(ThemeKind::parse(" Poop "), Some(ThemeKind::Arara));
-		let theme = Theme::from_kind(ThemeKind::parse("poop").unwrap());
+		let theme = Theme::from_kind(ThemeKind::parse("cocoa").unwrap());
 		assert_eq!((theme.fg, theme.bg), (0xE8D5B0, 0x24170B));
 		assert_eq!(ThemeKind::Arara.name(), "arara", "saved by the new name");
 		assert_eq!(ThemeKind::parse("pooped"), None);
@@ -587,7 +587,9 @@ mod tests {
 		assert_eq!(ThemeKind::RosePine.next(), ThemeKind::RosePineMoon);
 		assert_eq!(ThemeKind::RosePineMoon.next(), ThemeKind::RosePineDawn);
 		assert_eq!(ThemeKind::RosePineDawn.next(), ThemeKind::CatppuccinLatte);
-		assert_eq!(ThemeKind::Arara.next(), ThemeKind::MacOsDark);
+		assert_eq!(ThemeKind::Arara.next(), ThemeKind::AraraLight);
+		assert_eq!(ThemeKind::AraraLight.next(), ThemeKind::Cocoa);
+		assert_eq!(ThemeKind::Cocoa.next(), ThemeKind::MacOsDark);
 		assert_eq!(ThemeKind::Custom.next(), ThemeKind::MacOsDark);
 	}
 
@@ -628,6 +630,8 @@ mod tests {
 			ThemeKind::NightOwl,
 			ThemeKind::LightOwl,
 			ThemeKind::Arara,
+			ThemeKind::AraraLight,
+			ThemeKind::Cocoa,
 		];
 		for (index, theme) in themes.iter().enumerate() {
 			assert_eq!(theme.next(), themes[(index + 1) % themes.len()]);
@@ -742,7 +746,8 @@ mod tests {
 		);
 	}
 
-	const LIGHT: [ThemeKind; 11] = [
+	const LIGHT: [ThemeKind; 12] = [
+		ThemeKind::AraraLight,
 		ThemeKind::MacOsLight,
 		ThemeKind::RosePineDawn,
 		ThemeKind::CatppuccinLatte,
@@ -836,7 +841,8 @@ mod tests {
 		let light = LIGHT.map(Some);
 		let mut kind = ThemeKind::MacOsDark;
 		loop {
-			if !light.contains(&Some(kind)) {
+			// Arara's steel publishes its own, as `theme_arara_tests` checks.
+			if !light.contains(&Some(kind)) && kind != ThemeKind::Arara {
 				assert_eq!(brights(kind), XTERM_BRIGHT, "{}", kind.name());
 			}
 			kind = kind.next();

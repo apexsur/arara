@@ -90,8 +90,12 @@ fn the_palette_offers_its_commands_then_every_shortcut_action_once() {
 	assert_eq!(palette_commands(), EVERY);
 	for action in ShortcutAction::ALL {
 		let listed = EVERY.iter().filter(|&&c| c == action.label()).count();
-		let expected = usize::from(action != ShortcutAction::CommandPalette);
-		assert_eq!(listed, expected, "{action:?}");
+		let left_out = [ShortcutAction::CommandPalette, ShortcutAction::Summon];
+		assert_eq!(
+			listed,
+			usize::from(!left_out.contains(&action)),
+			"{action:?}"
+		);
 		assert_eq!(command_action(action.label()), Some(action));
 	}
 	assert_eq!(command_action("Settings"), Some(ShortcutAction::Settings));
@@ -577,12 +581,12 @@ fn every_named_command_is_a_palette_command() {
 
 #[test]
 fn hints_show_each_commands_bound_chord_in_the_platform_style() {
-	let shortcuts = Shortcuts::from_config("shortcut_new_tab = ctrl+shift+n");
+	let shortcuts = Shortcuts::from_config("shortcut_new_tab = ctrl+alt+n");
 	let hints = shortcut_hints(&shortcuts, false);
-	assert_eq!(hints("New tab").as_deref(), Some("Ctrl+Shift+N"));
+	assert_eq!(hints("New tab").as_deref(), Some("Ctrl+Alt+N"));
 	assert_eq!(hints("Settings"), Some(shortcuts.settings.display(false)));
 	let hints = shortcut_hints(&shortcuts, true);
-	assert_eq!(hints("New tab").as_deref(), Some("⌃⇧N"));
+	assert_eq!(hints("New tab").as_deref(), Some("⌃⌥N"));
 }
 
 #[test]

@@ -10,6 +10,7 @@ terminfo. Settings (the menu button, ☰, by the tabs) edits the same file.
 - [Layout and window](#layout-and-window)
 - [Environment variables](#environment-variables)
 - [Shortcuts](#shortcuts)
+- [Command blocks](#command-blocks)
 - [Shell integration](#shell-integration)
 - [Working directories and session restore](#working-directories-and-session-restore)
 - [Login shell](#login-shell)
@@ -81,7 +82,7 @@ on macOS and `~/.config/arara/config.toml` on Linux and FreeBSD (or
 `$XDG_CONFIG_HOME/arara/config.toml` when `XDG_CONFIG_HOME` is set). Open
 tabs are kept in `$XDG_STATE_HOME/arara` and generated files in
 `$XDG_DATA_HOME/arara`. Directories [from before the
-rename](#from-poopterm-to-arara) stay in use. Create
+rename](#from-poopterm-to-arara) are renamed. Create
 the file or open **Settings** from the menu button (☰) by the tabs. Settings
 opens in a separate window with a theme picker, wallpaper chooser and strength
 control, font-size and scrollback controls, session restore, tab visibility and
@@ -100,11 +101,13 @@ blur = false            # blur what shows through a translucent window
 show_tabs = true
 vertical_tabs = false
 compact_tabs = false
-chrome_style = "flat"   # "flat", "minimal" or "bevel" (only here, not in Settings)
+chrome_style = "harpia" # "harpia" or "minimal"
+finish = "steel"        # Harpia's surfaces: "steel", "line", "soft" or "contrast"
+blocks = false          # set each command and its output off as a block
 show_new_tab_button = true
 show_settings_button = true
 show_bottom_bar = true
-padding = 0             # Space around the grid in logical pixels, 0–32
+padding = 16            # Space around the grid in logical pixels, 0–32
 reduce_motion = false   # Hold kitty graphics animations on their current frame
 touch_ui = "auto"       # "auto", "on" or "off": the key bar and on-screen keyboard
 screen_checksums = "off" # "off", "alternate" or "on": answer DECRQCRA (vttest, esctest); on by default in development builds
@@ -162,14 +165,17 @@ frame, so the change takes effect at the next launch. Settings > Layout has a
 "Square window (no title bar)" switch for it, and unknown values keep the frame.
 
 `chrome_style` chooses how tabs, bars, popovers and Settings are drawn. Pick
-Flat or Minimal under **Settings → Layout → Chrome style**, then **Save**.
-Bevel is only turned on by writing it in this file. All three styles work with
-any theme, and an unknown value falls back to `flat`.
+Harpia or Minimal under **Settings → Layout → Chrome style**, then **Save**.
+Both work with any theme, and an unknown value falls back to `harpia`. So do
+`flat` and `bevel`, two older styles that are no longer offered.
 
-- **Flat** (the default) separates surfaces with color.
-- **Bevel** lights bars and buttons from above. Tabs and selected commands
-  get glossy accents, fields look inset, and popovers cast shadows. Settings
-  does not offer it: write `chrome_style = "bevel"` and restart Arara.
+- **Harpia** (the default) is steel under one light from above. The tab bar and
+  the status bar are the terminal's own ground, so the window is one surface.
+  The open tab is a plate with a lamp on it. What you can press is a plate too,
+  what is on or selected is lit, and fields and switches are grooves. The status
+  bar says what runs and how large it is at the left, and where at the right.
+  Settings lays its rows on cards. The steel is worked out from the theme's own
+  background and text, on light themes too.
 - **[Minimal](screenshots/minimal/)** uses smaller toolbar text, an accent
   on the current tab, and a status bar that blends into the terminal. It
   keeps the directory, grid size, running commands, errors, and broadcast
@@ -178,11 +184,17 @@ any theme, and an unknown value falls back to `flat`.
   the window. Appearance shows the selected theme's eight standard ANSI
   colors before you save.
 
-Saving other settings leaves `chrome_style` as you wrote it. With Bevel on,
-the Chrome style control shows neither choice selected, and picking one
-replaces Bevel in the file.
+Saving other settings leaves `chrome_style` as you wrote it.
 
-With Minimal, the command palette shows up to eight matches at a time.
+`finish` changes the surfaces Harpia draws, in every theme. Pick it under
+**Settings → Layout → Finish**; Minimal has no finish.
+
+- **Steel** (the default) is lit from above.
+- **Line** is flat, with thin outlines and tighter corners.
+- **Soft** is flat, with round corners and no outlines.
+- **Contrast** is flat, with outlines that stand out at 3:1 or more.
+
+With Harpia and Minimal, the command palette shows up to eight matches at a time.
 Use the arrow keys, mouse wheel or trackpad to move through results.
 Press Enter or click a row to run a command. The shortcut hints follow
 your configured bindings.
@@ -212,13 +224,38 @@ alternate screen, where a full-screen program draws, never on the shell's
 own; `on` always answers. Development builds default to `on`. It applies
 to tabs opened after the change.
 
+### Your own theme
+
+**[Settings → Theme](screenshots/theme-page/)** makes a theme of your own. Click
+one of its 21 colors, then drag in the square and the strip under it, or type
+or paste six hex digits. The arrow keys move between colors, and a few lines of
+terminal show the result. **Start from** takes every color of a built-in theme;
+the arrows beside it choose which. **Save** keeps the colors and turns the theme on.
+
+They are kept in the config file, and apply only while `theme = "custom"`, so
+you can try another theme and come back:
+
+```toml
+theme = "custom"
+custom_background = "#0b0c0f"
+custom_foreground = "#eceef2"
+custom_cursor = "#bcd0e4"
+custom_selection = "#566779"
+custom_border = "#20242c"
+custom_color0 = "#20242c" # and so on, to custom_color15
+```
+
+A color left out is the custom theme's own, below. Text on the selection is
+the theme's text or background color, whichever is easier to read there.
+
 ### Theme names and custom colors
 
-`theme` accepts `darkmode`, `light-mode`, `nord`, `rose-pine` (or the legacy
-`rosepine` alias), `rose-pine-moon`, `rose-pine-dawn`, `catppuccin-latte`,
-`catppuccin-frappe`, `catppuccin-macchiato`, `catppuccin-mocha`, `bark`,
-`amoled-black`, `dracula`, `alucard` (or `dracula-light`), `gruvbox-dark`
-(or `gruvbox`), `gruvbox-light`, `arara`, or `custom`. `color8` to `color15`
+`theme` accepts `arara`, `arara-light`, `cocoa`, `darkmode`, `light-mode`,
+`nord`, `rose-pine` (or the legacy `rosepine` alias), `rose-pine-moon`,
+`rose-pine-dawn`, `catppuccin-latte`, `catppuccin-frappe`,
+`catppuccin-macchiato`, `catppuccin-mocha`, `bark`, `amoled-black`, `dracula`,
+`alucard` (or `dracula-light`), `gruvbox-dark` (or `gruvbox`), `gruvbox-light`,
+or `custom`. `color8` to `color15`
 set the bright colors. The custom theme starts from the Arara
 palette and accepts optional six-digit RGB overrides. Color keys can also
 override a built-in theme; AMOLED Black keeps its pure black background. The older `macos-dark` and
@@ -293,8 +330,8 @@ files.
 
 ## Layout and window
 
-The grid fills the window by default; `padding` (also on the Settings Layout
-page) adds space around it. Whatever the padding, the space left over where the
+`padding` (also on the Settings Layout page) is the space around the grid: 16
+pixels by default, 8 on a phone, and 0 to fill the window. Whatever the padding, the space left over where the
 window is not a whole number of cells takes the colors of the cells at the
 grid's edges, so full-screen programs' backgrounds reach the window edge.
 Settings changes apply immediately after saving; session restore takes effect on
@@ -388,7 +425,7 @@ Clipboard** page: `shortcut_copy` and `shortcut_paste` (**Cmd+C** and
 `shortcut_next_tab` and `shortcut_previous_tab` (**Cmd+Shift+]** and
 **Cmd+Shift+[** on macOS, written `super+shift+}` and `super+shift+{` since
 Shift makes the brackets braces; **Ctrl+Tab** and **Ctrl+Shift+Tab** elsewhere).
-To keep Ctrl+Tab on macOS, set `shortcut_next_tab = "ctrl+tab"`. Paste works in the search bar too. A
+To use Ctrl+Tab on macOS, record it on that page. Paste works in the search bar too. A
 chord bound to one of them no longer reaches the program, and the old one
 does again: `shortcut_paste = "shift+insert"` frees **Ctrl+Shift+V**.
 
@@ -409,8 +446,47 @@ Split panes have their own keys, also on the **Settings → Panes** page:
 **Ctrl+Alt+[**). `shortcut_close_tab` closes the focused pane, and the tab
 with its last pane.
 
+On macOS every default uses **Cmd**. Older versions saved the **Ctrl** defaults
+into the file, so a chord there that is just an action's old **Ctrl** default
+now means its **Cmd** one. Chords of your own stay. Saving in Settings adds
+`shortcut_defaults = 2`, after which every chord is taken as written; add that
+line yourself to write an old default by hand. **Ctrl** with a letter goes to
+the program in the terminal, as always.
+
+`shortcut_summon` (macOS) brings Arara in front from any app, and hides it
+again if it is in front already. It has no chord until you record one on
+**Settings → Shortcuts → Summon Arara**: click it and press the chord, or
+**Backspace** to have none. In the file: `shortcut_summon = "alt+space"`.
+Arara has to be running. If another app has the chord, Settings says so. The
+chord needs no extra permission from macOS.
+
+Pasting files copied in Finder, Dolphin or GNOME Files inserts their full
+paths, each quoted as a shell argument, just as dropping them does. In the
+search bar, a paste is always text.
+
 On Linux, clipboard shortcuts need a clipboard command-line tool: `wl-clipboard`
-for Wayland (`wl-copy` and `wl-paste`), or `xclip`/`xsel` for X11.
+for Wayland (`wl-copy` and `wl-paste`), or `xclip`/`xsel` for X11. Pasting
+files needs `wl-paste` or `xclip`; `xsel` only reads text.
+
+## Command blocks
+
+`blocks = true`, or **Settings → Layout → Command blocks**, sets every command
+and its output off from the next. It is off by default and needs
+[shell integration](#shell-integration).
+
+- A line goes above each prompt, and a rail beside each command: red when it
+  failed, in the accent color while it runs, quiet otherwise.
+- At the right end of the command's line stand its exit code, if it failed, and
+  how long it took. **Copy output** copies what it printed. **Use again** puts
+  the command back at the prompt without running it, so you can read it first;
+  a command line with control characters in it is not offered. Words that would
+  touch the command are left out.
+- Marks at the window's right edge show where commands are in the whole history.
+- Tabs along the top get a second line with the shell's directory, and a dot for
+  how its last command went.
+
+Full-screen programs and tabs split into panes show no blocks. Rails need a
+`padding` of 8 or more.
 
 ## Shell integration
 
@@ -522,14 +598,16 @@ back to the small one by itself. Set `term = "xterm-256color"`
 Arara was called Poopterm until December 2026. What you set up under the old
 name keeps working:
 
-- **Files.** If you have a `poopterm` directory for the configuration, data,
-  state or cache and no `arara` one beside it, Arara goes on using it. It
-  never moves or copies your files. To switch, rename the directory yourself
-  while Arara is closed, for example
-  `mv ~/.config/poopterm ~/.config/arara`.
+- **Files.** A `poopterm` directory for the configuration, data, state or
+  cache is renamed to `arara` the first time Arara starts, with everything in
+  it, and paths into it in `config.toml` are changed to match. If there is an
+  `arara` directory already, that one is used and the old one is left as it
+  is. An older Poopterm no longer finds a renamed directory: to go back, close
+  Arara and rename it, for example `mv ~/.config/arara ~/.config/poopterm`.
 - **Variables.** `POOPTERM_CONFIG`, `POOPTERM_THEME` and the others are read
   where the `ARARA_` one is not set. Each prints one warning, with its new name.
-- **Theme.** `theme = "poop"` is the `arara` theme.
+- **Theme.** `theme = "poop"` is the `arara` theme, now steel. The browns it
+  had are `theme = "cocoa"`.
 - **Shell hooks.** A block you added to a startup file before the rename may
   stay. It and the new hooks notice each other, so prompts are marked once.
 

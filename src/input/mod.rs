@@ -39,6 +39,8 @@ mod paste_tests;
 pub(crate) mod scroll;
 #[cfg(test)]
 mod shortcut_actions_tests;
+#[cfg(test)]
+mod shortcut_platform_tests;
 pub(crate) mod shortcuts;
 pub(crate) mod touch;
 pub(crate) mod typed_key;

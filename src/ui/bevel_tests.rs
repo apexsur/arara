@@ -361,39 +361,41 @@ fn a_light_accent_is_deepened_further_than_a_dark_one() {
 #[test]
 fn looks_read_back_from_the_names_they_save_under() {
 	use super::bevel::Look;
-	for look in [Look::Flat, Look::Bevel] {
+	for look in [Look::Harpia, Look::Minimal] {
 		assert_eq!(Look::named(look.name()), Some(look));
 	}
 	assert_eq!(
-		Look::named(" Bevel "),
-		Some(Look::Bevel),
+		Look::named(" Minimal "),
+		Some(Look::Minimal),
 		"spaces and case are forgiven"
 	);
+	for gone in [Look::Flat, Look::Bevel] {
+		let opens = Look::named(gone.name());
+		assert_eq!(opens, Some(Look::Harpia), "{gone:?} is not offered");
+	}
 	assert_eq!(Look::named("aqua"), None);
-	assert_eq!(
-		Look::default(),
-		Look::Flat,
-		"the flat chrome stays the default"
-	);
+	assert_eq!(Look::default(), Look::Harpia, "new windows open in Harpia");
 }
 
 #[test]
 fn chrome_style_is_read_from_the_config() {
 	use super::bevel::Look;
 	use crate::config::Preferences;
-	assert_eq!(Preferences::parse("").chrome_style, Look::Flat);
+	assert_eq!(Preferences::parse("").chrome_style, Look::Harpia);
 	assert_eq!(
 		Preferences::parse("chrome_style = \"bevel\"").chrome_style,
-		Look::Bevel
+		Look::Harpia,
+		"Bevel is switched off"
 	);
 	assert_eq!(
 		Preferences::parse("chrome_style = flat").chrome_style,
-		Look::Flat
+		Look::Harpia,
+		"neither is Flat offered"
 	);
 	// An unknown style keeps the default instead of failing.
 	assert_eq!(
 		Preferences::parse("chrome_style = \"chrome\"").chrome_style,
-		Look::Flat
+		Look::Harpia
 	);
 }
 

@@ -60,6 +60,9 @@ pub(crate) enum UserEvent {
 	/// The app menu's About item was chosen.
 	#[cfg(target_os = "macos")]
 	About,
+	/// The chord that summons Arara was pressed, in any app.
+	#[cfg(target_os = "macos")]
+	Summon,
 	/// The on-screen keyboard moved (`ios_keyboard`).
 	#[cfg(target_os = "ios")]
 	Keyboard,

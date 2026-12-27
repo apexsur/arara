@@ -163,6 +163,7 @@ fn focused(session: u64) -> DrawKey {
 		selection: None,
 		search_match: None,
 		overlay: false,
+		blocks: 0,
 	}
 }
 

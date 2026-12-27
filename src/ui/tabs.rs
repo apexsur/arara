@@ -196,11 +196,13 @@ pub(crate) fn tab_layout_for_look(
 	let left_arrow_x = left_reserve + 8 * scale;
 	let fit = |start: usize, end: usize| {
 		let room = end.saturating_sub(start);
-		if look == Look::Minimal && !compact_tabs {
-			// Use all available width up to 200 points per tab. Below 120,
-			// drop a slot rather than squeezing its title and close control.
+		if look.quiet() && !compact_tabs {
+			// Use all available width up to 200 points per tab, or Harpia's
+			// 160. Below 120, drop a slot rather than squeezing its title and
+			// close control.
+			let most = if look == Look::Harpia { 160 } else { 200 };
 			let slots = ((room + gap) / (120 * scale + gap)).min(count).max(1);
-			let width = ((room + gap) / slots - gap).min(200 * scale);
+			let width = ((room + gap) / slots - gap).min(most * scale);
 			(width, width, slots)
 		} else {
 			fit_tabs(room, count, scale, gap, scroll, active_tab, compact_tabs)
@@ -239,8 +241,8 @@ pub(crate) fn tab_layout_for_look(
 		settings_w,
 		scale,
 	};
-	// Keep the overflow controls together. Otherwise "+" follows the tabs,
-	// leaving the rest of the strip free for dragging the window.
+	// Keep the overflow controls together. Otherwise Minimal's "+" follows
+	// the tabs; Harpia keeps its two buttons together at the end.
 	if look == Look::Minimal && show_plus && arrow_w == 0 {
 		layout.plus_x = plus_x.min(layout.tab_x(count));
 	}
@@ -530,6 +532,16 @@ pub(crate) fn tab_marker(bell: bool, status: Option<State>, activity: bool) -> O
 		Some(State::Done) => Some(Marker::Done),
 		Some(State::Working) => Some(Marker::Working),
 		Some(State::Idle) | None => activity.then_some(Marker::Activity),
+	}
+}
+
+/// What a tab says of its shell's last command: running, done or failed.
+pub(crate) fn shell_marker(shell: &crate::shell_integration::ShellIntegration) -> Option<Marker> {
+	match (shell.phase, shell.last_exit_code) {
+		(crate::shell_integration::Phase::Output, _) => Some(Marker::Working),
+		(_, Some(0)) => Some(Marker::Done),
+		(_, Some(_)) => Some(Marker::Error),
+		(_, None) => None,
 	}
 }
 

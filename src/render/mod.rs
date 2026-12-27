@@ -10,11 +10,14 @@ mod bevel_look_tests;
 #[cfg(test)]
 pub(crate) mod bevel_scene_tests;
 pub(crate) mod blend;
+pub(crate) mod blocks;
+#[cfg(test)]
+mod blocks_tests;
 pub(crate) mod boxdraw;
 pub(crate) mod cell_joins;
 pub(crate) mod chrome;
 #[cfg(test)]
-mod chrome_scene_tests;
+pub(crate) mod chrome_scene_tests;
 pub(crate) mod damage;
 #[cfg(test)]
 mod damage_cursor_tests;
@@ -27,6 +30,11 @@ pub(crate) mod glyphs;
 pub(crate) mod grid;
 #[cfg(test)]
 pub(crate) mod grid_case_tests;
+pub(crate) mod harpia;
+#[cfg(test)]
+mod harpia_chrome_tests;
+#[cfg(test)]
+mod harpia_tabs_tests;
 pub(crate) mod header;
 #[cfg(test)]
 mod header_centering_tests;
@@ -35,6 +43,7 @@ mod header_tests;
 #[cfg(test)]
 mod header_window_tests;
 pub(crate) mod images;
+pub(crate) mod key_bar;
 pub(crate) mod label;
 #[cfg(test)]
 mod label_tests;

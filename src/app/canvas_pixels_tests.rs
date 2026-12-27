@@ -18,6 +18,7 @@ const KEY: DrawKey = DrawKey {
 	selection: None,
 	search_match: None,
 	overlay: false,
+	blocks: 0,
 };
 
 fn fonts() -> FontSet {
@@ -499,7 +500,7 @@ mod block_selection {
 	/// The selection background is drawn exactly in the cells `selected`
 	/// says, on a 6x4 grid of 10x20 cells with an empty theme background.
 	fn assert_highlight(key: DrawKey, selected: impl Fn(usize, usize) -> bool) {
-		let term = Term::new(6, 4, Theme::from_kind(ThemeKind::Arara), "/".into());
+		let term = Term::new(6, 4, Theme::from_kind(ThemeKind::Cocoa), "/".into());
 		let mut frame = Frame::default();
 		term.snapshot(&mut frame);
 		let mut pixels = vec![0; 6 * 10 * 4 * 20];

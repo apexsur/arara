@@ -367,15 +367,15 @@ fn a_hovered_footer_button_lights() {
 }
 
 #[test]
-fn width_sums_the_advances_of_every_character() {
+fn width_is_what_drawing_covers_each_advance_rounded_up() {
 	for (scale, size) in [(1, 0.76), (2, 0.76), (1, 1.0)] {
 		record(scale, |pen, _, _| {
 			let font = Font::from_bytes(BUNDLED, 0).unwrap();
 			let px = pen.px * size;
 			let advance = |c| font.metrics(c, px).advance_width;
 			for text in ["", "a", "Diagnostics", "Copy report", "é€"] {
-				let sum: f32 = text.chars().map(advance).sum();
-				assert_eq!(pen.width(text, size), sum.ceil() as usize, "{text:?}");
+				let sum: usize = text.chars().map(|c| advance(c).ceil() as usize).sum();
+				assert_eq!(pen.width(text, size), sum, "{text:?}");
 			}
 		});
 	}
@@ -385,7 +385,7 @@ fn width_sums_the_advances_of_every_character() {
 fn centered_labels_leave_equal_room_on_both_sides() {
 	for scale in [1, 2] {
 		for label in ["Log", "Graphics", "Diagnostics"] {
-			let rect = (24 * scale, 76 * scale, 96 * scale, 32 * scale);
+			let rect = (24 * scale, 76 * scale, 104 * scale, 32 * scale);
 			let commands = record(scale, |pen, p, _| {
 				pen.centered(p, rect, label, 0.76);
 				let width = pen.width(label, 0.76);
@@ -625,16 +625,17 @@ fn segments_split_the_track_evenly_inside_a_two_pixel_inset() {
 
 #[test]
 fn the_segments_of_any_count_never_overlap_or_leave_the_track() {
-	for count in 2..=4 {
-		for scale in [1, 2] {
-			let (tx, _, tw, _) = segmented_rect(900 * scale, 200, scale);
-			let mut edge = tx;
+	for count in 1..=4 {
+		for (width, scale) in [(900, 1), (900, 2), (375, 3), (320, 2)] {
+			let right = (width - 24) * scale;
+			let mut edge = 0;
 			for index in 0..count {
-				let (x, _, w, _) = segment_rect(900 * scale, 200, scale, index, count);
+				let (x, _, w, _) = segment_rect(width * scale, 200, scale, index, count);
 				assert!(x >= edge, "{count} segments, #{index} at {scale}x");
-				assert!(x + w <= tx + tw, "{count} segments, #{index} at {scale}x");
+				assert!(x + w <= right, "{count} segments, #{index} at {scale}x");
 				edge = x + w;
 			}
+			assert!(right - edge <= 2 * scale + count, "it ends at the margin");
 		}
 	}
 }
@@ -764,10 +765,9 @@ fn a_control_of_three_labels_splits_into_thirds_and_names_each() {
 	for (index, (_, at)) in texts(&commands).iter().enumerate() {
 		assert!(inside(*at, segment_rect(900, 200, 1, index, 3)), "{index}");
 	}
-	let (x, y, ..) = segmented_rect(900, 200, 1);
-	for (point, want) in [(x + 10, 0), (x + 60, 1), (x + 120, 2)] {
+	for (point, want) in [(652, 0), (730, 1), (870, 2)] {
 		assert_eq!(
-			segment_at(900, 200, 1, (point, y + 10), 3),
+			segment_at(900, 200, 1, (point, 216), 3),
 			Some(want),
 			"x {point}"
 		);
@@ -776,16 +776,56 @@ fn a_control_of_three_labels_splits_into_thirds_and_names_each() {
 
 #[test]
 fn a_single_segment_takes_the_whole_track() {
-	let (x, y, ..) = segmented_rect(900, 200, 1);
-	assert_eq!(segment_at(900, 200, 1, (x + 100, y + 5), 1), Some(0));
-	assert_eq!(segment_rect(900, 200, 1, 0, 1).2, 152);
+	assert_eq!(segment_at(900, 200, 1, (810, 211), 1), Some(0));
+	assert_eq!(segment_rect(900, 200, 1, 0, 1).2, 74);
 }
 
 #[test]
 fn a_zero_count_never_divides_by_zero() {
-	let (x, y, ..) = segmented_rect(900, 200, 1);
-	assert_eq!(segment_at(900, 200, 1, (x + 5, y + 5), 0), Some(0));
-	assert_eq!(segment_rect(900, 200, 1, 0, 0).2, 152);
+	assert_eq!(segment_at(900, 200, 1, (803, 211), 0), Some(0));
+	assert_eq!(segment_rect(900, 200, 1, 0, 0).2, 74);
+}
+
+#[test]
+fn names_that_fit_keep_their_size_and_a_long_one_shrinks_them_all() {
+	record(1, |pen, _, _| {
+		assert_eq!(pen.size_within(&LABELS, 72, 0.74), 0.74);
+		assert_eq!(pen.size_within(&[], 0, 0.74), 0.74);
+		let names = ["Harpia", "Flat", "Minimal"];
+		let mut last = 0.74;
+		for room in (30..=60).rev().step_by(6) {
+			let size = pen.size_within(&names, room, 0.74);
+			assert!(size <= last && size >= 0.37, "{room}: {size}");
+			let fits = names.iter().all(|name| pen.width(name, size) <= room);
+			assert!(fits || size == 0.37, "{room}: {size}");
+			last = size;
+		}
+		assert_eq!(pen.size_within(&names, 0, 0.74), 0.37, "never under half");
+	});
+}
+
+#[test]
+fn three_names_fit_their_segments_on_the_narrowest_phone_in_every_look() {
+	use crate::ui::bevel::Look;
+	let names = ["Harpia", "Flat", "Minimal"];
+	for look in [Look::Harpia, Look::Flat, Look::Bevel, Look::Minimal] {
+		for scale in [1, 2, 3] {
+			record_in((320, 640), scale, |pen, p, style| {
+				let style = ButtonStyle { look, ..style };
+				pen.segmented(p, style, 200, &names, 0);
+				for command in &p.commands {
+					let Command::Text { text, at, px, .. } = command else {
+						continue;
+					};
+					let index = names.iter().position(|name| name == text).unwrap();
+					let rect = segment_rect(320 * scale, 200, scale, index, 3);
+					let wide: usize = text.chars().map(|c| pen.fonts.advance(c, *px)).sum();
+					assert!(inside(*at, rect), "{text} in {look:?} at {scale}x");
+					assert!(at.0 + wide <= rect.0 + rect.2, "{text} in {look:?}");
+				}
+			});
+		}
+	}
 }
 
 #[test]

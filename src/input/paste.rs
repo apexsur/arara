@@ -8,6 +8,19 @@ const PASTE_END: &str = "\x1b[201~";
 /// Quotes and backslashes go outside the single quotes, each escaped: fish,
 /// unlike the POSIX shells, also reads backslash escapes inside them.
 pub(crate) fn dropped_file(path: &std::path::Path, bracketed: bool) -> Option<Vec<u8>> {
+	Some(paste_bytes(&argument(path)?, bracketed))
+}
+
+/// What pasting `paths`, files copied in a file manager, types: each as a
+/// dropped one, so a shell reads one argument for each; `None` when none
+/// can be typed.
+pub(crate) fn copied_files(paths: &[std::path::PathBuf]) -> Option<String> {
+	let text: String = paths.iter().filter_map(|path| argument(path)).collect();
+	(!text.is_empty()).then_some(text)
+}
+
+/// `path` as one quoted shell argument and a space.
+fn argument(path: &std::path::Path) -> Option<String> {
 	let name = path.to_str()?;
 	if !path.is_absolute() || name.chars().any(char::is_control) {
 		return None;
@@ -21,7 +34,7 @@ pub(crate) fn dropped_file(path: &std::path::Path, bracketed: bool) -> Option<Ve
 		}
 	}
 	quoted.push_str("' ");
-	Some(paste_bytes(&quoted, bracketed))
+	Some(quoted)
 }
 
 /// Converts clipboard text into PTY input. Line endings become CR, as a

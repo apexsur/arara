@@ -4,7 +4,7 @@
 use super::{
 	keys::Modifiers,
 	pane_shortcuts::{COMMANDS, PaneCommand},
-	shortcuts::{Shortcut, ShortcutAction, Shortcuts},
+	shortcuts::{SUMMONS, Shortcut, ShortcutAction, Shortcuts},
 };
 use crate::ui::panes::{Direction, Split};
 use winit::keyboard::Key;
@@ -12,8 +12,11 @@ use winit::keyboard::Key;
 #[test]
 fn every_action_is_listed_once_tabs_first_then_panes() {
 	let all = ShortcutAction::ALL;
-	assert_eq!(all[..10], ShortcutAction::TABS);
-	assert_eq!(all[10..18], ShortcutAction::PANES);
+	let tabs = ShortcutAction::TABS.len();
+	assert_eq!(all[..tabs], ShortcutAction::TABS);
+	assert_eq!(all[tabs..tabs + 8], ShortcutAction::PANES);
+	assert_eq!(all.contains(&ShortcutAction::Summon), SUMMONS);
+	assert_eq!(all[0] == ShortcutAction::Summon, SUMMONS, "listed first");
 	for (i, action) in all.iter().enumerate() {
 		assert!(!all[i + 1..].contains(action), "{action:?} twice");
 	}

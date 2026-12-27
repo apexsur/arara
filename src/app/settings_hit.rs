@@ -9,7 +9,12 @@ use super::{
 };
 use crate::{
 	input::shortcuts::ShortcutAction,
-	ui::{diagnostics_page::Section, settings_layout::controls},
+	ui::{
+		diagnostics_page::Section,
+		harpia::Finish,
+		settings_layout::controls,
+		theme_page::{Part, places},
+	},
 };
 
 /// The page the Settings window shows.
@@ -17,6 +22,8 @@ use crate::{
 pub(crate) enum SettingsPage {
 	#[default]
 	Main,
+	/// Making a theme of the user's own.
+	Theme,
 	Layout,
 	Shortcuts,
 	/// The split pane shortcuts, apart so each page fits the smallest window.
@@ -44,6 +51,9 @@ pub(super) enum SettingsTarget {
 	SetVerticalTabs(bool),
 	/// The Layout page's chrome style.
 	SetChromeStyle(crate::ui::bevel::Look),
+	/// The Layout page's finish.
+	SetFinish(Finish),
+	ToggleBlocks,
 	ToggleCompactTabs,
 	ToggleNewTabButton,
 	ToggleSettingsButton,
@@ -64,6 +74,8 @@ pub(super) enum SettingsTarget {
 	/// A Diagnostics section's switch button.
 	Section(Section),
 	CopyReport,
+	/// A part of the Theme page.
+	Color(Part),
 	/// Closes Settings, from the phone's Done button.
 	Done,
 }
@@ -75,12 +87,13 @@ pub(super) fn font_list_rows(height: usize, scale: usize) -> usize {
 }
 
 /// Toggles on the Layout page.
-pub(super) const LAYOUT_TOGGLES: [(usize, SettingsTarget); 6] = [
+pub(super) const LAYOUT_TOGGLES: [(usize, SettingsTarget); 7] = [
 	(SHOW_TABS_ROW, SettingsTarget::ToggleTabs),
 	(COMPACT_TABS_ROW, SettingsTarget::ToggleCompactTabs),
 	(NEW_TAB_BUTTON_ROW, SettingsTarget::ToggleNewTabButton),
 	(SETTINGS_BUTTON_ROW, SettingsTarget::ToggleSettingsButton),
 	(BOTTOM_BAR_ROW, SettingsTarget::ToggleBottomBar),
+	(BLOCKS_ROW, SettingsTarget::ToggleBlocks),
 	(FRAME_ROW, SettingsTarget::ToggleWindowFrame),
 ];
 
@@ -98,6 +111,10 @@ pub(super) fn settings_target(
 	let start = controls(width / s.max(1));
 	let (save_x, save_y) = (right(140), height.saturating_sub(52 * s));
 	let on_save = (save_x..save_x + 120 * s).contains(&x) && (save_y..save_y + 36 * s).contains(&y);
+	if page == SettingsPage::Theme {
+		let part = places(width, s).part((x, y), s).map(SettingsTarget::Color);
+		return part.or(on_save.then_some(SettingsTarget::Save));
+	}
 	if page == SettingsPage::Diagnostics {
 		return diagnostics_target((x, y), (width, height), s);
 	}
@@ -147,6 +164,11 @@ pub(super) fn settings_target(
 			&& let Some(index) = segment_at(width, CHROME_STYLE_ROW, s, (x, y), CHROME_STYLES.len())
 		{
 			return Some(SettingsTarget::SetChromeStyle(CHROME_STYLES[index]));
+		}
+		if page == SettingsPage::Layout
+			&& let Some(index) = segment_at(width, FINISH_ROW, s, (x, y), Finish::ALL.len())
+		{
+			return Some(SettingsTarget::SetFinish(Finish::ALL[index]));
 		}
 		let on_switch = |row: usize| {
 			let (sx, sy, sw, sh) = switch_hit(width, row, s);
@@ -216,7 +238,7 @@ pub(super) fn settings_target(
 }
 
 /// [`SHORTCUT_ROWS`] as click targets.
-const SHORTCUT_TARGETS: [(usize, SettingsTarget); 10] = targets(SHORTCUT_ROWS);
+const SHORTCUT_TARGETS: [(usize, SettingsTarget); SHORTCUT_ROWS.len()] = targets(SHORTCUT_ROWS);
 /// [`PANE_ROWS`] as click targets.
 const PANE_TARGETS: [(usize, SettingsTarget); 8] = targets(PANE_ROWS);
 /// [`CLIPBOARD_ROWS`] as click targets.
@@ -329,29 +351,27 @@ mod tests {
 			"no back button: the sidebar navigates"
 		);
 		assert_eq!(
-			target(600, 112),
-			Some(SettingsTarget::SetShortcut(ShortcutAction::NewTab))
+			target(600, SHORTCUT_ROWS[0].1 + 8),
+			Some(SettingsTarget::SetShortcut(ShortcutAction::TABS[0]))
 		);
 		assert_eq!(
-			target(600, 164),
-			Some(SettingsTarget::SetShortcut(ShortcutAction::CommandPalette))
+			target(600, SHORTCUT_ROWS[1].1 + 8),
+			Some(SettingsTarget::SetShortcut(ShortcutAction::TABS[1]))
 		);
 	}
 
 	#[test]
-	fn all_ten_shortcuts_are_clickable_above_the_footer() {
+	fn every_shortcut_is_clickable_above_the_footer() {
 		let target = |x, y| settings_target((x, y), SIZE, 1, SettingsPage::Shortcuts);
-		for (i, action) in ShortcutAction::TABS.into_iter().enumerate() {
-			let top = 104 + 44 * i;
-			assert_eq!(
-				target(600, top + 1),
-				Some(SettingsTarget::SetShortcut(action))
-			);
-			assert_eq!(
-				target(600, top + ROW_HEIGHT + 2),
-				None,
-				"gap below {action:?}"
-			);
+		let rows = SHORTCUT_ROWS;
+		assert_eq!(rows.map(|row| row.0), ShortcutAction::TABS);
+		for (i, (action, top)) in rows.into_iter().enumerate() {
+			for y in [top, top + ROW_HEIGHT - 1] {
+				let hit = target(600, y);
+				assert_eq!(hit, Some(SettingsTarget::SetShortcut(action)));
+			}
+			let next = rows.get(i + 1).map_or(usize::MAX, |row| row.1);
+			assert!(next >= top + ROW_HEIGHT, "{action:?} overlaps the next");
 		}
 		let (_, last) = SHORTCUT_ROWS[SHORTCUT_ROWS.len() - 1];
 		assert!(
@@ -359,7 +379,7 @@ mod tests {
 			"clear of the Save button"
 		);
 		assert_eq!(
-			target(600, 510),
+			target(600, last + 10),
 			Some(SettingsTarget::SetShortcut(ShortcutAction::ZoomReset))
 		);
 	}
@@ -503,6 +523,7 @@ mod tests {
 			(NEW_TAB_BUTTON_ROW, SettingsTarget::ToggleNewTabButton),
 			(SETTINGS_BUTTON_ROW, SettingsTarget::ToggleSettingsButton),
 			(BOTTOM_BAR_ROW, SettingsTarget::ToggleBottomBar),
+			(BLOCKS_ROW, SettingsTarget::ToggleBlocks),
 			(FRAME_ROW, SettingsTarget::ToggleWindowFrame),
 		];
 		for (row, target) in expected {
@@ -578,8 +599,8 @@ mod tests {
 	}
 
 	#[test]
-	fn the_layout_page_keeps_six_switches_and_the_segmented_row_between_them() {
-		assert_eq!(LAYOUT_TOGGLES.len(), 6);
+	fn the_layout_page_keeps_seven_switches_and_the_segmented_row_between_them() {
+		assert_eq!(LAYOUT_TOGGLES.len(), 7);
 		assert!(
 			LAYOUT_TOGGLES
 				.iter()
@@ -597,7 +618,8 @@ mod tests {
 			let on = Some(SettingsTarget::ToggleWindowFrame);
 			assert_eq!(at(720, FRAME_ROW), on, "top, x{scale}");
 			assert_eq!(at(720, FRAME_ROW + ROW_HEIGHT - 1), on, "bottom, x{scale}");
-			assert_eq!(at(720, FRAME_ROW - 1), None, "above, x{scale}");
+			let above = Some(SettingsTarget::ToggleBlocks);
+			assert_eq!(at(720, FRAME_ROW - 1), above, "above, x{scale}");
 			assert_eq!(at(720, FRAME_ROW + ROW_HEIGHT), None, "below, x{scale}");
 			assert_eq!(at(300, FRAME_ROW + 20), None, "over the label, x{scale}");
 		}

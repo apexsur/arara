@@ -15,7 +15,7 @@
   <a href="LICENSE"><img alt="License: AGPL-3.0-or-later" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-blue"></a>
 </p>
 
-![Arara showing a cargo build, a benchmark table, styled text, emoji and a truecolor gradient in the Arara theme](assets/screenshot.png)
+![Arara showing a cargo build, a benchmark table, styled text and a truecolor gradient in the Arara theme](assets/screenshot.png)
 
 Arara handles real-world output at 67–280 MB/s end to end (126 MB/s
 overall, images included) on a low-power laptop CPU, within 10% of what
@@ -43,13 +43,13 @@ run the Linux build inside WSL2, with WSLg to show its window.
 | **Text** | 16, 256 and truecolor (semicolon and colon forms), bold, italic, styled and colored underlines, DEC line drawing, wide characters, combining marks, and color emoji with ZWJ sequences, flags and skin tones. |
 | **Fonts** | Any installed family or font file, with the bundled DejaVu Sans Mono for Powerline, Nerd Font symbols and a system fallback for missing glyphs. |
 | **Images** | Sixel and the kitty graphics protocol, including animation and Unicode placeholders, within explicit memory limits. |
-| **Window style** | Choose Flat or [Minimal](docs/screenshots/minimal/) under Settings → Layout. |
+| **Window style** | [Harpia](docs/screenshots/harpia/), steel lit from above, or [Minimal](docs/screenshots/minimal/) under Settings → Layout. |
 | **Tabs** | Independent shells with activity and bell indicators, renaming, a command palette, and restore of up to 12 tabs and their directories. |
 | **Shell integration** | OSC 133 and OSC 7, loaded automatically for zsh, fish and bash: prompt jumps, copy the last command's output, and a notice when a long command finishes. |
 | **Input** | The kitty keyboard protocol, SGR mouse reporting, bracketed paste, drag and rectangle selection, double-click word and triple-click row selection, and the system clipboard. |
 | **Links** | Modifier-click opens HTTP(S), OSC 8 and `file://` links; executables and launchers are copied, never opened. |
 | **Search** | Scrollback search with highlighted matches and next/previous navigation. |
-| **Look** | 34 built-in themes plus a custom one, PNG/JPEG/WebP wallpapers, padding, compact or vertical tabs, and window opacity: the whole window on macOS, the background and wallpaper behind opaque text on Linux and the BSDs, with optional blur of what shows through. |
+| **Look** | 36 built-in themes, [a page to make your own](docs/screenshots/theme-page/), PNG/JPEG/WebP wallpapers, padding, compact or vertical tabs, and window opacity: the whole window on macOS, the background and wallpaper behind opaque text on Linux and the BSDs, with optional blur of what shows through. |
 | **Isolation** | On Linux, each tab's shell runs in its own cgroup with a memory cap, so a runaway program cannot starve the terminal or the other tabs. |
 
 ## Install
@@ -343,12 +343,13 @@ session restore and terminfo are described in
 | Previous / next prompt | Cmd+Up / Cmd+Down | Ctrl+Shift+Up / Ctrl+Shift+Down |
 | Zoom in / out / reset | Cmd+= / Cmd+- / Cmd+0 | Ctrl+= / Ctrl+- / Ctrl+0 |
 | Settings | Cmd+, | Ctrl+, |
+| Summon Arara from any app | Your choice, in Settings → Shortcuts | – |
 | Command palette | Cmd+Shift+P | Ctrl+Shift+P |
 | Cycle themes | Cmd+Shift+T | Ctrl+Shift+T |
 | Open link, copy path | Cmd-click | Ctrl-click |
 
-Drop files or folders from Finder, Dolphin or GNOME Files into the terminal
-to insert their full paths. Each path is quoted as a separate shell argument.
+Drop files or folders from Finder, Dolphin or GNOME Files into the terminal,
+or copy them there and paste, to insert their full paths. Each path is quoted as a separate shell argument.
 Press Enter when the command is ready.
 
 In search, **Enter** and **Shift+Enter** move to the next and previous

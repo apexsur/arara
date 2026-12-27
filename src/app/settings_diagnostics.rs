@@ -3,6 +3,7 @@
 //! (#205) draws it. Positions are logical pixels; the page's text comes
 //! from `ui::diagnostics_page` and its colors from `ui::diagnostics_colors`.
 use super::{
+	settings_harpia,
 	settings_hit::SettingsTarget,
 	settings_pen::{Pen, footer_rect},
 };
@@ -11,10 +12,13 @@ use crate::{
 		painter::ButtonStyle,
 		scene::{Rect, Scene},
 	},
+	theme::Theme,
 	ui::{
+		bevel::{Look, dark},
 		diagnostics::{Diagnostics, statuses},
-		diagnostics_colors::DiagnosticsColors,
+		diagnostics_colors::{DiagnosticsColors, diagnostics_colors},
 		diagnostics_page::{Section, copy_label, log_intro, log_rows, split_time},
+		harpia::{groove, quiet},
 		metrics::{Corner, concentric, pill_radius},
 	},
 };
@@ -61,10 +65,14 @@ pub(super) const LOG_LINE: usize = 20;
 /// Copy report's width.
 pub(super) const COPY_WIDTH: usize = 140;
 
-/// Section `index`'s switch button, in physical pixels.
-fn section_button(index: usize, s: usize) -> Rect {
+/// Section `index`'s switch button on a page `width` wide, in physical
+/// pixels: narrower where all of them would not fit.
+fn section_button(index: usize, width: usize, s: usize) -> Rect {
 	let (w, h) = SECTION_BUTTON;
-	((24 + index * (w + 8)) * s, SECTION_ROW * s, w * s, h * s)
+	let count = Section::ALL.len();
+	let room = width.saturating_sub((48 + 8 * (count - 1)) * s) / count;
+	let w = (w * s).min(room);
+	(24 * s + index * (w + 8 * s), SECTION_ROW * s, w, h * s)
 }
 
 /// How many log lines fit in the well of a window `height` physical pixels
@@ -82,7 +90,7 @@ pub(super) fn diagnostics_target(
 ) -> Option<SettingsTarget> {
 	let within = |(rx, ry, rw, rh): Rect| (rx..rx + rw).contains(&x) && (ry..ry + rh).contains(&y);
 	let copy = footer_rect((width, height), COPY_WIDTH, s);
-	let section = (0..Section::ALL.len()).find(|&index| within(section_button(index, s)));
+	let section = (0..Section::ALL.len()).find(|&index| within(section_button(index, width, s)));
 	if within(copy) {
 		Some(SettingsTarget::CopyReport)
 	} else {
@@ -106,8 +114,26 @@ pub(super) fn compose_diagnostics(
 ) {
 	let s = pen.scale;
 	pen.text(p, 24 * s, 24, "Diagnostics", TITLE);
+	if style.look == Look::Harpia {
+		let parts: Vec<Rect> = (0..Section::ALL.len())
+			.map(|index| section_button(index, p.width, s))
+			.collect();
+		let (first, last) = (parts[0], parts[parts.len() - 1]);
+		let track = (first.0, first.1, last.0 + last.2 - first.0, first.3);
+		let chosen = Section::ALL
+			.iter()
+			.position(|&shown| shown == section)
+			.unwrap_or(0);
+		let labels = Section::ALL.map(Section::label);
+		let size = pen.size_within(&labels, parts[0].2 - 4 * s, 0.74);
+		settings_harpia::segmented(pen, p, style, (track, &parts), (&labels, chosen, size));
+		cards(diagnostics, section, style, p);
+	}
 	for (index, shown) in Section::ALL.into_iter().enumerate() {
-		let rect = section_button(index, s);
+		if style.look == Look::Harpia {
+			break;
+		}
+		let rect = section_button(index, p.width, s);
 		let lit = shown == section || hovered(rect.0, rect.1, rect.2, rect.3);
 		p.button(rect, style, lit);
 		pen.centered(p, rect, shown.label(), BODY);
@@ -119,6 +145,53 @@ pub(super) fn compose_diagnostics(
 		Section::Log => log(diagnostics, colors, p, pen),
 	}
 	footer(section, status, colors, style, p, pen, hovered);
+}
+
+/// The page's colors, worked out for the cards its text lies on in Harpia.
+pub(super) fn page_colors(theme: &Theme, style: ButtonStyle) -> DiagnosticsColors {
+	if style.look != Look::Harpia {
+		return diagnostics_colors(theme);
+	}
+	let bg = settings_harpia::card_ground(theme.bg);
+	let (mut colors, well) = (
+		diagnostics_colors(&Theme { bg, ..*theme }),
+		groove(theme.bg),
+	);
+	colors.well = well.bottom;
+	// Around black, only a groove's lit rim shows.
+	colors.border = if dark(theme.bg) {
+		well.shade
+	} else {
+		well.edge
+	};
+	colors.muted = quiet(theme.bg, colors.muted, theme.fg);
+	colors
+}
+
+/// Harpia's cards behind the rows of `section`; none where it has none.
+fn cards(diagnostics: &Diagnostics, section: Section, style: ButtonStyle, p: &mut Scene) {
+	let (features, device) = (FEATURES_TOP, DEVICE_TOP + HEADING_GAP - 4);
+	let spans = match section {
+		Section::Graphics => vec![
+			(features, features + 5 * ROW),
+			(device, device + diagnostics.facts.len() * FACT_STRIDE + 10),
+		],
+		Section::Processes => {
+			let (shells, top) = (diagnostics.processes.shells.len(), PROCESS_TOP);
+			Vec::from_iter((shells > 0).then_some((top - 5, top + shells * PROCESS_ROW)))
+		}
+		Section::Fonts => {
+			let fonts = crate::ui::diagnostics_fonts::rows(&diagnostics.fonts).len();
+			let top = CONTENT_TOP + HEADING_GAP;
+			Vec::from_iter((fonts > 0).then_some((top, top + fonts * FONT_STRIDE)))
+		}
+		Section::Log => Vec::new(),
+	};
+	let spans: Vec<_> = spans
+		.into_iter()
+		.map(|(top, end)| (top, end, &[][..]))
+		.collect();
+	settings_harpia::cards(p, style, &spans);
 }
 
 /// A table of the features, a mark and a status in its color for each,
@@ -133,7 +206,7 @@ fn graphics(diagnostics: &Diagnostics, colors: &DiagnosticsColors, p: &mut Scene
 		.enumerate()
 	{
 		let top = FEATURES_TOP + i * ROW;
-		pen.text(p, name_x, top + 8, status.feature.name(), BODY);
+		pen.text(p, name_x, top + 5, status.feature.name(), BODY);
 		let color = match (status.accelerated, status.limited) {
 			(_, true) => colors.limited,
 			(true, false) => colors.accelerated,
@@ -147,9 +220,9 @@ fn graphics(diagnostics: &Diagnostics, colors: &DiagnosticsColors, p: &mut Scene
 			color,
 			colors.page,
 		);
-		pen.tinted(p, status_x + 20 * s, top + 8, status.how(), BODY, color);
+		pen.tinted(p, status_x + 20 * s, top + 5, status.how(), BODY, color);
 		let detail = pen.fit(&status.detail, right.saturating_sub(detail_x), SMALL);
-		pen.tinted(p, detail_x, top + 9, &detail, SMALL, colors.muted);
+		pen.tinted(p, detail_x, top + 5, &detail, SMALL, colors.muted);
 		p.rect(
 			name_x,
 			(top + ROW - 1) * s,
@@ -202,9 +275,9 @@ fn fonts(diagnostics: &Diagnostics, colors: &DiagnosticsColors, p: &mut Scene, p
 	}
 	for (i, (label, value)) in rows.iter().enumerate() {
 		let top = CONTENT_TOP + HEADING_GAP + i * FONT_STRIDE;
-		pen.tinted(p, 24 * s, top, label, BODY, colors.muted);
+		pen.tinted(p, 24 * s, top + 5, label, BODY, colors.muted);
 		let value = pen.fit(value, right.saturating_sub(COLUMNS[1] * s), BODY);
-		pen.text(p, COLUMNS[1] * s, top, &value, BODY);
+		pen.text(p, COLUMNS[1] * s, top + 5, &value, BODY);
 		p.rect(
 			24 * s,
 			(top + FONT_STRIDE - 1) * s,
@@ -220,7 +293,8 @@ fn fonts(diagnostics: &Diagnostics, colors: &DiagnosticsColors, p: &mut Scene, p
 fn log(diagnostics: &Diagnostics, colors: &DiagnosticsColors, p: &mut Scene, pen: &mut Pen) {
 	let s = pen.scale;
 	let right = p.width.saturating_sub(24 * s);
-	pen.tinted(p, 24 * s, CONTENT_TOP, &log_intro(), SMALL, colors.muted);
+	let intro = pen.fit(&log_intro(), right.saturating_sub(24 * s), SMALL);
+	pen.tinted(p, 24 * s, CONTENT_TOP, &intro, SMALL, colors.muted);
 	let (x, y) = (24 * s, WELL_TOP * s);
 	let (w, h) = (
 		right.saturating_sub(x),

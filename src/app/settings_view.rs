@@ -5,15 +5,12 @@ use super::*;
 use super::{
 	settings_diagnostics::compose_diagnostics,
 	settings_focus::{draw_ring, focus_order},
-	settings_font_preview::{compose_preview, rect as preview_rect},
-	settings_fonts::{
-		FEATURE_COLUMNS, FEATURE_STRIDE, FEATURE_TOP, WEIGHT_LABEL_TOP, WEIGHT_TOP, feature_choices,
-		feature_rect, selected_weight, weight_choices, weight_rect,
-	},
-	settings_hit::{SettingsPage, font_list_rows},
+	settings_fonts_page::compose_fonts,
+	settings_hit::SettingsPage,
 	settings_nav::{NAV_WIDTH, compose_nav},
 	settings_pen::{Pen, blur_switch_rect},
 	settings_shape::{Shape, clamp_scroll, compose_top},
+	settings_theme::compose_theme,
 };
 use crate::input::shortcuts::ShortcutAction;
 use crate::render::{
@@ -24,6 +21,7 @@ use crate::ui::{
 	about::{Tone, about_lines},
 	bevel::Look,
 	chrome_colors::{ChromeColors, chrome_colors},
+	harpia::Finish,
 	settings_layout::{MAIN, MIN_HEIGHT, NARROW},
 };
 
@@ -36,33 +34,71 @@ pub(super) const SCROLLBACK_ROW: usize = MAIN.scrollback;
 pub(super) const RESTORE_ROW: usize = MAIN.restore;
 pub(super) const STRENGTH_ROW: usize = MAIN.strength;
 pub(super) const OPACITY_ROW: usize = MAIN.opacity;
-pub(super) const SHOW_TABS_ROW: usize = 104;
-pub(super) const VERTICAL_TABS_ROW: usize = 152;
-pub(super) const NEW_TAB_BUTTON_ROW: usize = 200;
-pub(super) const SETTINGS_BUTTON_ROW: usize = 248;
-pub(super) const BOTTOM_BAR_ROW: usize = 296;
-pub(super) const COMPACT_TABS_ROW: usize = 344;
-pub(super) const PADDING_ROW: usize = 392;
-pub(super) const FRAME_ROW: usize = 440;
-pub(super) const CHROME_STYLE_ROW: usize = 488;
+pub(super) const SHOW_TABS_ROW: usize = 96;
+pub(super) const VERTICAL_TABS_ROW: usize = 136;
+pub(super) const NEW_TAB_BUTTON_ROW: usize = 176;
+pub(super) const SETTINGS_BUTTON_ROW: usize = 216;
+pub(super) const BOTTOM_BAR_ROW: usize = 256;
+pub(super) const COMPACT_TABS_ROW: usize = 296;
+pub(super) const PADDING_ROW: usize = 344;
+pub(super) const BLOCKS_ROW: usize = 384;
+pub(super) const FRAME_ROW: usize = 424;
+pub(super) const CHROME_STYLE_ROW: usize = 464;
+pub(super) const FINISH_ROW: usize = 504;
 /// The chrome style control's segments, left to right, and their labels.
-/// Bevel is left out on purpose: only `config.toml` turns it on.
-pub(super) const CHROME_STYLES: [Look; 2] = [Look::Flat, Look::Minimal];
-const CHROME_STYLE_LABELS: [&str; 2] = ["Flat", "Minimal"];
-/// Shortcut rows sit closer than other pages' rows so all ten clear the
-/// footer at the smallest window size.
-pub(super) const SHORTCUT_ROWS: [(ShortcutAction, usize); 10] = rows(ShortcutAction::TABS);
+pub(super) const CHROME_STYLES: [Look; 2] = [Look::Harpia, Look::Minimal];
+const CHROME_STYLE_LABELS: [&str; 2] = ["Harpia", "Minimal"];
+/// The finishes as the Layout page names them, in [`Finish::ALL`]'s order.
+const FINISH_LABELS: [&str; 4] = ["Steel", "Line", "Soft", "Contrast"];
+/// The Layout page's cards in Harpia: tabs and bars, then the window.
+const LAYOUT_CARDS: [(usize, usize, &[usize]); 2] = [
+	(95, 338, &[135, 175, 215, 255, 295]),
+	(343, 546, &[383, 423, 463, 503]),
+];
+
+/// The Appearance page's cards in Harpia: the theme, the window behind the
+/// text, and the text; the first is shorter when the theme is `signed`
+/// beside its label.
+const fn main_cards(signed: bool) -> &'static [(usize, usize, &'static [usize])] {
+	const TOP: usize = MAIN.theme_label - 8;
+	const WINDOW: &[usize] = &[MAIN.strength - 8, MAIN.opacity - 4];
+	const TEXT: (usize, usize, &[usize]) = (
+		MAIN.font - 4,
+		MAIN.restore + 44,
+		&[MAIN.scrollback - 4, MAIN.restore - 4],
+	);
+	if signed {
+		&[
+			(TOP, MAIN.theme + 52, &[]),
+			(MAIN.wallpaper_label - 14, MAIN.opacity + 44, WINDOW),
+			TEXT,
+		]
+	} else {
+		&[
+			(TOP, MAIN.credit + 18, &[]),
+			(MAIN.wallpaper_label - 4, MAIN.opacity + 44, WINDOW),
+			TEXT,
+		]
+	}
+}
+
+/// Shortcut rows sit closer than other pages' rows so all of them clear
+/// the footer at the smallest window size.
+pub(super) const SHORTCUT_ROWS: [(ShortcutAction, usize); ShortcutAction::TABS.len()] =
+	rows(ShortcutAction::TABS);
 /// The pane shortcuts' rows, spaced as the Shortcuts page's.
 pub(super) const PANE_ROWS: [(ShortcutAction, usize); 8] = rows(ShortcutAction::PANES);
 /// The clipboard and tab cycling shortcuts' rows, spaced the same.
 pub(super) const CLIPBOARD_ROWS: [(ShortcutAction, usize); 6] = rows(ShortcutAction::CLIPBOARD);
 
-/// `actions` with the tops of their rows, 44 logical pixels apart.
+/// `actions` with the tops of their rows, 44 logical pixels apart, or 40
+/// when there are more than ten.
 const fn rows<const N: usize>(actions: [ShortcutAction; N]) -> [(ShortcutAction, usize); N] {
 	let mut rows = [(ShortcutAction::NewTab, 0); N];
+	let (top, stride) = if N > 10 { (100, 40) } else { (104, 44) };
 	let mut i = 0;
 	while i < N {
-		rows[i] = (actions[i], 104 + 44 * i);
+		rows[i] = (actions[i], top + stride * i);
 		i += 1;
 	}
 	rows
@@ -79,7 +115,7 @@ pub(super) const MIN_SIZE: (usize, usize) = (680, MIN_HEIGHT);
 pub(super) const ROW_HEIGHT: usize = 40;
 
 /// Themes in the order the Settings picker cycles through them.
-pub(super) const THEMES: [ThemeKind; 35] = [
+pub(super) const THEMES: [ThemeKind; 37] = [
 	ThemeKind::MacOsDark,
 	ThemeKind::MacOsLight,
 	ThemeKind::Nord,
@@ -114,6 +150,8 @@ pub(super) const THEMES: [ThemeKind; 35] = [
 	ThemeKind::NightOwl,
 	ThemeKind::LightOwl,
 	ThemeKind::Arara,
+	ThemeKind::AraraLight,
+	ThemeKind::Cocoa,
 	ThemeKind::Custom,
 ];
 
@@ -126,7 +164,7 @@ pub(super) fn step_theme(current: ThemeKind, step: isize) -> ThemeKind {
 	THEMES[(index as isize + step).rem_euclid(THEMES.len() as isize) as usize]
 }
 
-fn theme_label(kind: ThemeKind) -> String {
+pub(super) fn theme_label(kind: ThemeKind) -> String {
 	match kind {
 		ThemeKind::MacOsDark => "Dark Mode".to_owned(),
 		ThemeKind::MacOsLight => "Light Mode".to_owned(),
@@ -140,6 +178,9 @@ fn theme_label(kind: ThemeKind) -> String {
 		ThemeKind::Alucard => "Alucard (Dracula Light)".to_owned(),
 		ThemeKind::GruvboxDark => "Gruvbox Dark".to_owned(),
 		ThemeKind::GruvboxLight => "Gruvbox Light".to_owned(),
+		ThemeKind::Arara => "Arara".to_owned(),
+		ThemeKind::AraraLight => "Arara Light".to_owned(),
+		ThemeKind::Cocoa => "Cocoa".to_owned(),
 		ThemeKind::Custom => "Custom".to_owned(),
 		_ => crate::theme_community::entry(kind).map_or_else(
 			|| kind.name().replace("catppuccin-", "Catppuccin "),
@@ -164,7 +205,7 @@ impl App {
 		};
 		let (width, height) = (self.settings_width as usize, self.settings_height as usize);
 		// pr-check: window glue: draws the settings window's frame, which needs its window
-		let mut scene = Scene::new(width, height);
+		let mut scene = Scene::new(width, height).finished(self.preferences.finish);
 		self.compose_settings(&mut scene, scale);
 		self.settings_surface = self.show_settings(renderer, &scene);
 		// pr-check: end window glue
@@ -172,7 +213,7 @@ impl App {
 
 	fn compose_settings(&mut self, p: &mut Scene, scale: usize) {
 		let (width, height) = (p.width, p.height);
-		p.fill(if self.preferences.chrome_style == Look::Minimal {
+		p.fill(if self.preferences.chrome_style.quiet() {
 			self.theme.bg
 		} else {
 			self.theme.border
@@ -190,7 +231,7 @@ impl App {
 		let (px, py, pw, ph) = shape.page((width, height), scale);
 		let extent = shape.extent(ph, scale);
 		let scroll = clamp_scroll(self.settings_scroll, ph, extent);
-		let mut page = Scene::new(pw, extent);
+		let mut page = Scene::new(pw, extent).finished(self.preferences.finish);
 		self.compose_page(&mut page, scale, (px as f64, py as f64 - scroll as f64));
 		self.compose_list(p, scale, shape);
 		p.commands
@@ -227,7 +268,7 @@ impl App {
 		let scale = self.settings_scale();
 		let (width, height) = (self.settings_width as usize, self.settings_height as usize);
 		let saved = self.settings_focus.take();
-		let mut scene = Scene::new(width, height);
+		let mut scene = Scene::new(width, height).finished(self.preferences.finish);
 		self.compose_settings(&mut scene, scale);
 		self.settings_focus = saved;
 		self.settings_focus_order(&scene, scale)
@@ -286,10 +327,14 @@ impl App {
 		if self.settings_editor.page == SettingsPage::Fonts {
 			self.refresh_font_preview(scale, p.width);
 		}
+		if self.settings_editor.page == SettingsPage::Theme {
+			let places = crate::ui::theme_page::places(p.width, scale);
+			self.settings_editor.maker.refresh(&places, scale);
+		}
 		let diagnostics =
 			(self.settings_editor.page == SettingsPage::Diagnostics).then(|| self.diagnostics());
 		let editor = &self.settings_editor;
-		let colors = crate::ui::diagnostics_colors::diagnostics_colors(&self.theme);
+		let colors = settings_diagnostics::page_colors(&self.theme, style);
 		let mut pen = Pen {
 			fonts: &mut self.ui_fonts,
 			px,
@@ -310,7 +355,6 @@ impl App {
 				&hovered,
 			);
 		}
-		let x = 24 * scale;
 		match editor.page {
 			SettingsPage::About => {
 				let colors = (self.theme.fg, chrome_colors(&self.theme).muted);
@@ -336,92 +380,11 @@ impl App {
 			}
 			SettingsPage::Layout => compose_layout_settings(editor, style, p, &mut pen),
 			SettingsPage::Fonts => {
-				pen.text(p, x, 28, "Fonts", 1.0);
-				let visible = font_list_rows(p.height, scale);
-				let fonts = &editor.fonts;
-				let hint = if fonts.len() > visible {
-					"Monospace fonts on this system. Scroll or use ↑ ↓ for more."
-				} else {
-					"Monospace fonts installed on this system."
-				};
-				pen.hint(p, hint);
-				let selected = fonts.selected();
-				let list_width = FONT_LIST_RIGHT * scale;
-				for row in 0..visible {
-					let Some(entry) = fonts.entry_at(row) else {
-						break;
-					};
-					let top = FONT_LIST_TOP + row * FONT_LIST_STRIDE;
-					let rect = (
-						x,
-						top * scale,
-						list_width.saturating_sub(24 * scale),
-						ROW_HEIGHT * scale,
-					);
-					let lit = selected == Some(entry) || hovered(rect.0, rect.1, rect.2, rect.3);
-					p.button(rect, style, lit);
-					let label = pen.fit(fonts.label(entry), rect.2.saturating_sub(32 * scale), 0.82);
-					pen.text(p, x + 16 * scale, top + 9, &label, 0.82);
-				}
-				let (px, _, pw, _) = preview_rect(p.width, scale);
-				pen.text(p, px, 84, "Preview", 0.78);
-				compose_preview(p, self.font_preview.as_ref(), &self.theme, scale);
-				pen.text(p, px, 270, "Features", 0.78);
-				let available = self
-					.font_preview
-					.as_ref()
-					.map(|preview| preview.available.as_slice())
-					.unwrap_or(&[]);
-				let choices = feature_choices(available);
-				let note = "More in config.toml";
-				let note_width = pen.width(note, 0.62);
-				if available.len() > choices.len() && pw > note_width {
-					let muted = chrome_colors(&self.theme).muted;
-					pen.tinted(p, px + pw - note_width, 272, note, 0.62, muted);
-				}
-				if choices.is_empty() {
-					pen.text(p, px, 292, "No optional features in this font.", 0.7);
-				} else {
-					let accent = crate::ui::contrast::tab_text_colors(&self.theme).1;
-					for (shown, (_, tag)) in choices.iter().enumerate() {
-						let Some(rect) = feature_rect(shown, p.width, scale) else {
-							break;
-						};
-						let selected = editor.font_features.contains(tag);
-						p.button(
-							rect,
-							style,
-							selected || hovered(rect.0, rect.1, rect.2, rect.3),
-						);
-						let label = String::from_utf8_lossy(tag);
-						let color = if selected { accent } else { self.theme.fg };
-						let y = FEATURE_TOP + (shown / FEATURE_COLUMNS) * FEATURE_STRIDE + 6;
-						pen.tinted(p, rect.0 + 8 * scale, y, &label, 0.72, color);
-					}
-				}
-				let weights = self
-					.font_preview
-					.as_ref()
-					.map(|preview| weight_choices(&preview.weights))
-					.unwrap_or_default();
-				if !weights.is_empty() {
-					pen.text(p, px, WEIGHT_LABEL_TOP, "Weight", 0.78);
-					let selected = selected_weight(&weights, editor.font_weight);
-					let accent = crate::ui::contrast::tab_text_colors(&self.theme).1;
-					for (index, &weight) in weights.iter().enumerate() {
-						let Some(rect) = weight_rect(index, p.width, scale) else {
-							break;
-						};
-						let lit = selected == Some(weight);
-						p.button(rect, style, lit || hovered(rect.0, rect.1, rect.2, rect.3));
-						let label = weight.to_string();
-						let color = if lit { accent } else { self.theme.fg };
-						let text_x = rect.0 + rect.2.saturating_sub(pen.width(&label, 0.68)) / 2;
-						pen.tinted(p, text_x, WEIGHT_TOP + 6, &label, 0.68, color);
-					}
-				}
+				let shown = (editor, self.font_preview.as_ref());
+				compose_fonts(shown, (&self.theme, style), p, &mut pen, &hovered);
 			}
 			SettingsPage::Main => compose_main_settings(editor, style, p, &mut pen),
+			SettingsPage::Theme => compose_theme(&editor.maker, style, p, &mut pen, &hovered),
 			// Drawn above, with its own footer.
 			SettingsPage::Diagnostics => return,
 		}
@@ -452,13 +415,11 @@ pub(super) fn compose_layout_settings(
 ) {
 	let x = 24 * pen.scale;
 	pen.text(p, x, 28, "Layout", 1.0);
-	pen.hint(
-		p,
-		"Tabs, toolbar buttons, the bottom bar, and the window frame.",
-	);
+	pen.hint(p, "Tabs, buttons, bars, blocks and the window frame.");
 	if style.look == Look::Minimal {
 		settings_minimal::layout_groups(p, style, pen.color);
 	}
+	let style = settings_harpia::cards(p, style, &LAYOUT_CARDS);
 	let prefs = editor.preferences;
 	for (row, label, enabled) in [
 		(SHOW_TABS_ROW, "Show tabs", prefs.show_tabs),
@@ -474,6 +435,7 @@ pub(super) fn compose_layout_settings(
 		),
 		(BOTTOM_BAR_ROW, "Show bottom bar", prefs.show_bottom_bar),
 		(COMPACT_TABS_ROW, "Compact tabs", prefs.compact_tabs),
+		(BLOCKS_ROW, "Command blocks", prefs.blocks),
 		(
 			FRAME_ROW,
 			"Square window (no title bar)",
@@ -503,6 +465,9 @@ pub(super) fn compose_layout_settings(
 		&CHROME_STYLE_LABELS,
 		chosen.unwrap_or(CHROME_STYLES.len()),
 	);
+	pen.text(p, x, FINISH_ROW + 8, "Finish", 0.82);
+	let finish = Finish::ALL.iter().position(|&one| one == prefs.finish);
+	pen.segmented(p, style, FINISH_ROW, &FINISH_LABELS, finish.unwrap_or(0));
 	pen.text(p, x, PADDING_ROW + 8, "Padding", 0.82);
 	pen.stepper(p, style, PADDING_ROW, &format!("{} px", prefs.padding));
 }
@@ -521,13 +486,18 @@ pub(super) fn compose_shortcuts(
 	let x = 24 * pen.scale;
 	pen.text(p, x, 28, title, 1.0);
 	pen.hint(p, hint);
+	let rules: Vec<usize> = rows.iter().skip(1).map(|&(_, row)| row - 2).collect();
+	let (top, bottom) = (rows[0].1 - 4, rows[rows.len() - 1].1 + ROW_HEIGHT + 4);
+	let style = settings_harpia::cards(p, style, &[(top, bottom, &rules)]);
 	for &(action, row) in rows {
 		let recording = editor.recording_shortcut == Some(action);
 		let label = match recording {
 			true => "Press keys…".to_owned(),
 			false => (editor.shortcuts.get(action)).display(cfg!(target_os = "macos")),
 		};
-		pen.text(p, x, row + 10, action.label(), 0.78);
+		// Harpia's keys are centered on their rows, and so are the labels.
+		let label_row = row + if style.look == Look::Harpia { 8 } else { 10 };
+		pen.text(p, x, label_row, action.label(), 0.78);
 		pen.wide_button(p, style, row, &label, recording, hovered);
 	}
 }
@@ -541,13 +511,20 @@ pub(super) fn compose_main_settings(
 	let (width, s) = (p.width, pen.scale);
 	let x = 24 * s;
 	let content_w = width.saturating_sub(48 * s);
-	if style.look == Look::Minimal {
+	let steel = style.look == Look::Harpia;
+	if steel {
+		pen.text(p, x, 28, "Appearance", 1.0);
+	} else if style.look == Look::Minimal {
 		pen.text(p, x, 24, "Appearance", 1.0);
-		settings_minimal::swatches(p, editor, s);
+		settings_minimal::swatches(p, editor, (x, MAIN.heading * s), (16, s));
 	} else {
 		pen.text(p, x, 24, "Settings", 1.0);
 		pen.text(p, x, MAIN.heading, "Appearance", 0.82);
 	}
+	// Harpia signs the theme on its label's line, where there is room.
+	let credit = editor.theme.credit().line();
+	let signed = steel && pen.width(&credit, 0.62) + 120 * s <= content_w;
+	let style = settings_harpia::cards(p, style, main_cards(signed));
 	pen.text(p, x, MAIN.theme_label, "Color theme", 0.76);
 
 	let button_w = 48 * s;
@@ -566,15 +543,36 @@ pub(super) fn compose_main_settings(
 		&theme_label(editor.theme),
 		0.82,
 	);
-	let credit = pen.fit(&editor.theme.credit().line(), content_w, 0.62);
-	pen.text(p, x, THEME_CREDIT_ROW, &credit, 0.62);
+	if steel && theme_w >= 340 * s {
+		let end = theme_x + theme_w - 12 * s;
+		let at = (
+			end - (8 * 14 + 7 * 7) * s,
+			theme_y + (ROW_HEIGHT - 14) * s / 2,
+		);
+		settings_minimal::swatches(p, editor, at, (14, s));
+	}
+	if signed {
+		let left = x + content_w - pen.width(&credit, 0.62);
+		let muted = settings_harpia::muted(style, pen.color);
+		pen.tinted(p, left, MAIN.theme_label, &credit, 0.62, muted);
+	} else {
+		let credit = pen.fit(&credit, content_w, 0.62);
+		// Harpia's card ends closer under it.
+		let row = THEME_CREDIT_ROW - if steel { 8 } else { 0 };
+		pen.text(p, x, row, &credit, 0.62);
+	}
 
 	pen.text(p, x, MAIN.wallpaper_label, "Background wallpaper", 0.76);
 	for (bx, bw, label) in [
 		(x, 152 * s, wallpaper_picker_label(cfg!(target_os = "ios"))),
 		(x + 164 * s, 96 * s, "Clear"),
 	] {
-		p.button((bx, WALLPAPER_ROW * s, bw, 32 * s), style, false);
+		let rect = (bx, WALLPAPER_ROW * s, bw, 32 * s);
+		p.button(rect, style, false);
+		if steel {
+			pen.label(p, rect, label, 0.72, pen.color);
+			continue;
+		}
 		pen.text(p, bx + 12 * s, WALLPAPER_ROW + 6, label, 0.68);
 	}
 	let wallpaper_name: String = editor
@@ -588,7 +586,8 @@ pub(super) fn compose_main_settings(
 		.collect();
 	let name_x = x + 272 * s;
 	let wallpaper_name = pen.fit(&wallpaper_name, width.saturating_sub(name_x + 24 * s), 0.66);
-	pen.text(p, name_x, WALLPAPER_ROW + 6, &wallpaper_name, 0.66);
+	let name_row = WALLPAPER_ROW + if steel { 4 } else { 6 };
+	pen.text(p, name_x, name_row, &wallpaper_name, 0.66);
 
 	let prefs = editor.preferences;
 	let mut steppers = vec![
@@ -612,7 +611,7 @@ pub(super) fn compose_main_settings(
 		};
 		steppers.push((OPACITY_ROW, label, format!("{}%", prefs.opacity)));
 		let switch = blur_switch_rect(width, OPACITY_ROW, s);
-		let label_x = switch.0.saturating_sub(48 * s);
+		let label_x = switch.0.saturating_sub(pen.width("Blur", 0.82) + 8 * s);
 		pen.text(p, label_x, OPACITY_ROW + 8, "Blur", 0.82);
 		pen.switch_at(p, style, (switch, OPACITY_ROW), prefs.blur);
 	}
@@ -725,7 +724,7 @@ mod tests {
 
 	#[test]
 	fn the_picker_steps_through_the_community_themes_in_cycle_order() {
-		assert_eq!(THEMES.len(), 35);
+		assert_eq!(THEMES.len(), 37);
 		let first = ThemeKind::TokyoNight;
 		assert_eq!(step_theme(ThemeKind::GruvboxLight, 1), first);
 		assert_eq!(step_theme(first, -1), ThemeKind::GruvboxLight);
@@ -744,7 +743,8 @@ mod tests {
 	fn theme_picker_wraps_in_both_directions() {
 		assert_eq!(step_theme(ThemeKind::MacOsDark, -1), ThemeKind::Custom);
 		assert_eq!(step_theme(ThemeKind::Custom, 1), ThemeKind::MacOsDark);
-		assert_eq!(step_theme(ThemeKind::Arara, 1), ThemeKind::Custom);
+		assert_eq!(step_theme(ThemeKind::Arara, 1), ThemeKind::AraraLight);
+		assert_eq!(step_theme(ThemeKind::Cocoa, 1), ThemeKind::Custom);
 		assert_eq!(step_theme(ThemeKind::CatppuccinMocha, 1), ThemeKind::Bark);
 		assert_eq!(step_theme(ThemeKind::Bark, 1), ThemeKind::AmoledBlack);
 	}

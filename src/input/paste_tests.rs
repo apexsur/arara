@@ -238,3 +238,31 @@ fn dropped_paths_stay_literal_in_fish_too() {
 		assert_eq!(arguments, HOSTILE_PATHS);
 	}
 }
+
+#[cfg(unix)]
+#[test]
+fn copied_files_are_typed_as_quoted_paths_like_dropped_ones() {
+	use super::paste::{copied_files, dropped_file};
+	use std::path::PathBuf;
+	let paths = |names: &[&str]| -> Vec<PathBuf> { names.iter().map(PathBuf::from).collect() };
+	for (names, typed) in [
+		(&["/a/notes.txt"][..], Some("'/a/notes.txt' ")),
+		(&["/a/my photo.png", "/b"], Some("'/a/my photo.png' '/b' ")),
+		(&["/it's"], Some("'/it'\\''s' ")),
+		(&["/$(rm -rf ~)"], Some("'/$(rm -rf ~)' ")),
+		// Names that would press Enter, or say nothing of where they are.
+		(&["/a\nrm"], None),
+		(&["relative"], None),
+		(&["/a\x1b[201~", "/ok"], Some("'/ok' ")),
+		(&[], None),
+	] {
+		assert_eq!(copied_files(&paths(names)).as_deref(), typed, "{names:?}");
+	}
+	let path = PathBuf::from("/a/my photo.png");
+	let pasted = copied_files(std::slice::from_ref(&path)).unwrap();
+	assert_eq!(dropped_file(&path, false).unwrap(), pasted.as_bytes());
+	assert_eq!(
+		dropped_file(&path, true).unwrap(),
+		paste_bytes(&pasted, true)
+	);
+}

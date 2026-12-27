@@ -11,12 +11,14 @@ use super::command_line::{percent_decode, unquote};
 /// Commands running at least this long notify when they finish unseen.
 pub(crate) const LONG_COMMAND: Duration = Duration::from_secs(10);
 /// Markers kept per terminal; older ones are dropped.
-const MAX_MARKERS: usize = 256;
+const MAX_MARKERS: usize = 1024;
 /// Most nested open commands tracked.
 const MAX_OPEN: usize = 16;
 /// Longest application identifier and error text kept.
 const MAX_AID: usize = 64;
 const MAX_ERROR: usize = 32;
+/// Longest command line, in bytes, a marker keeps.
+const MAX_COMMAND: usize = 4096;
 /// Most secondary prompts remembered under one primary prompt.
 const MAX_SECONDARY: usize = 64;
 
@@ -37,6 +39,10 @@ pub(crate) struct Marker {
 	pub row: usize,
 	pub col: usize,
 	pub exit_code: Option<i32>,
+	/// How long the command ran, on the marker that ends it.
+	pub took: Option<Duration>,
+	/// The command line, on the marker that starts its output.
+	pub command: Option<String>,
 }
 /// Markers emitted by shell hooks. Rows are absolute line numbers
 /// (`history_base + scrollback.len() + cursor row` when recorded), so they
@@ -153,6 +159,11 @@ impl ShellIntegration {
 				self.last_error = None;
 				self.command_started = Some(now);
 				self.mark(Phase::Output, row, col, None);
+				let line = self.command_line.as_ref();
+				let kept = line.filter(|line| line.len() <= MAX_COMMAND).cloned();
+				if let Some(marker) = self.markers.back_mut() {
+					marker.command = kept;
+				}
 			}
 			b"D" => {
 				let (code, options) = match options.first() {
@@ -201,10 +212,12 @@ impl ShellIntegration {
 	) {
 		self.last_exit_code = code;
 		self.last_error = error;
-		if let Some(started) = self.command_started.take() {
-			self.long_command_finished |= now.duration_since(started) >= LONG_COMMAND;
-		}
+		let took = (self.command_started.take()).map(|started| now.duration_since(started));
+		self.long_command_finished |= took.is_some_and(|took| took >= LONG_COMMAND);
 		self.mark(Phase::Finished, row, col, code);
+		if let Some(marker) = self.markers.back_mut() {
+			marker.took = took;
+		}
 	}
 
 	fn mark(&mut self, phase: Phase, row: usize, col: usize, exit_code: Option<i32>) {
@@ -214,6 +227,8 @@ impl ShellIntegration {
 			row,
 			col,
 			exit_code,
+			took: None,
+			command: None,
 		});
 		if self.markers.len() > MAX_MARKERS {
 			self.markers.pop_front();

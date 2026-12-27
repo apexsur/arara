@@ -7,7 +7,7 @@ use crate::{
 };
 
 fn terminal() -> Term {
-	Term::new(8, 2, Theme::from_kind(ThemeKind::Arara), "/".into())
+	Term::new(8, 2, Theme::from_kind(ThemeKind::Cocoa), "/".into())
 }
 
 fn send(term: &mut Term, bytes: &str) {
@@ -210,7 +210,7 @@ fn frames_carry_cursor_and_selection_colors() {
 
 #[test]
 fn osc_colors_take_cie_specifications() {
-	let mut t = Term::new(4, 1, Theme::from_kind(ThemeKind::Arara), "/".into());
+	let mut t = Term::new(4, 1, Theme::from_kind(ThemeKind::Cocoa), "/".into());
 	Parser::new().advance(&mut t, b"\x1b]4;1;CIELab:53.2408/80.0925/67.2032\x07\x1b]10;cieluv:100/0/0\x07\x1b]11;CIEXYZ:0/0/0\x07");
 	assert_eq!(t.indexed_color(1), 0xff_00_00);
 	assert_eq!((t.default_fg, t.default_bg), (0xff_ff_ff, 0));

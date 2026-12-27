@@ -108,9 +108,9 @@ fn a_256_color_equal_to_one_of_the_16_is_recolored_with_it() {
 
 #[test]
 fn a_color_shared_by_the_default_and_the_palette_follows_the_default() {
-	// Arara's white is its foreground, so white text cannot be told from
+	// Cocoa's white is its foreground, so white text cannot be told from
 	// default text: both take the new foreground, not the new white.
-	let mut t = terminal(ThemeKind::Arara);
+	let mut t = terminal(ThemeKind::Cocoa);
 	send(&mut t, "D\x1b[37mW");
 	assert_eq!(fg_at(&t, 0, 0), fg_at(&t, 0, 1));
 	t.set_theme(theme(ThemeKind::MacOsDark));

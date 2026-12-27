@@ -65,7 +65,7 @@ fn every_way_to_name_a_bright_color_gives_the_same_one() {
 
 #[test]
 fn dark_themes_still_draw_xterms_bright_green() {
-	let mut t = terminal(ThemeKind::Arara);
+	let mut t = terminal(ThemeKind::Cocoa);
 	send(&mut t, "\x1b[92mX");
 	assert_eq!(first_cell(&t).0, 0x55FF55);
 }
@@ -89,7 +89,7 @@ fn a_program_set_bright_color_wins_until_it_is_reset() {
 
 #[test]
 fn switching_themes_switches_the_bright_colors() {
-	let mut t = terminal(ThemeKind::Arara);
+	let mut t = terminal(ThemeKind::Cocoa);
 	assert_eq!(t.indexed_color(10), 0x55FF55);
 	t.set_theme(Theme::from_kind(ThemeKind::MacOsLight));
 	assert_eq!(t.indexed_color(10), 0x2B812B);

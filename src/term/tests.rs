@@ -13,7 +13,7 @@ fn terminal(cols: usize, rows: usize) -> Term {
 	Term::new(
 		cols,
 		rows,
-		Theme::from_kind(ThemeKind::Arara),
+		Theme::from_kind(ThemeKind::Cocoa),
 		"/tmp".into(),
 	)
 }
@@ -626,10 +626,10 @@ fn semantic_markers_record_boundaries_and_exit_status() {
 	assert_eq!(t.shell.markers.len(), 4);
 	feed(&mut t, b"\x1b]133;D;invalid\x07");
 	assert_eq!(t.shell.last_exit_code, None);
-	for _ in 0..300 {
+	for _ in 0..1100 {
 		feed(&mut t, b"\x1b]133;A\x07");
 	}
-	assert_eq!(t.shell.markers.len(), 256);
+	assert_eq!(t.shell.markers.len(), 1024);
 }
 
 #[test]

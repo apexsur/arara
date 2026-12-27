@@ -91,6 +91,7 @@ impl App {
 			}
 		}
 		// pr-check: end window glue
+		self.lay_out_blocks();
 		let key = self.draw_key();
 		#[cfg(any(
 			target_os = "linux",
@@ -197,6 +198,7 @@ impl App {
 			selection: self.selection_rows(),
 			search_match: self.search_matches.get(self.search_match_index).copied(),
 			overlay: self.search_active || self.command_palette || self.hint_mode.is_some(),
+			blocks: self.blocks.stamp(),
 		}
 	}
 
@@ -209,6 +211,7 @@ impl App {
 		let ui = self.ui_font(scale);
 		self.draw_tab_bar(p, ui);
 		self.draw_terminal(p, scale, rows);
+		self.draw_blocks(p, ui, None);
 		self.draw_hints(p);
 		if self.search_active {
 			self.draw_search_box(p, scale, ui);
@@ -223,27 +226,20 @@ impl App {
 	/// The keys above a phone's on-screen keyboard, while it is up:
 	/// Ctrl lit while it holds.
 	pub(super) fn draw_key_bar(&mut self, p: &mut impl Pen, scale: usize, ui: UiFont) {
-		use crate::ui::key_bar::{KEYS, key_rects, strip};
 		if !self.key_bar_shown() {
 			return;
 		}
-		let (x, y, w, h) = strip(p.size(), self.safe.1, self.sides, scale);
-		let style = self.button_style(scale);
-		let (chrome, fg) = (
-			crate::ui::chrome_colors::chrome_colors(&self.theme).chrome,
-			self.theme.fg,
-		);
-		let ctrl = self.key_bar.ctrl();
-		// pr-check: window glue: paints the tested key bar layout into the real frame
+		let strip = crate::ui::key_bar::strip(p.size(), self.safe.1, self.sides, scale);
+		let style = ButtonStyle {
+			background: crate::ui::chrome_colors::chrome_colors(&self.theme).chrome,
+			..self.button_style(scale)
+		};
+		let (label, held) = ((ui.px * 0.8, self.theme.fg), self.key_bar.ctrl());
+		let finish = self.preferences.finish;
+		// pr-check: window glue: paints the tested key bar into the real frame
 		paint(p, &mut self.ui_fonts, |s, fonts| {
-			s.rect(x, y, w, h, chrome);
-			for (rect, key) in key_rects((x, y), w, scale) {
-				let lit = ctrl && key == crate::ui::key_bar::BarKey::Ctrl;
-				s.button(rect, style, lit);
-				let label = KEYS.iter().find(|(k, _)| *k == key).map_or("", |(_, l)| l);
-				let center = (rect.0 + rect.2 / 2, rect.1 + rect.3 / 2);
-				crate::render::header::centered_text(s, fonts, label, center, ui.px * 0.8, fg);
-			}
+			s.finish = finish;
+			crate::render::key_bar::draw_keys(s, fonts, strip, style, label, held);
 		});
 		// pr-check: end window glue
 	}
@@ -322,8 +318,12 @@ impl App {
 		let query = (self.search_query.as_str(), found.0, found.1);
 		let mut popover = search_box(place, query, ui.px * 0.86, &self.theme);
 		popover.buttons = search_buttons(place, self.search_case_sensitive, self.search_hover);
-		popover.style.colors.look = self.preferences.chrome_style;
-		paint(p, &mut self.ui_fonts, |s, f| draw_popover(s, f, &popover));
+		popover.style.colors.wear(self.preferences.chrome_style);
+		let finish = self.preferences.finish;
+		paint(p, &mut self.ui_fonts, |s, f| {
+			s.finish = finish;
+			draw_popover(s, f, &popover);
+		});
 		// pr-check: end window glue
 	}
 
@@ -337,8 +337,12 @@ impl App {
 			None => palette_page(place, query, ui.px * 0.86, &self.theme, page).0,
 		};
 		popover.add_hints(shortcut_hints(&self.shortcuts, cfg!(target_os = "macos")));
-		popover.style.colors.look = self.preferences.chrome_style;
-		paint(p, &mut self.ui_fonts, |s, f| draw_popover(s, f, &popover));
+		popover.style.colors.wear(self.preferences.chrome_style);
+		let finish = self.preferences.finish;
+		paint(p, &mut self.ui_fonts, |s, f| {
+			s.finish = finish;
+			draw_popover(s, f, &popover);
+		});
 		// pr-check: end window glue
 	}
 
@@ -371,6 +375,7 @@ impl App {
 			host: Some(&host),
 			place: place.as_deref(),
 			cwd,
+			program: self.sessions[self.active].command(),
 			shell: &term.shell,
 			// pr-check: end window glue
 			// pr-check: window glue: the same, the size and paused state the view shows
@@ -382,7 +387,11 @@ impl App {
 		// pr-check: end window glue
 		let bar = status_bar(&input, rect, (scale, ui.px * 0.76), &self.theme);
 		drop(term);
-		paint(p, &mut self.ui_fonts, |s, f| draw_status_bar(s, f, &bar));
+		let finish = self.preferences.finish;
+		paint(p, &mut self.ui_fonts, |s, f| {
+			s.finish = finish;
+			draw_status_bar(s, f, &bar);
+		});
 	}
 }
 

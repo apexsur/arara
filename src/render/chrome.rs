@@ -7,7 +7,8 @@ use super::{
 	pen::{Ink, Pen},
 };
 use crate::ui::{
-	bevel::{Look, bands, dark, linear, raised},
+	bevel::{Look, Relief, bands, dark, linear, raised},
+	harpia::{self, Lift},
 	metrics::{Corner, concentric},
 };
 
@@ -20,8 +21,28 @@ pub(crate) fn button(
 	hovered: bool,
 ) {
 	let s = style.scale;
+	if style.look == Look::Harpia {
+		let lift = if hovered { Lift::High } else { Lift::Rest };
+		let (radius, line) = (harpia::PLATE * s, super::harpia::hairline(s));
+		return relief(
+			pen,
+			(x, y, w, h),
+			radius,
+			harpia::plate(style.background, lift),
+			line,
+		);
+	}
 	if style.look == Look::Bevel {
-		return bevel_button(pen, (x, y, w, h), style, hovered);
+		let share = if hovered {
+			(style.accent, 70)
+		} else {
+			(style.border, 38)
+		};
+		let face = raised(
+			blend(style.background, share.0, share.1),
+			dark(style.background),
+		);
+		return relief(pen, (x, y, w, h), Corner::Button.radius(s), face, s);
 	}
 	let (outline, face) = if hovered {
 		(style.accent, blend(style.background, style.accent, 52))
@@ -41,23 +62,16 @@ pub(crate) fn button(
 	pen.round_rect(inner, concentric(Corner::Button.radius(s), s), face);
 }
 
-/// A button as [`button`] draws it, raised off the page and lit from above
-/// in the layers of `render::bevel::relief`, through any pen, its face
-/// tinted by the accent when `hovered`.
-fn bevel_button(
+/// A button lit from above in the layers of `render::bevel::relief`,
+/// through any pen, its lines `s` thick.
+fn relief(
 	pen: &mut impl Pen,
 	rect: (usize, usize, usize, usize),
-	style: ButtonStyle,
-	hovered: bool,
+	radius: usize,
+	lit: Relief,
+	s: usize,
 ) {
-	let (s, (x, y, w, h)) = (style.scale, rect);
-	let face = if hovered {
-		blend(style.background, style.accent, 70)
-	} else {
-		blend(style.background, style.border, 38)
-	};
-	let lit = raised(face, dark(style.background));
-	let radius = Corner::Button.radius(s);
+	let (x, y, w, h) = rect;
 	pen.round_rect(rect, radius, lit.edge);
 	if w <= 2 * s || h <= 3 * s {
 		return;
