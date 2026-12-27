@@ -793,7 +793,7 @@ class Install(Runner):
 
     def test_windows_has_no_installer_and_names_the_binary(self):
         self.use('x86_64-pc-windows-msvc')
-        with self.assertRaisesRegex(BuildError, r'no installer for Windows.*/ara\.exe'):
+        with self.assertRaisesRegex(BuildError, r'no installer for Windows.*[\\/]ara\.exe'):
             self.installer().install()
 
     @unittest.skipIf(os.name == 'nt' or (hasattr(os, 'geteuid') and os.geteuid() == 0), 'needs file permissions')
