@@ -74,7 +74,7 @@ dependencies = [
 
 [[package]]
 name = "arara"
-version = "26.12.7"
+version = "26.12.8"
 dependencies = [
  "fontdue",
  "image",

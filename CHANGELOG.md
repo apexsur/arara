@@ -1,5 +1,16 @@
 # Changelog
 
+## 26.12.8 "Frosty Firefly" — 2026-12-27
+
+### Fixed
+
+- Keep the oldest history when a narrowed terminal prints on (#525) (term).
+- Do not crash on colors with multi-byte characters (#526) (parser).
+
+### Maintenance
+
+- Say which apt command replaces poopterm (#524) (install).
+
 ## 26.12.7 "Frosty Firefly" — 2026-12-27
 
 ### Breaking changes
