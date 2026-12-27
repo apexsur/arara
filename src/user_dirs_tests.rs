@@ -3,7 +3,7 @@
 use super::{
 	pkg,
 	scratch_tests::Scratch,
-	user_dirs::{CACHE, IOS_LIBRARY, IOS_SUPPORT, Names, STATE, USER},
+	user_dirs::{CACHE, IOS_LIBRARY, IOS_SUPPORT, Names, STATE, USER, rename_old},
 };
 use std::{
 	fs,
@@ -144,4 +144,73 @@ fn this_platforms_directories_carry_one_of_the_names() {
 		let base = name.trim_end_matches("-state").trim_end_matches("-cache");
 		assert!(["arara", "poopterm"].contains(&base), "{name}");
 	}
+}
+
+#[test]
+fn an_old_directory_is_renamed_with_all_it_holds() {
+	for (new, old) in [
+		("arara", "poopterm"),
+		("arara-state", "poopterm-state"),
+		("arara-cache", "poopterm-cache"),
+	] {
+		let base = Scratch::new("dirs", "rename");
+		fs::create_dir_all(base.join(old).join("nested")).unwrap();
+		fs::write(base.join(old).join("nested/file"), b"mine").unwrap();
+		let moved = rename_old(&base.join(old)).unwrap();
+		assert_eq!(moved, Some(base.join(new)));
+		assert_eq!(
+			fs::read(base.join(new).join("nested/file")).unwrap(),
+			b"mine"
+		);
+		assert!(!base.join(old).exists());
+		// Starting again finds the new one, which stays.
+		assert_eq!(rename_old(&base.join(new)).unwrap(), None);
+		assert!(base.join(new).join("nested/file").is_file());
+	}
+}
+
+#[test]
+fn an_old_directory_never_replaces_what_has_the_new_name() {
+	for file in [false, true] {
+		let base = Scratch::new("dirs", "taken");
+		let (new, old) = (base.join("arara"), base.join("poopterm"));
+		fs::create_dir(&old).unwrap();
+		fs::write(old.join("config.toml"), b"old").unwrap();
+		if file {
+			fs::write(&new, b"new").unwrap();
+		} else {
+			fs::create_dir(&new).unwrap();
+		}
+		assert_eq!(rename_old(&old).unwrap(), None);
+		assert_eq!(fs::read(old.join("config.toml")).unwrap(), b"old");
+		assert_eq!(new.is_file(), file);
+	}
+}
+
+#[test]
+fn what_is_no_old_directory_is_not_renamed() {
+	let base = Scratch::new("dirs", "not-old");
+	fs::write(base.join("poopterm"), b"a file").unwrap();
+	fs::create_dir(base.join("other")).unwrap();
+	for name in ["poopterm", "other", "missing"] {
+		assert_eq!(rename_old(&base.join(name)).unwrap(), None, "{name}");
+	}
+	assert!(base.join("poopterm").is_file() && base.join("other").is_dir());
+	assert!(!base.join("arara").exists());
+}
+
+/// Linked dotfiles stay where they are: only the link gets the new name.
+#[cfg(unix)]
+#[test]
+fn a_linked_old_directory_has_its_link_renamed() {
+	let base = Scratch::new("dirs", "rename-link");
+	fs::create_dir(base.join("dotfiles")).unwrap();
+	std::os::unix::fs::symlink("dotfiles", base.join("poopterm")).unwrap();
+	let moved = rename_old(&base.join("poopterm")).unwrap();
+	assert_eq!(moved, Some(base.join("arara")));
+	assert_eq!(
+		fs::read_link(base.join("arara")).unwrap(),
+		Path::new("dotfiles")
+	);
+	assert!(base.join("dotfiles").is_dir());
 }

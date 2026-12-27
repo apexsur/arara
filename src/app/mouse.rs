@@ -168,7 +168,7 @@ impl App {
 		// Edges show where they resize, links a hand; otherwise the
 		// program's OSC 22 shape, if any.
 		let edge = self.hovered_edge();
-		let icon = pointer_icon(edge, link.is_some(), shape);
+		let icon = pointer_icon(edge, link.is_some() || self.on_block_word(), shape);
 		if icon != self.pointer_icon
 			&& let Some(window) = &self.window
 		{
@@ -182,7 +182,7 @@ impl App {
 	}
 
 	pub(super) fn paste_clipboard(&mut self) {
-		match clipboard_read() {
+		match crate::clipboard::clipboard_paste() {
 			Ok(text) => {
 				let (bytes, direct) = {
 					let mut term = self.active_term();
@@ -417,6 +417,7 @@ impl App {
 		// pr-check: end window glue
 		self.update_hovered_link();
 		self.hover_search();
+		self.hover_blocks(previous);
 		// pr-check: window glue: asks the window system whether the drag's release was lost
 		if self.drag_anchor.is_some() {
 			let held = crate::platform::held_mouse_buttons();
@@ -515,9 +516,10 @@ impl App {
 			let handled = self.send_mouse_report(code, kind, (x, y));
 			if state == ElementState::Pressed && button == MouseButton::Left && !handled {
 				let tracking = self.active_term().mouse_tracking != 0;
-				let link_click =
-					(self.mods.ctrl || self.mods.super_key) && !tracking && self.open_or_copy_token(x, y);
-				if !link_click {
+				let link_click = crate::input::shortcuts::primary(self.mods, cfg!(target_os = "macos"))
+					&& !tracking
+					&& self.open_or_copy_token(x, y);
+				if !link_click && !(!tracking && self.press_blocks()) {
 					self.begin_selection(x, y);
 				}
 			}

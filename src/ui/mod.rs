@@ -10,6 +10,11 @@ mod bevel_controls_tests;
 mod bevel_tests;
 #[cfg(test)]
 mod bevel_theme_tests;
+pub(crate) mod blocks;
+#[cfg(test)]
+mod blocks_place_tests;
+#[cfg(test)]
+mod blocks_tests;
 pub(crate) mod broadcast;
 pub(crate) mod chrome_colors;
 #[cfg(test)]
@@ -61,6 +66,9 @@ pub(crate) mod frame;
 mod frame_tests;
 #[cfg(test)]
 mod grid_pixel_tests;
+pub(crate) mod harpia;
+#[cfg(test)]
+mod harpia_layout_tests;
 pub(crate) mod header;
 #[cfg(test)]
 mod header_line_tests;
@@ -86,6 +94,7 @@ pub(crate) mod hover;
 mod hover_double_tests;
 #[cfg(test)]
 mod hover_tests;
+pub(crate) mod hsv;
 pub(crate) mod insets;
 pub(crate) mod key_bar;
 pub(crate) mod layout;
@@ -151,6 +160,7 @@ mod tabs_vertical_edge_tests;
 mod tabs_vertical_tests;
 #[cfg(test)]
 mod tabs_window_reserve_tests;
+pub(crate) mod theme_page;
 pub(crate) mod touch_ui;
 pub(crate) mod ui_font;
 #[cfg(test)]

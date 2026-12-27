@@ -1,5 +1,5 @@
-//! Tests of the Layout page's chrome style control: a Flat | Minimal
-//! segmented control below the window frame switch, where clicks reach it,
+//! Tests of the Layout page's chrome style control: a Harpia |
+//! Minimal segmented control below the window frame switch, where clicks reach it,
 //! what it shows, what choosing a segment changes, and that the bevelled
 //! style is left to `config.toml`.
 use super::{
@@ -13,7 +13,11 @@ use super::{
 		VERTICAL_TABS_ROW, compose_layout_settings,
 	},
 };
-use crate::{config::Preferences, render::scene::Command, ui::bevel::Look};
+use crate::{
+	config::Preferences,
+	render::scene::Command,
+	ui::{bevel::Look, harpia::Finish},
+};
 
 const SIZE: (usize, usize) = (760, 640);
 
@@ -24,7 +28,7 @@ fn layout(x: usize, y: usize) -> Option<SettingsTarget> {
 #[test]
 fn the_chrome_style_control_switches_at_the_edges_of_each_segment() {
 	let y = CHROME_STYLE_ROW + 20;
-	for (left, right, look) in [(580, 657, Look::Flat), (658, 735, Look::Minimal)] {
+	for (left, right, look) in [(580, 657, Look::Harpia), (658, 735, Look::Minimal)] {
 		for x in [left, right] {
 			assert_eq!(layout(x, y), Some(SettingsTarget::SetChromeStyle(look)));
 		}
@@ -63,7 +67,7 @@ fn the_chrome_style_control_works_at_twice_the_scale() {
 		let y = (CHROME_STYLE_ROW + 20) * 2;
 		settings_target((x, y), (SIZE.0 * 2, SIZE.1 * 2), 2, SettingsPage::Layout)
 	};
-	assert_eq!(at(1170), Some(SettingsTarget::SetChromeStyle(Look::Flat)));
+	assert_eq!(at(1190), Some(SettingsTarget::SetChromeStyle(Look::Harpia)));
 	assert_eq!(
 		at(1400),
 		Some(SettingsTarget::SetChromeStyle(Look::Minimal))
@@ -79,7 +83,7 @@ fn the_chrome_style_row_sits_below_every_other_layout_row() {
 	}
 	assert_eq!(
 		CHROME_STYLE_ROW,
-		FRAME_ROW + 48,
+		FRAME_ROW + ROW_HEIGHT,
 		"one row's step below the frame switch"
 	);
 }
@@ -91,7 +95,7 @@ fn the_chrome_style_row_clears_the_footer_in_the_smallest_window() {
 }
 
 #[test]
-fn the_layout_page_labels_the_chrome_style_row_and_both_segments() {
+fn the_layout_page_labels_the_chrome_style_row_and_every_segment() {
 	let commands = record(1, |pen, p, style| {
 		compose_layout_settings(&editor(), style, p, pen)
 	});
@@ -102,8 +106,12 @@ fn the_layout_page_labels_the_chrome_style_row_and_both_segments() {
 			.any(|(t, (_, y))| t == text && (CHROME_STYLE_ROW..CHROME_STYLE_ROW + ROW_HEIGHT).contains(y))
 	};
 	assert!(at_row("Chrome style"), "{texts:?}");
-	assert!(at_row("Flat") && at_row("Minimal"), "{texts:?}");
-	assert!(!texts.iter().any(|(t, _)| t == "Bevel"), "{texts:?}");
+	for name in ["Harpia", "Minimal"] {
+		assert!(at_row(name), "{name} in {texts:?}");
+	}
+	for gone in ["Flat", "Bevel"] {
+		assert!(!texts.iter().any(|(t, _)| t == gone), "{texts:?}");
+	}
 }
 
 /// The color the segment `index` of the chrome style control is labeled
@@ -131,15 +139,21 @@ fn label_color(look: Look, index: usize) -> u32 {
 
 #[test]
 fn the_chosen_style_is_the_segment_drawn_in_full_strength() {
-	assert_ne!(label_color(Look::Flat, 0), label_color(Look::Flat, 1));
-	assert_eq!(label_color(Look::Flat, 0), label_color(Look::Minimal, 1));
-	assert_eq!(label_color(Look::Flat, 1), label_color(Look::Minimal, 0));
+	let looks = [Look::Harpia, Look::Minimal];
+	let (chosen, other) = (label_color(looks[0], 0), label_color(looks[0], 1));
+	assert_ne!(chosen, other);
+	for (at, look) in looks.into_iter().enumerate() {
+		for index in 0..2 {
+			let want = if index == at { chosen } else { other };
+			assert_eq!(label_color(look, index), want, "{look:?} segment {index}");
+		}
+	}
 }
 
 #[test]
 fn choosing_a_segment_sets_the_style_the_editor_will_save() {
 	let mut editor = editor();
-	for look in [Look::Minimal, Look::Flat, Look::Minimal] {
+	for look in [Look::Minimal, Look::Harpia, Look::Minimal] {
 		editor.choose(SettingsTarget::SetChromeStyle(look));
 		assert_eq!(editor.preferences.chrome_style, look);
 	}
@@ -169,7 +183,7 @@ fn style_lines(text: &str) -> Vec<&str> {
 
 #[test]
 fn a_picked_style_is_saved_and_reads_back() {
-	for look in [Look::Flat, Look::Minimal] {
+	for look in [Look::Harpia, Look::Minimal] {
 		let mut editor = editor();
 		editor.choose(SettingsTarget::SetChromeStyle(look));
 		for before in [
@@ -213,14 +227,15 @@ fn saving_other_settings_keeps_the_style_as_the_file_has_it() {
 fn saving_never_writes_a_style_nobody_picked() {
 	let after = saved_over(&editor(), "");
 	assert!(style_lines(&after).is_empty(), "{after}");
-	assert_eq!(Preferences::parse(&after).chrome_style, Look::Flat);
+	assert_eq!(Preferences::parse(&after).chrome_style, Look::Harpia);
 	assert!(after.contains("padding = "), "the rest is saved: {after}");
 }
 
 #[test]
-fn no_click_anywhere_in_settings_picks_the_bevelled_style() {
-	const PAGES: [SettingsPage; 8] = [
+fn no_click_anywhere_in_settings_picks_a_style_no_longer_offered() {
+	const PAGES: [SettingsPage; 9] = [
 		SettingsPage::Main,
+		SettingsPage::Theme,
 		SettingsPage::Layout,
 		SettingsPage::Shortcuts,
 		SettingsPage::Panes,
@@ -241,7 +256,7 @@ fn no_click_anywhere_in_settings_picks_the_bevelled_style() {
 			}
 		}
 	}
-	assert_eq!(picked, [Look::Flat, Look::Minimal]);
+	assert_eq!(picked, [Look::Harpia, Look::Minimal]);
 }
 
 #[test]
@@ -253,10 +268,11 @@ fn the_command_palette_offers_no_chrome_style() {
 }
 
 #[test]
-fn a_style_set_in_the_file_shows_as_neither_segment() {
+fn a_style_set_in_the_file_shows_as_no_segment() {
 	for (chosen, filled) in [
-		(Look::Flat, Some(0)),
+		(Look::Harpia, Some(0)),
 		(Look::Minimal, Some(1)),
+		(Look::Flat, None),
 		(Look::Bevel, None),
 	] {
 		for drawn_in in [Look::Flat, Look::Bevel, Look::Minimal] {
@@ -277,7 +293,7 @@ fn a_style_set_in_the_file_shows_as_neither_segment() {
 					_ => false,
 				})
 			};
-			for index in [0, 1] {
+			for index in 0..2 {
 				assert_eq!(
 					fills(index),
 					filled == Some(index),
@@ -306,13 +322,14 @@ fn tab_order() -> Vec<Option<SettingsTarget>> {
 }
 
 #[test]
-fn the_keyboard_reaches_both_chrome_styles_last() {
+fn the_keyboard_reaches_every_chrome_style_and_then_every_finish() {
 	let order = tab_order();
-	let flat = Some(SettingsTarget::SetChromeStyle(Look::Flat));
-	let minimal = Some(SettingsTarget::SetChromeStyle(Look::Minimal));
-	let n = order.len();
+	let styles = [Look::Harpia, Look::Minimal].map(|look| Some(SettingsTarget::SetChromeStyle(look)));
+	let finishes = Finish::ALL.map(|finish| Some(SettingsTarget::SetFinish(finish)));
+	let n = order.len() - finishes.len();
 	assert!(n >= 2, "{order:?}");
-	assert_eq!(&order[n - 2..], &[flat, minimal], "{order:?}");
+	assert_eq!(&order[n - 2..n], &styles, "{order:?}");
+	assert_eq!(&order[n..], &finishes, "{order:?}");
 	// After the window frame switch, the row just above it.
 	let frame = order
 		.iter()
@@ -323,7 +340,7 @@ fn the_keyboard_reaches_both_chrome_styles_last() {
 #[test]
 fn each_chrome_style_is_focused_once() {
 	let order = tab_order();
-	for look in [Look::Flat, Look::Minimal] {
+	for look in [Look::Harpia, Look::Minimal] {
 		let count = order
 			.iter()
 			.filter(|&&target| target == Some(SettingsTarget::SetChromeStyle(look)))
@@ -383,7 +400,7 @@ fn minimal_style_fits_and_responds_on_both_phone_and_desktop() {
 				style.look = Look::Minimal;
 				compose_layout_settings(&model, style, p, pen);
 			});
-			for (index, (look, name)) in [(Look::Flat, "Flat"), (Look::Minimal, "Minimal")]
+			for (index, (look, name)) in [(Look::Harpia, "Harpia"), (Look::Minimal, "Minimal")]
 				.into_iter()
 				.enumerate()
 			{
@@ -448,4 +465,15 @@ fn minimal_labels_share_a_baseline_with_and_without_descenders() {
 		assert_eq!(baseline("Top"), baseline("Side"), "at {s}x");
 		assert_eq!(baseline("9 px"), baseline("9 mm"), "at {s}x");
 	}
+}
+
+#[test]
+fn a_config_that_says_flat_opens_in_harpia_and_shows_it_chosen() {
+	for written in ["flat", " Flat ", "FLAT"] {
+		let text = format!("chrome_style = \"{written}\"\n");
+		let read = Preferences::parse(&text).chrome_style;
+		assert_eq!(read, Look::Harpia, "{written:?}");
+		assert_eq!(label_color(read, 0), label_color(Look::Harpia, 0));
+	}
+	assert_eq!(Preferences::parse("").chrome_style, Look::Harpia);
 }

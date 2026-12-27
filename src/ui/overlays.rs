@@ -29,11 +29,12 @@ pub(crate) const PALETTE_COMMANDS: [&str; 9] = [
 ];
 
 /// Everything the palette offers: its own commands, then each shortcut
-/// action not among them, but the palette itself.
+/// action not among them, but the palette itself and summoning, which has
+/// nothing to do while Arara is in front.
 pub(crate) fn palette_commands() -> Vec<&'static str> {
 	let actions = ShortcutAction::ALL
 		.into_iter()
-		.filter(|&a| a != ShortcutAction::CommandPalette);
+		.filter(|a| !matches!(a, ShortcutAction::CommandPalette | ShortcutAction::Summon));
 	let labels = actions
 		.map(ShortcutAction::label)
 		.filter(|label| !PALETTE_COMMANDS.contains(label));
@@ -212,11 +213,7 @@ pub(crate) fn palette_page<'a>(
 	let below = y + (INSET + FIELD_HEIGHT + INSET / 2) * scale;
 	// Rows that would run past the window's bottom are left out.
 	let fit = window.1.saturating_sub(below + INSET * scale) / (ROW_HEIGHT * scale);
-	let limit = if look == Look::Minimal {
-		fit.min(8)
-	} else {
-		fit
-	};
+	let limit = if look.quiet() { fit.min(8) } else { fit };
 	let total = commands.len();
 	let lines = total.min(limit).max(1);
 	let selected = selected.min(total.saturating_sub(1));
@@ -255,14 +252,13 @@ pub(crate) fn palette_page<'a>(
 			} else {
 				"Run a command"
 			},
-			trailing: (look == Look::Minimal && total > lines)
-				.then(|| format!("{} of {total}", selected + 1)),
+			trailing: (look.quiet() && total > lines).then(|| format!("{} of {total}", selected + 1)),
 		},
 		rows: rows.collect(),
 		note: note.map(|note| (row(0), note)),
 		buttons: Vec::new(),
 	};
-	panel.style.colors.look = look;
+	panel.style.colors.wear(look);
 	panel.select(selected - first);
 	(panel, first)
 }

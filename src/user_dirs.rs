@@ -1,11 +1,14 @@
 //! The names of the user's directories. Each has two: today's, and the one
-//! from before the rename, which stays in use where only it exists. Nothing is
-//! moved or copied, so linked dotfiles and older releases keep working.
+//! from before the rename. The app gives an old one its new name when it
+//! starts ([`rename_old`]); one that cannot be renamed stays in use.
 //!
 //! Config, data, state and cache are one directory on macOS and iOS, so all
 //! of them follow the same rule: anything created under the new name alone
 //! would hide the settings kept under the old one.
-use std::path::{Path, PathBuf};
+use std::{
+	fs, io,
+	path::{Path, PathBuf},
+};
 
 /// A directory's two names.
 #[derive(Clone, Copy, Debug)]
@@ -51,4 +54,20 @@ impl Names {
 			old
 		}
 	}
+}
+
+/// Gives `dir` its new name if it still has the old one, and returns that.
+/// A directory is renamed as it is, a link to one too; anything already
+/// there under the new name, even a file, is left alone and `dir` with it.
+pub(crate) fn rename_old(dir: &Path) -> io::Result<Option<PathBuf>> {
+	let name = dir.file_name().and_then(|name| name.to_str());
+	let Some(kind) = name.and_then(|name| name.strip_prefix(USER.old)) else {
+		return Ok(None);
+	};
+	let new = dir.with_file_name(format!("{}{kind}", USER.new));
+	if !dir.is_dir() || fs::symlink_metadata(&new).is_ok() {
+		return Ok(None);
+	}
+	fs::rename(dir, &new)?;
+	Ok(Some(new))
 }

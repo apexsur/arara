@@ -4,6 +4,7 @@ use super::{
 	bevel::{glossy, ramp, relief},
 	blend::blend,
 	glyphs::FontSet,
+	harpia,
 	label::{Label, draw_label},
 	optical::{centered_top, label_top, text_ink},
 	scene::Scene,
@@ -11,6 +12,7 @@ use super::{
 };
 use crate::ui::{
 	bevel::{Look, bar_light, dark, gloss_base, ink_on, linear, raised, sunken},
+	harpia::{Lift, PLATE, plate},
 	metrics::{Corner, pill_radius},
 	ui_font::text_width,
 };
@@ -33,6 +35,18 @@ pub(crate) struct HeaderColors {
 	pub accent: u32,
 	/// Flat, or lit from above.
 	pub look: Look,
+}
+
+impl HeaderColors {
+	/// Dresses the chrome in `look`. Harpia's bars are the terminal's own
+	/// ground, so the window is one surface with plates on it.
+	pub(crate) fn wear(&mut self, look: Look) {
+		self.look = look;
+		if look == Look::Harpia {
+			self.bar = self.raised;
+			self.hover = blend(self.bar, self.fg, 18);
+		}
+	}
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -76,6 +90,8 @@ pub(crate) struct HeaderTab<'a> {
 	pub x: usize,
 	pub width: usize,
 	pub label: Label<'a>,
+	/// Where its shell is, on a second line.
+	pub place: Option<&'a str>,
 	/// The tab's background, when it has one.
 	pub fill: Option<u32>,
 	pub badge: Option<Badge>,
@@ -121,6 +137,9 @@ pub(crate) enum TabShape {
 	Floating,
 }
 
+/// The size of a tab's second line beside its title.
+const PLACE: f32 = 0.84;
+
 /// The height of every tab and button in the header, before scaling.
 pub(crate) const ITEM_HEIGHT: usize = 26;
 
@@ -128,7 +147,13 @@ pub(crate) const ITEM_HEIGHT: usize = 26;
 /// tall: a pill centered on the header's middle row, as its buttons are,
 /// with an odd spare row below it.
 pub(crate) fn body(x: usize, width: usize, (y, height): (usize, usize), scale: usize) -> Rect {
-	let tall = (ITEM_HEIGHT * scale).min(height);
+	// A strip made taller for a second line gives it to the tabs.
+	let spare = 12 * scale;
+	let tall = if height >= (ITEM_HEIGHT + 10) * scale + spare {
+		height - spare
+	} else {
+		(ITEM_HEIGHT * scale).min(height)
+	};
 	(x, y + (height - tall) / 2, width, tall)
 }
 
@@ -188,7 +213,9 @@ fn draw_panes(p: &mut Scene, (x, y, w, h): Rect, scale: usize, (color, ground): 
 pub(crate) fn draw_header(p: &mut Scene, fonts: &mut FontSet, header: &Header) {
 	let (y, height, scale) = (header.y, header.height, header.scale);
 	let separator = (y + height).saturating_sub(scale);
-	if header.colors.look == Look::Bevel {
+	if header.colors.look == Look::Harpia {
+		harpia::header(p, (0, y, p.width, height), header.colors, scale);
+	} else if header.colors.look == Look::Bevel {
 		draw_bar(
 			p,
 			(0, y, p.width, height),
@@ -231,14 +258,19 @@ pub(crate) fn draw_tab(
 	rect: Rect,
 	tab: &HeaderTab,
 ) {
-	let (scale, colors, px) = (style.scale, style.colors, style.px);
+	let (scale, mut colors, px) = (style.scale, style.colors, style.px);
 	let (x, y, width, height) = rect;
 	if colors.look == Look::Bevel {
 		return draw_bevel_tab(p, fonts, style, rect, tab);
 	}
-	let fill = super::minimal::tab_fill(colors, tab);
-	let surface = fill.unwrap_or(colors.bar);
-	if let Some(fill) = fill {
+	let mut tab = *tab;
+	let fill = super::minimal::tab_fill(colors, &tab);
+	let surface = tab_surface(colors, &tab);
+	if let Some(face) = fill.filter(|_| colors.look == Look::Harpia) {
+		let steel = harpia::tab_plate(colors, face);
+		harpia::surface(p, rect, PLATE * scale, steel, scale);
+		(colors, tab) = harpia::tab_ink(colors, tab, steel);
+	} else if let Some(fill) = fill {
 		let control = Corner::Control.radius(scale);
 		match tab.shape {
 			TabShape::Row => p.round_rect(x, y, width, height, control, fill),
@@ -258,7 +290,17 @@ pub(crate) fn draw_tab(
 			p.text(fonts, left, top, "!", px, ascent, color);
 			left += fonts.advance('!', px) + 6 * scale;
 		}
-		None if colors.look == Look::Minimal && width >= 120 * scale => {
+		// The open tab's lamp; the others are only their names.
+		None if colors.look == Look::Harpia => {
+			if tab.active {
+				let size = 6 * scale;
+				let dot = (left, y + height.saturating_sub(size) / 2, size, size);
+				let steel = super::minimal::accent(colors, surface);
+				p.round_rect(dot.0, dot.1, size, size, pill_radius(size), steel);
+				left += size + 8 * scale;
+			}
+		}
+		None if colors.look.quiet() && width >= 120 * scale => {
 			let color = if tab.active {
 				super::minimal::accent(colors, surface)
 			} else {
@@ -283,7 +325,22 @@ pub(crate) fn draw_tab(
 	};
 	let room = end.saturating_sub(left);
 	let font = (px, ascent);
-	draw_label(p, fonts, &tab.label, top, font, (left, y, room, height));
+	let clip = (left, y, room, height);
+	match tab.place.filter(|_| height > ITEM_HEIGHT * scale) {
+		Some(place) => {
+			let half = height / 2;
+			let (above, _) = label_top(fonts, px, (y + 3 * scale, half - 3 * scale));
+			draw_label(p, fonts, &tab.label, above, font, clip);
+			let (below, ascent) = label_top(fonts, px * PLACE, (y + half, half - 3 * scale));
+			let place = Label {
+				title: place,
+				status: None,
+				colors: (colors.dim, colors.dim),
+			};
+			draw_label(p, fonts, &place, below, (px * PLACE, ascent), clip);
+		}
+		None => draw_label(p, fonts, &tab.label, top, font, clip),
+	}
 	if let Some(color) = tab.panes {
 		draw_panes(p, icon, scale, (color, surface));
 	}
@@ -294,7 +351,7 @@ pub(crate) fn draw_tab(
 			p.round_rect(cx, cy, size, size, Corner::Chip.radius(scale), fill);
 		}
 		let center = (cx + size / 2, cy + size / 2);
-		if colors.look == Look::Minimal {
+		if colors.look.quiet() {
 			p.icon(
 				(cx + 3 * scale, cy + 3 * scale),
 				WindowIcon::Close,
@@ -307,6 +364,15 @@ pub(crate) fn draw_tab(
 	}
 	if let Some(progress) = tab.progress {
 		draw_progress(p, scale, rect, surface, progress);
+	}
+}
+
+/// The color marks on `tab` blend from: the middle of its surface, or the
+/// bar behind a tab with none.
+pub(crate) fn tab_surface(colors: HeaderColors, tab: &HeaderTab) -> u32 {
+	match super::minimal::tab_fill(colors, tab) {
+		Some(fill) if colors.look == Look::Harpia => harpia::middle(harpia::tab_plate(colors, fill)),
+		fill => fill.unwrap_or(colors.bar),
 	}
 }
 
@@ -334,6 +400,14 @@ pub(crate) fn draw_button(p: &mut Scene, fonts: &mut FontSet, style: Style, butt
 	let close = button.icon == Icon::Window(WindowIcon::Close);
 	if lit && colors.look == Look::Bevel {
 		bevel_button(p, style, button.rect, (close, button.pressed));
+	} else if lit && colors.look == Look::Harpia && !close {
+		let lift = if button.pressed {
+			Lift::High
+		} else {
+			Lift::Rest
+		};
+		let steel = plate(colors.bar, lift);
+		harpia::surface(p, button.rect, PLATE * scale, steel, scale);
 	} else if lit {
 		let fill = match (close, button.pressed) {
 			(true, true) => CLOSE_PRESSED,
@@ -345,6 +419,8 @@ pub(crate) fn draw_button(p: &mut Scene, fonts: &mut FontSet, style: Style, butt
 	}
 	let color = match (button.enabled, lit && close) {
 		(true, true) => 0xffffff,
+		// Steel at rest, so the text stays the brightest thing on the bar.
+		(true, false) if colors.look == Look::Harpia && !lit => blend(colors.bar, colors.fg, 190),
 		(true, false) => colors.fg,
 		(false, _) => colors.dim,
 	};
@@ -369,8 +445,13 @@ pub(crate) fn draw_button(p: &mut Scene, fonts: &mut FontSet, style: Style, butt
 			);
 		}
 		Icon::Menu => {
-			for row in [cy - 5 * scale, cy, cy + 5 * scale] {
-				bar(p, (cx - 7 * scale, row - stroke / 2), (14 * scale, stroke));
+			let (half, apart) = if colors.look == Look::Harpia {
+				(6 * scale, 4 * scale)
+			} else {
+				(7 * scale, 5 * scale)
+			};
+			for row in [cy - apart, cy, cy + apart] {
+				bar(p, (cx - half, row - stroke / 2), (2 * half, stroke));
 			}
 		}
 		Icon::Left => centered_text(p, fonts, "‹", (cx, cy), style.px * 1.3, color),

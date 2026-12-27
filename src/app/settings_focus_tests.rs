@@ -232,6 +232,10 @@ mod pages {
 		SettingsEditor {
 			theme: ThemeKind::MacOsDark,
 			palette_overrides: [None; 8],
+			maker: crate::app::settings_theme::ThemeMaker::load(
+				"",
+				&crate::theme::Theme::from_kind(ThemeKind::Arara),
+			),
 			preferences: Preferences::default(),
 			picked_style: None,
 			wallpaper_path: None,
@@ -289,15 +293,15 @@ mod pages {
 				.iter()
 				.filter(|t| matches!(t, SettingsTarget::Open(_)))
 				.count(),
-			8
+			9
 		);
-		// The eight sidebar items are the first eight, then the page.
+		// The nine sidebar items are the first nine, then the page.
 		assert!(
-			targets[..8]
+			targets[..9]
 				.iter()
 				.all(|t| matches!(t, SettingsTarget::Open(_)))
 		);
-		let page = &targets[8..];
+		let page = &targets[9..];
 		assert_eq!(page[0], SettingsTarget::Theme(-1));
 		assert_eq!(page[1], SettingsTarget::Theme(1));
 		assert_eq!(page[2], SettingsTarget::ChooseWallpaper);

@@ -53,6 +53,7 @@ fn row(number: usize, rect: Rect) -> SidebarRow<'static> {
 			badge: None,
 			shape: TabShape::Row,
 			panes: None,
+			place: None,
 			progress: None,
 			close: None,
 			active: false,

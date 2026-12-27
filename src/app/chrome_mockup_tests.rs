@@ -1,9 +1,11 @@
 //! A mockup of the whole window chrome, drawn from the same models the
 //! window uses, for before-and-after screenshots of chrome redesigns.
 //! Ignored: run it by hand with `ARARA_MOCKUP_DIR` set to where the PNGs
-//! go and `ARARA_MOCKUP_LOOK` to `flat`, `bevel` or `minimal`
+//! go and `ARARA_MOCKUP_LOOK` to `harpia`,
+//! `flat`, `bevel` or `minimal`
 //! (`cargo test --release -- --ignored chrome_mockup`).
 mod desktop_tests;
+mod pages_tests;
 
 use super::{
 	settings_hit::SettingsPage,
@@ -54,6 +56,7 @@ fn tabs() -> Vec<TabInfo> {
 		marker,
 		progress,
 		panes,
+		place: None,
 	};
 	let building = Progress {
 		state: ProgressState::Normal,
@@ -73,7 +76,7 @@ fn terminal(p: &mut Scene, fonts: &mut FontSet, theme: &Theme, (left, top): (usi
 	let ascent = fonts.mono_glyph('M', px).metrics.height as i32;
 	let lines: [&[(&str, u32)]; 7] = [
 		&[
-			("~/arara ", theme.palette[3]),
+			("~/arara ", theme.palette[4]),
 			("❯ cargo build --release", theme.fg),
 		],
 		&[
@@ -84,7 +87,7 @@ fn terminal(p: &mut Scene, fonts: &mut FontSet, theme: &Theme, (left, top): (usi
 			("    Finished ", theme.palette[2]),
 			("`release` profile [optimized]", theme.fg),
 		],
-		&[("~/arara ", theme.palette[3]), ("❯ ls src", theme.fg)],
+		&[("~/arara ", theme.palette[4]), ("❯ ls src", theme.fg)],
 		&[(
 			"app  bench  fonts  gpu  render  term  ui  vt",
 			theme.palette[4],
@@ -94,7 +97,7 @@ fn terminal(p: &mut Scene, fonts: &mut FontSet, theme: &Theme, (left, top): (usi
 			("bold ", theme.palette[1]),
 			("italic ", theme.palette[5]),
 		],
-		&[("~/arara ", theme.palette[3]), ("❯ ", theme.fg)],
+		&[("~/arara ", theme.palette[4]), ("❯ ", theme.fg)],
 	];
 	let advance = fonts.mono_glyph('M', px).metrics.advance_width.ceil() as usize;
 	for (row, spans) in lines.iter().enumerate() {
@@ -130,6 +133,7 @@ fn status(
 		host: None,
 		place: Some("s1oplus"),
 		cwd: "arara",
+		program: "/bin/zsh",
 		shell: &shell,
 		size: (100, 30),
 		theme: theme.kind.name(),
@@ -145,7 +149,7 @@ fn status(
 /// The window with tabs across the top and the command palette open.
 fn compact(theme: &Theme, look: Look) -> Scene {
 	let (width, height) = (WINDOW.0 * SCALE, WINDOW.1 * SCALE);
-	let mut p = Scene::new(width, height);
+	let mut p = Scene::new(width, height).finished(finish());
 	let fonts = &mut fonts();
 	p.fill(theme.bg);
 	let tabs = tabs();
@@ -170,7 +174,7 @@ fn compact(theme: &Theme, look: Look) -> Scene {
 		px: 13.0 * SCALE as f32,
 		theme,
 	});
-	model.colors.look = look;
+	model.colors.wear(look);
 	draw_header(&mut p, fonts, &model);
 	traffic_lights(&mut p);
 	terminal(
@@ -197,10 +201,16 @@ fn compact(theme: &Theme, look: Look) -> Scene {
 	p
 }
 
+/// The finish `ARARA_MOCKUP_FINISH` names, or steel.
+fn finish() -> crate::ui::harpia::Finish {
+	let name = std::env::var("ARARA_MOCKUP_FINISH").unwrap_or_default();
+	crate::ui::harpia::Finish::named(&name).unwrap_or_default()
+}
+
 /// The window with the tab sidebar and the search box open.
 fn vertical(theme: &Theme, look: Look) -> Scene {
 	let (width, height) = (WINDOW.0 * SCALE, WINDOW.1 * SCALE);
-	let mut p = Scene::new(width, height);
+	let mut p = Scene::new(width, height).finished(finish());
 	let fonts = &mut fonts();
 	p.fill(theme.bg);
 	let tabs = tabs();
@@ -230,10 +240,13 @@ fn vertical(theme: &Theme, look: Look) -> Scene {
 		theme,
 	});
 	// The title bar above the sidebar is the chrome's, as on macOS.
-	p.rect(0, 0, width, top, chrome_colors(theme).chrome);
-	p.rect(0, top - SCALE, width, SCALE, chrome_colors(theme).hairline);
+	// Harpia's strip is the terminal's own ground, as the window draws it.
+	if look != Look::Harpia {
+		p.rect(0, 0, width, top, chrome_colors(theme).chrome);
+		p.rect(0, top - SCALE, width, SCALE, chrome_colors(theme).hairline);
+	}
 	traffic_lights(&mut p);
-	model.style.colors.look = look;
+	model.style.colors.wear(look);
 	draw_sidebar(&mut p, fonts, &model);
 	let left = layout.sidebar_width;
 	terminal(&mut p, fonts, theme, (left + 10 * SCALE, top + 10 * SCALE));
@@ -244,7 +257,7 @@ fn vertical(theme: &Theme, look: Look) -> Scene {
 	};
 	let mut search = search_box(place, ("cargo", 3, 1), 14.0 * SCALE as f32, theme);
 	search.buttons = search_buttons(place, true, Some(SearchControl::Next));
-	search.style.colors.look = look;
+	search.style.colors.wear(look);
 	draw_popover(&mut p, fonts, &search);
 	status(&mut p, fonts, (theme, look), (left, width - left));
 	p
@@ -263,7 +276,7 @@ fn shortcuts(mac: bool) -> Shortcuts {
 fn settings(theme: &Theme, look: Look, page_shown: SettingsPage) -> Scene {
 	let (width, height) = ((760 + NAV_WIDTH) * SCALE, 640 * SCALE);
 	let mut fonts = fonts();
-	let mut p = Scene::new(width, height);
+	let mut p = Scene::new(width, height).finished(finish());
 	let style = ButtonStyle {
 		scale: SCALE,
 		background: theme.bg,
@@ -284,11 +297,7 @@ fn settings(theme: &Theme, look: Look, page_shown: SettingsPage) -> Scene {
 		color: theme.fg,
 		scale: SCALE,
 	};
-	p.fill(if look == Look::Minimal {
-		theme.bg
-	} else {
-		theme.border
-	});
+	p.fill(if look.quiet() { theme.bg } else { theme.border });
 	p.rect(
 		2 * SCALE,
 		2 * SCALE,
@@ -299,7 +308,7 @@ fn settings(theme: &Theme, look: Look, page_shown: SettingsPage) -> Scene {
 	let cursor = (-1.0, -1.0);
 	compose_nav(&mut pen, &mut p, (page_shown, cursor), (&colors, theme.fg));
 	let nav = NAV_WIDTH * SCALE;
-	let mut page = Scene::new(width - nav, height);
+	let mut page = Scene::new(width - nav, height).finished(finish());
 	let mut editor = editor();
 	editor.theme = theme.kind;
 	editor.preferences.chrome_style = look;
@@ -342,9 +351,9 @@ fn chrome_mockup() {
 	std::fs::create_dir_all(&dir).unwrap();
 	let look = match std::env::var("ARARA_MOCKUP_LOOK").as_deref() {
 		Ok(name) => Look::named(name).unwrap(),
-		Err(_) => Look::Flat,
+		Err(_) => Look::Harpia,
 	};
-	for (name, kind) in [("dark", ThemeKind::Arara), ("light", ThemeKind::MacOsLight)] {
+	for (name, kind) in [("dark", ThemeKind::Arara), ("light", ThemeKind::AraraLight)] {
 		let theme = Theme::from_kind(kind);
 		save(
 			&compact(&theme, look),

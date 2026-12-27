@@ -3,7 +3,10 @@
 //! beside it.
 use super::{
 	settings_hit::{SettingsPage, SettingsTarget, settings_target},
-	settings_nav::{ITEMS, NAV_WIDTH, compose_nav, item_rect, nav_target, window_target},
+	settings_nav::{
+		ITEMS, NAV_WIDTH, TITLE_BAR, TOP, compose_nav, drags, item_rect, nav_target, sign,
+		window_target,
+	},
 	settings_pen_tests::{record, texts},
 };
 use crate::{
@@ -12,8 +15,9 @@ use crate::{
 	ui::chrome_colors::{ChromeColors, chrome_colors},
 };
 
-const PAGES: [SettingsPage; 8] = [
+const PAGES: [SettingsPage; 9] = [
 	SettingsPage::Main,
+	SettingsPage::Theme,
 	SettingsPage::Layout,
 	SettingsPage::Fonts,
 	SettingsPage::Shortcuts,
@@ -32,6 +36,7 @@ fn the_sidebar_lists_every_page_once_in_reading_order() {
 		labels,
 		[
 			"Appearance",
+			"Theme",
 			"Layout",
 			"Fonts",
 			"Shortcuts",
@@ -46,7 +51,7 @@ fn the_sidebar_lists_every_page_once_in_reading_order() {
 #[test]
 fn items_are_stacked_thirty_six_pixels_apart_inside_the_sidebar() {
 	let rects: Vec<_> = (0..ITEMS.len()).map(|index| item_rect(index, 1)).collect();
-	assert_eq!(rects[0], (8, 24, 172, 32));
+	assert_eq!(rects[0], (8, TOP, 172, 32));
 	for pair in rects.windows(2) {
 		assert_eq!(pair[1].1 - pair[0].1, 36);
 		assert_eq!((pair[0].0, pair[0].2), (pair[1].0, pair[1].2));
@@ -197,6 +202,7 @@ fn every_page_is_listed_by_name_top_to_bottom() {
 			names,
 			[
 				"Appearance",
+				"Theme",
 				"Layout",
 				"Fonts",
 				"Shortcuts",
@@ -221,12 +227,12 @@ fn the_open_page_alone_is_filled_and_the_others_are_bare() {
 
 #[test]
 fn the_item_under_the_pointer_is_lit_unless_it_is_the_open_one() {
-	let (x, y, ..) = item_rect(2, 1);
+	let (x, y, ..) = item_rect(3, 1);
 	let over_fonts = (x as f64 + 4.0, y as f64 + 4.0);
 	let lit = fills(&drawn(1, SettingsPage::Main, over_fonts));
-	assert_eq!(lit, [item_rect(0, 1), item_rect(2, 1)]);
+	assert_eq!(lit, [item_rect(0, 1), item_rect(3, 1)]);
 	let open = fills(&drawn(1, SettingsPage::Fonts, over_fonts));
-	assert_eq!(open, [item_rect(2, 1)], "the open item is not lit twice");
+	assert_eq!(open, [item_rect(3, 1)], "the open item is not lit twice");
 }
 
 #[test]
@@ -249,7 +255,9 @@ fn the_open_items_label_is_full_strength_and_the_rest_are_muted() {
 		.collect();
 	assert_eq!(
 		colors,
-		[muted, theme.fg, muted, muted, muted, muted, muted, muted]
+		[
+			muted, muted, theme.fg, muted, muted, muted, muted, muted, muted
+		]
 	);
 }
 
@@ -459,4 +467,111 @@ fn the_bevelled_sidebar_raises_the_item_under_the_pointer() {
 	let top = crate::ui::contrast::luminance(pixels[(y + 1) * width + column]);
 	let bottom = crate::ui::contrast::luminance(pixels[(y + h - 2) * width + column]);
 	assert!(top > bottom, "lit on top: {top:.3} vs {bottom:.3}");
+}
+
+/// The list as Harpia draws it, and each icon in it with its corner.
+fn steel(scale: usize, page: SettingsPage) -> Vec<Command> {
+	let theme = Theme::from_kind(ThemeKind::Arara);
+	let colors = ChromeColors {
+		look: crate::ui::bevel::Look::Harpia,
+		..chrome_colors(&theme)
+	};
+	record(scale, |pen, p, _| {
+		compose_nav(pen, p, (page, AWAY), (&colors, theme.fg))
+	})
+}
+
+fn icons(
+	commands: &[Command],
+) -> Vec<((usize, usize), crate::render::window_icons::WindowIcon, u32)> {
+	let icon = |command: &Command| match *command {
+		Command::Icon {
+			at, icon, color, ..
+		} => Some((at, icon, color)),
+		_ => None,
+	};
+	commands.iter().filter_map(icon).collect()
+}
+
+#[test]
+fn every_page_has_a_sign_of_its_own() {
+	for (index, page) in PAGES.into_iter().enumerate() {
+		for other in &PAGES[index + 1..] {
+			assert_ne!(sign(page), sign(*other), "{page:?} and {other:?}");
+		}
+	}
+}
+
+#[test]
+fn harpia_draws_each_sign_in_the_middle_of_its_row_before_the_name() {
+	for scale in [1, 2, 3] {
+		let commands = steel(scale, SettingsPage::Fonts);
+		let (signs, names) = (icons(&commands), texts(&commands));
+		assert_eq!((signs.len(), names.len()), (ITEMS.len(), ITEMS.len()));
+		for (index, ((at, icon, _), (name, text))) in signs.into_iter().zip(names).enumerate() {
+			let (x, y, w, h) = item_rect(index, scale);
+			assert_eq!((icon, name.as_str()), (sign(PAGES[index]), ITEMS[index].1));
+			let (above, below) = (at.1 - y, y + h - (at.1 + 12 * scale));
+			assert!(above.abs_diff(below) <= 1, "{name}: {above} | {below}");
+			assert!(at.0 >= x + 8 * scale, "{name} clears the plate's corner");
+			assert!(at.0 + 12 * scale + 6 * scale <= text.0, "{name} beside it");
+			assert!(text.0 < x + w);
+		}
+	}
+}
+
+#[test]
+fn a_sign_and_its_name_share_a_color() {
+	let commands = steel(1, SettingsPage::Panes);
+	let names = commands.iter().filter_map(|command| match command {
+		Command::Text { color, .. } => Some(*color),
+		_ => None,
+	});
+	let signs = icons(&commands).into_iter().map(|(_, _, color)| color);
+	let pairs: Vec<_> = signs.zip(names).collect();
+	assert!(pairs.iter().all(|(sign, name)| sign == name), "{pairs:x?}");
+	assert_ne!(pairs[5], pairs[0], "the open page is brighter");
+	assert!(pairs.iter().filter(|&&pair| pair == pairs[5]).count() == 1);
+}
+
+#[test]
+fn every_name_fits_beside_its_sign() {
+	for scale in [1, 2, 3] {
+		let commands = steel(scale, SettingsPage::Main);
+		record(scale, |pen, _, _| {
+			for (index, (name, (x, _))) in texts(&commands).into_iter().enumerate() {
+				let (left, _, width, _) = item_rect(index, scale);
+				let end = x + pen.width(&name, 0.82);
+				assert!(end + 8 * scale <= left + width, "{name} at {scale}x");
+			}
+		});
+	}
+}
+
+#[test]
+fn the_other_looks_list_names_alone() {
+	assert!(icons(&drawn(1, SettingsPage::Main, AWAY)).is_empty());
+}
+
+#[test]
+fn a_press_on_the_empty_top_drags_the_window_only_under_a_clear_title_bar() {
+	for scale in [1, 2, 3] {
+		for y in [0, 10, TOP - 1] {
+			assert_eq!(drags(None, y * scale, scale), TITLE_BAR, "{y} at {scale}x");
+			let control = Some(SettingsTarget::Save);
+			assert!(
+				!drags(control, y * scale, scale),
+				"a control keeps its press"
+			);
+		}
+		assert!(!drags(None, TOP * scale, scale), "below the title bar");
+	}
+}
+
+/// The window's buttons are 28 high with room around them on macOS.
+#[test]
+fn the_first_item_leaves_the_windows_buttons_their_room() {
+	let (_, y, ..) = item_rect(0, 1);
+	assert_eq!(y, TOP);
+	assert_eq!(TITLE_BAR, y >= 40, "only under a clear title bar");
 }

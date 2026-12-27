@@ -124,7 +124,7 @@ fn desktop(theme: Theme, look: Look, platform: &str, palette: bool) -> (Vec<u32>
 		pressed: None,
 	};
 	add_window_buttons(&mut bar, &controls, state, cursor);
-	bar.colors.look = look;
+	bar.colors.wear(look);
 	draw_header(&mut scene, &mut ui, &bar);
 	if mac {
 		traffic_lights(&mut scene);
@@ -135,6 +135,7 @@ fn desktop(theme: Theme, look: Look, platform: &str, palette: bool) -> (Vec<u32>
 		host: None,
 		place: None,
 		cwd: "arara",
+		program: "/bin/zsh",
 		shell: &ShellIntegration::default(),
 		size,
 		theme: theme.kind.name(),

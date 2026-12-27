@@ -8,12 +8,15 @@ use crate::{
 	render::{
 		bevel::{glossy, relief},
 		blend::blend,
+		harpia::{self, Facing},
 		header::edge_of,
 		scene::{Rect, Scene},
+		window_icons::WindowIcon,
 	},
 	ui::{
 		bevel::{Look, dark, gloss_base, ink_on, raised},
 		chrome_colors::ChromeColors,
+		harpia::{Lift, PLATE, plate},
 		metrics::Corner,
 	},
 };
@@ -21,8 +24,9 @@ use crate::{
 /// The sidebar's width, in logical pixels.
 pub(super) const NAV_WIDTH: usize = 188;
 /// The pages in reading order, with their names.
-pub(super) const ITEMS: [(SettingsPage, &str); 8] = [
+pub(super) const ITEMS: [(SettingsPage, &str); 9] = [
 	(SettingsPage::Main, "Appearance"),
+	(SettingsPage::Theme, "Theme"),
 	(SettingsPage::Layout, "Layout"),
 	(SettingsPage::Fonts, "Fonts"),
 	(SettingsPage::Shortcuts, "Shortcuts"),
@@ -31,9 +35,33 @@ pub(super) const ITEMS: [(SettingsPage, &str); 8] = [
 	(SettingsPage::Diagnostics, "Diagnostics"),
 	(SettingsPage::About, "About"),
 ];
+/// The sign Harpia draws before `page`'s name.
+pub(super) const fn sign(page: SettingsPage) -> WindowIcon {
+	match page {
+		SettingsPage::Main => WindowIcon::Appearance,
+		SettingsPage::Theme => WindowIcon::Drop,
+		SettingsPage::Layout => WindowIcon::Layout,
+		SettingsPage::Fonts => WindowIcon::Fonts,
+		SettingsPage::Shortcuts => WindowIcon::Keys,
+		SettingsPage::Panes => WindowIcon::Panes,
+		SettingsPage::Clipboard => WindowIcon::Clipboard,
+		SettingsPage::Diagnostics => WindowIcon::Pulse,
+		SettingsPage::About => WindowIcon::About,
+	}
+}
+
 /// The room above the first item, an item's height and the distance from
 /// one item's top to the next's, in logical pixels.
-const TOP: usize = 24;
+pub(super) const TOP: usize = if TITLE_BAR { 52 } else { 24 };
+/// Whether the page and the sidebar reach up under a title bar that shows
+/// nothing but the window's buttons, over the sidebar's top.
+pub(super) const TITLE_BAR: bool = cfg!(target_os = "macos");
+
+/// Whether a press at physical `y` that hit no control drags the window:
+/// one level with the title bar, above the sidebar's first item.
+pub(super) fn drags(target: Option<SettingsTarget>, y: usize, scale: usize) -> bool {
+	TITLE_BAR && target.is_none() && y < TOP * scale
+}
 const ITEM_HEIGHT: usize = 32;
 const STRIDE: usize = 36;
 /// The room between an item and the sidebar's edges.
@@ -91,11 +119,15 @@ pub(super) fn compose_nav(
 ) {
 	let (s, height) = (pen.scale, p.height);
 	let nav = NAV_WIDTH * s;
-	let minimal = colors.look == Look::Minimal;
-	let inset = if minimal { 0 } else { 2 * s };
+	let (quiet, steel) = (colors.look.quiet(), colors.look == Look::Harpia);
+	let inset = if quiet { 0 } else { 2 * s };
 	let inner = height.saturating_sub(2 * inset);
-	p.rect(inset, inset, nav - inset, inner, colors.chrome);
-	p.rect(nav - s, inset, s, inner, colors.hairline);
+	if steel {
+		harpia::bar(p, (0, 0, nav, height), colors.chrome, s, Facing::Right);
+	} else {
+		p.rect(inset, inset, nav - inset, inner, colors.chrome);
+		p.rect(nav - s, inset, s, inner, colors.hairline);
+	}
 	let radius = Corner::Control.radius(s);
 	for (index, &(item, label)) in ITEMS.iter().enumerate() {
 		let (x, y, w, h) = item_rect(index, s);
@@ -109,7 +141,11 @@ pub(super) fn compose_nav(
 		let selection = gloss_base(colors.chrome, colors.accent);
 		match (open, under, bevel) {
 			(true, _, true) => glossy(p, (x, y, w, h), radius, (selection, edge_of(selection)), s),
-			(true, _, false) if minimal => {
+			(true, _, false) if steel => {
+				let face = plate(colors.chrome, Lift::Rest);
+				harpia::surface(p, (x, y, w, h), PLATE * s, face, s);
+			}
+			(true, _, false) if quiet => {
 				p.round_rect(x, y, w, h, radius, blend(colors.chrome, colors.accent, 48))
 			}
 			(true, _, false) => p.round_rect(x, y, w, h, radius, blend(colors.chrome, fg, 36)),
@@ -125,10 +161,15 @@ pub(super) fn compose_nav(
 			(true, false) => fg,
 			(false, _) => colors.muted,
 		};
-		if minimal {
+		if quiet {
 			let px = pen.px * 0.78;
 			let (top, ascent) = crate::render::optical::label_top(pen.fonts, px, (y, h));
-			p.text(pen.fonts, x + 12 * s, top, label, px, ascent, color);
+			let mut left = x + 12 * s;
+			if steel {
+				p.icon((left, y + (h - 12 * s) / 2), sign(item), s, color);
+				left += 22 * s;
+			}
+			p.text(pen.fonts, left, top, label, px, ascent, color);
 		} else {
 			pen.tinted(p, x + 12 * s, y / s + 8, label, 0.82, color);
 		}

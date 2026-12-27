@@ -59,7 +59,7 @@ fn header_scene(
 		px: 13.0 * scale as f32,
 		theme,
 	});
-	header.colors.look = Look::Minimal;
+	header.colors.wear(Look::Minimal);
 	let mut scene = Scene::new(width, 40 * scale);
 	draw_header(&mut scene, &mut fonts(), &header);
 	scene
@@ -183,7 +183,7 @@ fn minimal_search_and_palette_have_an_inline_icon_but_rename_does_not() {
 			(palette, true, "tab"),
 			(rename, false, "work"),
 		] {
-			panel.style.colors.look = Look::Minimal;
+			panel.style.colors.wear(Look::Minimal);
 			let mut scene = Scene::new(place.window.0, place.window.1);
 			draw_popover(&mut scene, &mut fonts(), &panel);
 			assert_inside(&scene, panel.rect, text);
@@ -225,7 +225,7 @@ fn minimal_palette_keeps_keycaps_clear_of_command_text() {
 	};
 	let mut panel = command_palette(place, ("tab", false), 14., &theme);
 	panel.add_hints(|_| Some("Ctrl+Shift+PageDown".into()));
-	panel.style.colors.look = Look::Minimal;
+	panel.style.colors.wear(Look::Minimal);
 	let mut scene = Scene::new(400, 300);
 	draw_popover(&mut scene, &mut fonts(), &panel);
 	assert_inside(&scene, panel.rect, "narrow palette");
@@ -255,7 +255,7 @@ fn minimal_keycaps_preserve_contrast_on_selected_and_unselected_rows() {
 	};
 	for theme in themes() {
 		let mut panel = command_palette(place, ("tab", false), 14., &theme);
-		panel.style.colors.look = Look::Minimal;
+		panel.style.colors.wear(Look::Minimal);
 		panel.add_hints(|_| Some("Ctrl+T".to_owned()));
 		let mut scene = Scene::new(720, 480);
 		draw_popover(&mut scene, &mut fonts(), &panel);
@@ -295,6 +295,7 @@ fn minimal_status_drops_the_folder_before_truncating_a_short_directory() {
 		host: None,
 		place: None,
 		cwd: "src",
+		program: "/bin/zsh",
 		shell: &shell,
 		size: (80, 24),
 		theme: theme.kind.name(),
@@ -338,6 +339,7 @@ fn minimal_hovering_a_link_restores_the_footer_without_leaving_folder_pixels() {
 		host: None,
 		place: Some("remote"),
 		cwd: "project",
+		program: "/bin/zsh",
 		shell: &shell,
 		size: (100, 24),
 		theme: theme.kind.name(),

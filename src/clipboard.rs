@@ -108,6 +108,31 @@ pub(crate) fn clipboard_read() -> std::io::Result<String> {
 		.or_else(|_| clipboard_read_with("xsel", &["--clipboard", "--output"]))
 }
 
+/// What Paste types: the quoted paths of files copied in a file manager,
+/// else the clipboard's text.
+pub(crate) fn clipboard_paste() -> std::io::Result<String> {
+	match crate::input::paste::copied_files(&clipboard_files()) {
+		Some(files) => Ok(files),
+		None => clipboard_read(),
+	}
+}
+
+#[cfg(target_os = "macos")]
+fn clipboard_files() -> Vec<std::path::PathBuf> {
+	crate::mac_pasteboard::files()
+}
+
+#[cfg(all(unix, not(any(target_os = "macos", target_os = "ios"))))]
+fn clipboard_files() -> Vec<std::path::PathBuf> {
+	let wayland = env::var_os("WAYLAND_DISPLAY").is_some();
+	crate::clipboard_files::files(wayland, &clipboard_read_with)
+}
+
+#[cfg(any(windows, target_os = "ios"))]
+fn clipboard_files() -> Vec<std::path::PathBuf> {
+	Vec::new()
+}
+
 #[cfg(windows)]
 pub(crate) fn clipboard_write(text: &str) -> std::io::Result<()> {
 	windows::write(text)

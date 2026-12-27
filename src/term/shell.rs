@@ -1,6 +1,9 @@
 //! Terminal actions built on shell-integration markers (OSC 133).
 use super::Term;
-use crate::{input::click::cursor_moves, shell_integration::Phase};
+use crate::{
+	input::click::cursor_moves,
+	shell_integration::{Phase, blocks::Block},
+};
 
 impl Term {
 	/// Starts a new line unless the cursor is already at the left margin.
@@ -76,7 +79,27 @@ impl Term {
 	/// marker to its D marker), one line per row with trailing spaces trimmed.
 	/// Lines already evicted from the scrollback are omitted.
 	pub(crate) fn last_command_output(&self) -> Option<String> {
-		let ((start_row, start_col), end_row) = self.shell.last_output()?;
+		let (start, end) = self.shell.last_output()?;
+		Some(self.output_text(start, end))
+	}
+
+	/// The commands this terminal has run, oldest first; none while a
+	/// program has the alternate screen.
+	pub(crate) fn command_blocks(&self) -> Vec<Block> {
+		if self.primary_screen.is_some() {
+			return Vec::new();
+		}
+		let cursor = self.history_base + self.scrollback.len() + self.cy;
+		self.shell.blocks(cursor)
+	}
+
+	/// The text from `(row, col)` up to `end_row`, absolute rows, one line
+	/// per row with trailing spaces trimmed.
+	pub(crate) fn output_text(
+		&self,
+		(start_row, start_col): (usize, usize),
+		end_row: usize,
+	) -> String {
 		let first = self.history_base;
 		let lines: Vec<String> = (start_row.max(first)..end_row)
 			.map_while(|row| {
@@ -90,7 +113,7 @@ impl Term {
 				Some(line.trim_end().to_owned())
 			})
 			.collect();
-		Some(lines.join("\n"))
+		lines.join("\n")
 	}
 
 	/// Scrolls the view so the previous (`direction < 0`) or next prompt is at

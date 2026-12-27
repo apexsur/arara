@@ -43,7 +43,7 @@ impl Grid {
 
 	/// Draws `input` (after white on black) with `fonts`.
 	pub(crate) fn draw_with(&self, fonts: &mut FontSet, input: &str) -> Vec<u32> {
-		let theme = Theme::from_kind(ThemeKind::Arara);
+		let theme = Theme::from_kind(ThemeKind::Cocoa);
 		let mut term = Term::new(self.cols, 1, theme, "/".into());
 		let input = format!("\x1b[38;2;255;255;255m\x1b[48;2;0;0;0m{input}");
 		Parser::new().advance(&mut term, input.as_bytes());

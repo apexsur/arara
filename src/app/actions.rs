@@ -14,7 +14,8 @@ impl App {
 		let zoom = |zoom| Some(zoom);
 		let zoom = match action {
 			ShortcutAction::NewTab => return self.add_tab(),
-			ShortcutAction::CommandPalette => return,
+			// Arara is in front already when a command runs.
+			ShortcutAction::CommandPalette | ShortcutAction::Summon => return,
 			ShortcutAction::CycleTheme => return self.cycle_theme(),
 			ShortcutAction::Search => return self.begin_search(),
 			ShortcutAction::CloseTab => return self.close_active_tab(event_loop),

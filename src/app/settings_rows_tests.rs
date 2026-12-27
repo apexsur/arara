@@ -19,6 +19,10 @@ pub(super) fn editor() -> SettingsEditor {
 	SettingsEditor {
 		theme: ThemeKind::MacOsDark,
 		palette_overrides: [None; 8],
+		maker: crate::app::settings_theme::ThemeMaker::load(
+			"",
+			&crate::theme::Theme::from_kind(ThemeKind::Arara),
+		),
 		preferences: Preferences::default(),
 		picked_style: None,
 		wallpaper_path: None,
@@ -242,13 +246,13 @@ fn the_tab_position_row_sits_between_the_switch_rows_in_the_order_it_was_listed(
 }
 
 #[test]
-fn the_layout_page_draws_six_switches_and_two_controls_with_a_stepper_at_every_scale() {
+fn the_layout_page_draws_seven_switches_and_three_controls_with_a_stepper_at_every_scale() {
 	for scale in [1, 2] {
 		let commands = layout_page(true, scale);
 		let pills = round_rects(&commands);
-		// Six switches draw a track and a knob each; the tab position and
-		// chrome style controls a track and a filled segment each.
-		assert_eq!(pills.len(), 6 * 2 + 2 * 2, "x{scale}");
+		// Seven switches draw a track and a knob each; the tab position,
+		// chrome style and finish controls a track and a filled segment each.
+		assert_eq!(pills.len(), 7 * 2 + 3 * 2, "x{scale}");
 		assert_eq!(
 			buttons(&commands).len(),
 			2,

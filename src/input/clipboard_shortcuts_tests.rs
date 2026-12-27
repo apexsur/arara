@@ -132,7 +132,7 @@ fn unusable_bindings_fall_back_to_the_defaults() {
 #[test]
 fn the_clipboard_actions_come_last_with_their_own_labels_and_keys() {
 	let all = ShortcutAction::ALL;
-	assert_eq!(all[18..], CLIPBOARD);
+	assert_eq!(all[all.len() - CLIPBOARD.len()..], CLIPBOARD);
 	let named: Vec<_> = CLIPBOARD
 		.iter()
 		.map(|action| (action.label(), action.config_key()))
@@ -213,6 +213,10 @@ fn desktop_input_defaults_use_command_on_mac_and_control_elsewhere() {
 		let shortcuts = Shortcuts::for_platform("", mac);
 		for action in ShortcutAction::ALL {
 			let shortcut = shortcuts.get(action);
+			if action == ShortcutAction::Summon {
+				assert!(shortcut.is_unbound(), "no chord is taken unasked");
+				continue;
+			}
 			assert_eq!(shortcut.binding().contains("super+"), mac, "{action:?}");
 			assert_eq!(shortcut.binding().contains("ctrl+"), !mac, "{action:?}");
 			assert_eq!(shortcuts.conflict(action, shortcut), None, "{action:?}");
@@ -251,8 +255,9 @@ fn desktop_input_settings_uses_an_exact_chord_and_respects_overrides() {
 
 #[test]
 fn desktop_input_mac_keeps_explicit_control_bindings() {
+	// Saved since Cmd became the default, so the user's own.
 	let shortcuts = Shortcuts::for_platform(
-		"shortcut_command_palette = \"ctrl+shift+p\"\nshortcut_next_tab = \"ctrl+tab\"",
+		"shortcut_command_palette = \"ctrl+shift+p\"\nshortcut_next_tab = \"ctrl+tab\"\nshortcut_defaults = 2",
 		true,
 	);
 	assert!(
@@ -350,7 +355,7 @@ fn settings_and_tab_defaults_survive_config_serialization() {
 				crate::config::quote_config_string(&shortcuts.get(action).binding()),
 			)
 		});
-		let text = crate::config::updated("unknown = 1\n", &values);
+		let text = crate::config::updated("shortcut_defaults = 2\n", &values);
 		let elsewhere = Shortcuts::for_platform(&text, !mac);
 		assert_eq!(elsewhere.settings, shortcuts.settings);
 		assert_eq!(elsewhere.next_tab, shortcuts.next_tab);
@@ -487,4 +492,82 @@ fn two_actions_bound_to_one_chord_on_purpose_both_keep_it() {
 		assert_eq!(shortcuts.settings, shortcuts.search);
 		assert!(shortcuts.settings.matches(&chr("s"), mods("alt")));
 	}
+}
+
+/// Every shortcut as Save wrote them before Cmd became macOS's default.
+fn saved_with_ctrl() -> String {
+	let old = Shortcuts::for_platform("", false);
+	let line = |action: ShortcutAction| {
+		let binding = old.get(action).binding();
+		format!("{} = \"{binding}\"\n", action.config_key())
+	};
+	ShortcutAction::ALL.map(line).concat()
+}
+
+#[test]
+fn a_mac_config_full_of_old_ctrl_defaults_gets_the_cmd_ones() {
+	let text = saved_with_ctrl();
+	let (read, fresh) = (
+		Shortcuts::for_platform(&text, true),
+		Shortcuts::for_platform("", true),
+	);
+	for action in ShortcutAction::ALL {
+		assert_eq!(read.get(action), fresh.get(action), "{action:?}");
+	}
+	// Elsewhere they are what they say, and so are they once marked.
+	let old = Shortcuts::for_platform("", false);
+	let marked = format!("{text}shortcut_defaults = 2\n");
+	for read in [
+		Shortcuts::for_platform(&text, false),
+		Shortcuts::for_platform(&marked, true),
+	] {
+		for action in ShortcutAction::ALL {
+			assert_eq!(read.get(action), old.get(action), "{action:?}");
+		}
+	}
+}
+
+#[test]
+fn bindings_of_the_users_own_stay_even_in_an_old_mac_config() {
+	let text = "shortcut_next_tab = \"ctrl+shift+n\"\nshortcut_paste = \"ctrl+shift+v\"\nshortcut_search = \"ctrl+alt+s\"\ntheme = \"nord\"\n";
+	let read = Shortcuts::for_platform(text, true);
+	// New tab's old default is not Next tab's: someone chose it.
+	assert_eq!(read.next_tab.binding(), "ctrl+shift+n");
+	assert_eq!(read.search.binding(), "ctrl+alt+s");
+	assert_eq!(read.paste.binding(), "super+v", "an old default");
+}
+
+#[test]
+fn links_and_save_take_cmd_alone_on_a_mac() {
+	use super::shortcuts::primary;
+	for (held, mac, elsewhere) in [
+		("super", true, true),
+		("ctrl", false, true),
+		("ctrl+super", true, true),
+		("shift", false, false),
+		("alt", false, false),
+		("", false, false),
+	] {
+		assert_eq!(primary(mods(held), true), mac, "{held} on macOS");
+		assert_eq!(primary(mods(held), false), elsewhere, "{held} elsewhere");
+	}
+}
+
+#[test]
+fn summoning_reads_its_chord_and_has_none_without_one() {
+	for (text, binding) in [
+		("shortcut_summon = \"alt+space\"", "alt+space"),
+		("shortcut_summon = \"\"", ""),
+		("", ""),
+	] {
+		for mac in [true, false] {
+			let mut read = Shortcuts::for_platform(text, mac);
+			assert_eq!(read.summon.binding(), binding, "{text}");
+			assert_eq!(read.get(ShortcutAction::Summon), &read.summon);
+			let other = Shortcut::parse("super+k").unwrap();
+			read.set(ShortcutAction::Summon, other.clone());
+			assert_eq!(read.summon, other);
+		}
+	}
+	assert_eq!(Shortcut::unbound().display(true), "Not set");
 }

@@ -1,5 +1,8 @@
 //! Application state and the winit event loop.
 mod actions;
+mod blocks;
+#[cfg(test)]
+mod blocks_tests;
 #[cfg_attr(
 	not(any(test, target_os = "linux", target_os = "freebsd")),
 	expect(dead_code, reason = "only Wayland and X11 windows are blurred here")
@@ -61,17 +64,25 @@ mod settings_blur_tests;
 mod settings_chrome_style_tests;
 #[cfg(test)]
 mod settings_clipboard_tests;
+#[cfg(test)]
+mod settings_controls_tests;
 mod settings_diagnostics;
 #[cfg(test)]
 mod settings_diagnostics_property_tests;
 #[cfg(test)]
 mod settings_diagnostics_tests;
 mod settings_draw;
+#[cfg(test)]
+mod settings_finish_tests;
 mod settings_focus;
 #[cfg(test)]
 mod settings_focus_tests;
 mod settings_font_preview;
 mod settings_fonts;
+mod settings_fonts_page;
+mod settings_harpia;
+#[cfg(test)]
+mod settings_harpia_frame_tests;
 #[cfg(test)]
 mod settings_header_tests;
 mod settings_hit;
@@ -94,13 +105,22 @@ mod settings_pen_tests;
 #[cfg(test)]
 mod settings_phone_tests;
 #[cfg(test)]
+mod settings_places_tests;
+#[cfg(test)]
+mod settings_record_tests;
+#[cfg(test)]
 mod settings_rows_tests;
 #[cfg(test)]
 mod settings_scroll_tests;
+#[cfg(test)]
+mod settings_sections_tests;
 mod settings_shape;
 #[cfg(test)]
 mod settings_shape_tests;
+mod settings_theme;
 mod settings_view;
+#[cfg(target_os = "macos")]
+mod summon;
 mod tabs;
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
 mod wayland;
@@ -233,6 +253,9 @@ pub(crate) struct App {
 	/// Modifiers held in the Settings window, which has its own focus.
 	settings_mods: Modifiers,
 	shortcuts: Shortcuts,
+	/// The registered chord that summons Arara, given back when dropped.
+	#[cfg(target_os = "macos")]
+	summon: Option<crate::mac_hotkey::HotKey>,
 	cursor_pos: (f64, f64),
 	/// The finger being followed, on touch screens.
 	touches: crate::input::touch::Touches,
@@ -256,6 +279,8 @@ pub(crate) struct App {
 	notifications: notifications::Notifications,
 	/// Hyperlink target under the pointer, shown in the status bar.
 	hovered_link: Option<String>,
+	/// The command blocks drawn over the grid.
+	blocks: crate::ui::blocks::Blocks,
 	/// The pointer shape last set on the window.
 	pointer_icon: winit::window::CursorIcon,
 	/// Whether typing hid the pointer (XTSMPOINTER).
@@ -387,12 +412,13 @@ impl App {
 	/// when it opens, when the factor changes, and after settings changes.
 	pub(super) fn apply_scale(&mut self) {
 		let factor = self.factor();
-		// pr-check: window glue: copies the sizes ui::scale computed into App
 		self.sized_for = factor;
 		let mut chrome = chrome(
 			self.chrome_factor(),
 			has_titlebar(self.window_frame, cfg!(target_os = "macos")),
 		);
+		chrome.fit_tabs(&self.preferences, self.scale());
+		// pr-check: window glue: copies the sizes ui::scale computed into App
 		(chrome.safe, chrome.sides) = ((self.safe.0, self.bottom_inset()), self.sides);
 		(self.border, self.titlebar_height, self.tab_height) =
 			(chrome.border, chrome.titlebar_height, chrome.tab_height);
@@ -416,6 +442,7 @@ impl App {
 			self.chrome_factor(),
 			has_titlebar(self.window_frame, cfg!(target_os = "macos")),
 		);
+		chrome.fit_tabs(&self.preferences, self.scale());
 		(chrome.safe, chrome.sides) = ((self.safe.0, self.bottom_inset()), self.sides);
 		layout(
 			&chrome,
@@ -601,6 +628,8 @@ pub(crate) fn run() -> Result<(), Box<dyn Error>> {
 		mods: Modifiers::default(),
 		switch_tab: crate::input::keys::SwitchTab::default(),
 		settings_mods: Modifiers::default(),
+		#[cfg(target_os = "macos")]
+		summon: None,
 		shortcuts: Shortcuts::load(),
 		cursor_pos: (0.0, 0.0),
 		touches: Default::default(),
@@ -622,6 +651,7 @@ pub(crate) fn run() -> Result<(), Box<dyn Error>> {
 		occluded: false,
 		notifications: notifications::Notifications::default(),
 		hovered_link: None,
+		blocks: Default::default(),
 		pointer_icon: winit::window::CursorIcon::Default,
 		pointer_hiding: Default::default(),
 		drawing: crate::ui::diagnostics::Drawing::Gpu,

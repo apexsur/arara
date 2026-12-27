@@ -16,6 +16,8 @@ pub(super) struct DrawKey {
 	pub search_match: Option<Selection>,
 	/// Search box or command palette, which cover part of the grid.
 	pub overlay: bool,
+	/// Stands for the command blocks drawn over the grid.
+	pub blocks: u64,
 }
 
 /// How to produce the next frame.
@@ -107,6 +109,7 @@ fn damage(
 ) -> Option<GridDamage> {
 	if shown_key.session != key.session
 		|| shown_key.focused != key.focused
+		|| shown_key.blocks != key.blocks
 		|| shown_key.overlay
 		|| key.overlay
 	{
@@ -197,6 +200,7 @@ mod tests {
 		selection: None,
 		search_match: None,
 		overlay: false,
+		blocks: 0,
 	};
 
 	fn frame(input: &str) -> Frame {

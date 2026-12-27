@@ -114,7 +114,15 @@ fn the_switch_is_drawn_labelled_between_the_row_label_and_the_stepper() {
 			let Some(label) = label else {
 				continue;
 			};
-			assert_eq!(label, (x - 48 * scale, (OPACITY_ROW + 8) * scale));
+			// Its name ends right beside it, whatever the font.
+			let wide = record_in((900, 640), scale, |pen, p, _| {
+				p.rect(0, 0, pen.width("Blur", 0.82), 1, 0);
+			});
+			let Command::Rect((_, _, wide, _), _) = wide[0] else {
+				panic!("{wide:?}");
+			};
+			let left = x - wide - 8 * scale;
+			assert_eq!(label, (left, (OPACITY_ROW + 8) * scale));
 			// A narrow page shortens the row's label to make room.
 			let name = match size.0 < 560 {
 				true => "Opacity",

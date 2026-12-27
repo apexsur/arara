@@ -15,6 +15,16 @@ pub(crate) enum WindowIcon {
 	Settings,
 	Search,
 	Folder,
+	/// The Settings window's pages, in its list.
+	Appearance,
+	Drop,
+	Layout,
+	Fonts,
+	Keys,
+	Panes,
+	Clipboard,
+	Pulse,
+	About,
 }
 
 /// An icon's side, before scaling.
@@ -34,6 +44,12 @@ fn arc(center: (f32, f32), radius: f32, start: f32) -> impl Iterator<Item = (f32
 			center.1 + radius * angle.sin(),
 		)
 	})
+}
+
+/// A circle around `center`.
+fn circle(center: (f32, f32), radius: f32) -> Line {
+	let quarters = (0..4).flat_map(|i| arc(center, radius, 90. * i as f32));
+	quarters.collect()
 }
 
 /// The outline of the square at `(x, y)` with corners rounded to `radius`.
@@ -59,10 +75,62 @@ fn lines(icon: WindowIcon) -> Vec<Line> {
 			vec![(1., 8.5), (10.9, 8.5)],
 			vec![(8., 6.5), (8., 10.5)],
 		],
-		WindowIcon::Search => {
-			let lens = (0..4).flat_map(|i| arc((4.9, 4.9), 3.6, 90. * i as f32));
-			vec![lens.collect(), vec![(7.5, 7.5), (10.75, 10.75)]]
+		WindowIcon::Search => vec![circle((4.9, 4.9), 3.6), vec![(7.5, 7.5), (10.75, 10.75)]],
+		// A disc with its right half in the shade.
+		WindowIcon::Appearance => vec![
+			circle((6., 6.), 4.25),
+			vec![(6.5, 2.), (6.5, 10.)],
+			vec![(7.75, 2.5), (7.75, 9.5)],
+			vec![(9., 3.5), (9., 8.5)],
+		],
+		WindowIcon::Drop => {
+			// Straight sides from the tip to a round belly.
+			let belly = (0..=10).map(|step| (-30.0 + 24.0 * step as f32).to_radians());
+			let round = belly.map(|angle| (6. + 3.5 * angle.cos(), 7.25 + 3.5 * angle.sin()));
+			let tip = std::iter::once((6., 1.25));
+			vec![tip.clone().chain(round).chain(tip).collect()]
 		}
+		WindowIcon::Layout => vec![
+			rounded_square((1.75, 1.75), 8.5, 1.75),
+			vec![(1.75, 4.75), (10.25, 4.75)],
+		],
+		WindowIcon::Fonts => vec![
+			vec![(2., 10.), (6., 2.), (10., 10.)],
+			vec![(3.5, 7.25), (8.5, 7.25)],
+		],
+		WindowIcon::Keys => vec![
+			rounded_square((1.75, 1.75), 8.5, 1.75),
+			vec![(4.25, 6.75), (6., 5.), (7.75, 6.75)],
+		],
+		WindowIcon::Panes => vec![
+			rounded_square((1.75, 1.75), 8.5, 1.75),
+			vec![(6., 1.75), (6., 10.25)],
+			vec![(6., 6.), (10.25, 6.)],
+		],
+		WindowIcon::Clipboard => vec![
+			vec![
+				(3.75, 2.75),
+				(2.25, 2.75),
+				(2.25, 10.25),
+				(9.75, 10.25),
+				(9.75, 2.75),
+				(8.25, 2.75),
+			],
+			vec![(4.5, 2.), (7.5, 2.), (7.5, 3.5), (4.5, 3.5), (4.5, 2.)],
+		],
+		WindowIcon::Pulse => vec![vec![
+			(2., 6.25),
+			(3.75, 6.25),
+			(5., 2.5),
+			(7., 9.75),
+			(8.25, 6.25),
+			(10., 6.25),
+		]],
+		WindowIcon::About => vec![
+			circle((6., 6.), 4.25),
+			vec![(6., 5.75), (6., 8.)],
+			vec![(6., 3.9), (6., 3.95)],
+		],
 		WindowIcon::Folder => vec![vec![
 			(1., 2.),
 			(4.5, 2.),

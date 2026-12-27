@@ -5,7 +5,9 @@ use super::{
 	settings_pen::segmented_rect,
 	settings_pen_tests::{record_in, texts},
 	settings_rows_tests::editor,
-	settings_view::{CHROME_STYLE_ROW, THEMES, compose_layout_settings, compose_main_settings},
+	settings_view::{
+		CHROME_STYLE_ROW, FINISH_ROW, THEMES, compose_layout_settings, compose_main_settings,
+	},
 };
 use crate::{
 	render::{optical::cap_ink, scene::Command},
@@ -31,7 +33,7 @@ fn minimal_nav_fills_the_edge_and_centers_every_page_at_each_scale() {
 			(0, 0, NAV_WIDTH * s, 640 * s),
 			colors.chrome
 		)));
-		let selected = item_rect(1, s);
+		let selected = item_rect(2, s);
 		let fill = commands
 			.iter()
 			.find_map(|cmd| match cmd {
@@ -215,7 +217,7 @@ fn minimal_primary_action_stays_legible_and_focusable_in_every_theme() {
 }
 
 #[test]
-fn minimal_layout_groups_leave_separators_in_the_gaps_between_rows() {
+fn minimal_layout_groups_rule_off_every_row_from_the_next() {
 	use super::settings_view::{COMPACT_TABS_ROW, PADDING_ROW, ROW_HEIGHT, SHOW_TABS_ROW};
 	let model = editor();
 	for (width, s) in [(320, 1), (760, 2), (680, 3)] {
@@ -232,10 +234,7 @@ fn minimal_layout_groups_leave_separators_in_the_gaps_between_rows() {
 			.collect();
 		assert_eq!(groups.len(), 2);
 		assert!(groups[0].1 + groups[0].3 < groups[1].1);
-		let rows = [
-			(SHOW_TABS_ROW, COMPACT_TABS_ROW),
-			(PADDING_ROW, CHROME_STYLE_ROW),
-		];
+		let rows = [(SHOW_TABS_ROW, COMPACT_TABS_ROW), (PADDING_ROW, FINISH_ROW)];
 		for ((left, top, w, h), (first, last)) in groups.into_iter().zip(rows) {
 			assert_eq!(left * 2 + w, width * s);
 			assert_eq!(top, first * s);
@@ -250,10 +249,10 @@ fn minimal_layout_groups_leave_separators_in_the_gaps_between_rows() {
 					_ => None,
 				})
 				.collect();
-			let mut boundaries = (first..last).step_by(48);
+			let mut boundaries = (first..last).step_by(ROW_HEIGHT);
 			for y in lines {
 				let row = boundaries.next().unwrap();
-				assert!(y > (row + ROW_HEIGHT) * s && y < (row + 48) * s);
+				assert_eq!(y, (row + ROW_HEIGHT) * s, "between two rows");
 			}
 			assert_eq!(boundaries.next(), None);
 		}

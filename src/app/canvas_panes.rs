@@ -24,6 +24,7 @@ pub(in crate::app) fn pane_keys(places: &[Place], focused: DrawKey) -> Vec<DrawK
 				selection: None,
 				search_match: None,
 				overlay: focused.overlay,
+				blocks: 0,
 			},
 		})
 		.collect()
@@ -132,6 +133,7 @@ mod tests {
 		selection: None,
 		search_match: None,
 		overlay: false,
+		blocks: 0,
 	};
 
 	fn selected() -> DrawKey {
@@ -169,12 +171,14 @@ mod tests {
 				selection: None,
 				search_match: None,
 				overlay: false,
+				blocks: 0,
 			}
 		);
 		let overlaid = pane_keys(
 			&places(),
 			DrawKey {
 				overlay: true,
+				blocks: 0,
 				..FOCUSED
 			},
 		);
@@ -250,6 +254,7 @@ mod tests {
 			&places(),
 			DrawKey {
 				overlay: true,
+				blocks: 0,
 				..FOCUSED
 			},
 		);
@@ -297,6 +302,7 @@ mod tests {
 			&places(),
 			DrawKey {
 				overlay: true,
+				blocks: 0,
 				..FOCUSED
 			},
 		);

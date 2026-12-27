@@ -2,6 +2,9 @@
 //! reports (OSC 7), and the optional shell hooks that emit them.
 #[cfg(all(test, unix))]
 mod bash_command_tests;
+pub(crate) mod blocks;
+#[cfg(test)]
+mod blocks_tests;
 pub(crate) mod command_line;
 #[cfg(all(test, unix))]
 mod continuation_tests;

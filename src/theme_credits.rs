@@ -65,7 +65,13 @@ impl ThemeKind {
 				"github.com/sdras/night-owl-vscode-theme",
 				"MIT",
 			),
-			Self::MacOsDark | Self::MacOsLight | Self::AmoledBlack | Self::Arara | Self::Custom => {
+			Self::MacOsDark
+			| Self::MacOsLight
+			| Self::AmoledBlack
+			| Self::Arara
+			| Self::AraraLight
+			| Self::Cocoa
+			| Self::Custom => {
 				return ARARA;
 			}
 		};

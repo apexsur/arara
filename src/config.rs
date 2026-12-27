@@ -81,8 +81,12 @@ pub struct Preferences {
 	pub(crate) decorations: DecorationPreference,
 	/// Whether the window keeps its frame or is just a square.
 	pub(crate) window_frame: WindowFrame,
-	/// How the chrome is drawn: flat, bevelled or minimal.
+	/// How the chrome is drawn: in Harpia, flat or minimal.
 	pub(crate) chrome_style: crate::ui::bevel::Look,
+	/// What Harpia's surfaces are finished in.
+	pub(crate) finish: crate::ui::harpia::Finish,
+	/// Draw each command as a block, with its state, time and actions.
+	pub blocks: bool,
 	/// Whether the phone UI shows: key bar, on-screen keyboard on a tap.
 	pub(crate) touch_ui: crate::ui::touch_ui::TouchUi,
 	/// Whether DECRQCRA is answered: on, off, or on the alternate screen only.
@@ -103,12 +107,15 @@ impl Default for Preferences {
 			show_new_tab_button: true,
 			show_settings_button: true,
 			show_bottom_bar: true,
-			padding: 8,
+			// A phone has no columns to spare.
+			padding: if cfg!(target_os = "ios") { 8 } else { 16 },
 			reduce_motion: false,
 			renderer: RendererPreference::Auto,
 			decorations: DecorationPreference::Auto,
 			window_frame: WindowFrame::Normal,
-			chrome_style: crate::ui::bevel::Look::Flat,
+			chrome_style: crate::ui::bevel::Look::Harpia,
+			finish: crate::ui::harpia::Finish::Steel,
+			blocks: false,
 			touch_ui: crate::ui::touch_ui::TouchUi::Auto,
 			screen_checksums: crate::term::checksums::ScreenChecksums::DEFAULT,
 		}
@@ -169,6 +176,13 @@ impl Preferences {
 				.as_deref()
 				.and_then(crate::ui::bevel::Look::named)
 				.unwrap_or_default(),
+			finish: value(text, "finish")
+				.as_deref()
+				.and_then(crate::ui::harpia::Finish::named)
+				.unwrap_or_default(),
+			blocks: value(text, "blocks")
+				.and_then(|s| s.parse().ok())
+				.unwrap_or(defaults.blocks),
 			touch_ui: value(text, "touch_ui")
 				.as_deref()
 				.and_then(crate::ui::touch_ui::TouchUi::named)
@@ -297,6 +311,47 @@ fn ios_user_dir(home: &Path, xdg: Option<PathBuf>) -> PathBuf {
 	xdg
 		.map(|path| USER.inside(&path))
 		.unwrap_or_else(|| IOS_SUPPORT.inside(&ios_support_dir(home)))
+}
+
+/// Renames the directories still called `poopterm` to `arara`, once, when
+/// the app starts and before it reads or writes any. iOS keeps its own: its
+/// packages know their place by its full path.
+pub(crate) fn rename_old_dirs() {
+	if !cfg!(target_os = "ios") {
+		rename_dirs(&[config_dir, data_dir, state_dir, cache_dir], &config_path);
+	}
+}
+
+/// Renames what each of `dirs` finds, and has the config file `config`
+/// finds afterwards name the new places where it named the old.
+fn rename_dirs(dirs: &[fn() -> Option<PathBuf>], config: &dyn Fn() -> PathBuf) {
+	for old in dirs.iter().filter_map(|find| find()) {
+		let moved = crate::user_dirs::rename_old(&old).and_then(|new| match new {
+			Some(new) => repoint(&config(), &old, &new),
+			None => Ok(()),
+		});
+		if let Err(error) = moved {
+			crate::warnings::warning!("could not rename {}: {error}", old.display());
+		}
+	}
+}
+
+/// Changes paths inside `old`, such as a wallpaper's, to ones inside `new`
+/// in the config file at `path`; a file with none is not written.
+fn repoint(path: &Path, old: &Path, new: &Path) -> io::Result<()> {
+	let text = match fs::read_to_string(path) {
+		Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
+		text => text?,
+	};
+	let inside = |dir: &Path| {
+		let quoted = quote_config_string(&dir.join("").display().to_string());
+		quoted.trim_matches('"').to_owned()
+	};
+	let changed = text.replace(&inside(old), &inside(new));
+	if changed == text {
+		return Ok(());
+	}
+	fs::write(path, changed)
 }
 
 /// Per-user configuration directory.
@@ -514,6 +569,10 @@ pub fn quote_config_string(value: &str) -> String {
 		.replace('\t', "\\t");
 	format!("\"{escaped}\"")
 }
+
+#[cfg(test)]
+#[path = "config_blocks_tests.rs"]
+mod blocks_tests;
 
 #[cfg(test)]
 #[path = "config_dirs_tests.rs"]
@@ -1022,13 +1081,13 @@ mod tests {
 	}
 	#[test]
 	fn padding_defaults_to_eight_pixels_and_is_bounded() {
-		assert_eq!(Preferences::default().padding, 8);
-		assert_eq!(Preferences::parse("").padding, 8);
+		assert_eq!(Preferences::default().padding, 16);
+		assert_eq!(Preferences::parse("").padding, 16);
 		assert_eq!(Preferences::parse("padding = 0").padding, 0);
 		assert_eq!(Preferences::parse("padding = 12").padding, 12);
 		assert_eq!(Preferences::parse("padding = 400").padding, 32);
-		assert_eq!(Preferences::parse("padding = wide").padding, 8);
-		assert_eq!(Preferences::parse("padding = -4").padding, 8);
+		assert_eq!(Preferences::parse("padding = wide").padding, 16);
+		assert_eq!(Preferences::parse("padding = -4").padding, 16);
 	}
 	#[test]
 	fn screen_checksums_follow_the_build_unless_set() {

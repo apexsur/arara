@@ -228,3 +228,66 @@ fn minimal_symbols_keep_their_details_across_scales() {
 		assert!(!ink_at(&sliders, 1, 6));
 	}
 }
+
+const SIGNS: [WindowIcon; 8] = [
+	Appearance, Layout, Fonts, Keys, Panes, Clipboard, Pulse, About,
+];
+
+#[test]
+fn the_signs_of_settings_keep_clear_of_the_edge_of_their_square() {
+	for kind in SIGNS {
+		for scale in [1, 2, 3] {
+			let (rows, side) = icon(kind, scale);
+			assert_eq!(side, 12 * scale);
+			let clear = scale;
+			for edge in (0..clear).chain(side - clear..side) {
+				assert_eq!(ink(rows[edge].iter().copied()), 0.0, "{kind:?} row");
+				assert_eq!(ink(column(&rows, edge)), 0.0, "{kind:?} column");
+			}
+		}
+	}
+}
+
+#[test]
+fn the_signs_carry_about_the_same_weight_and_none_looks_like_another() {
+	let drawn = SIGNS.map(|kind| (kind, icon(kind, 2).0.concat()));
+	for (kind, pixels) in &drawn {
+		let weight = ink(pixels.iter().copied()) / pixels.len() as f32;
+		assert!((0.12..0.55).contains(&weight), "{kind:?}: {weight:.2}");
+	}
+	for (index, (kind, pixels)) in drawn.iter().enumerate() {
+		for (other, others) in &drawn[index + 1..] {
+			let apart = pixels
+				.iter()
+				.zip(others)
+				.filter(|(a, b)| a.abs_diff(**b) > 100);
+			assert!(apart.count() > 40, "{kind:?} and {other:?}");
+		}
+	}
+}
+
+#[test]
+fn the_signs_are_centered_in_their_square() {
+	for kind in SIGNS {
+		let (rows, side) = icon(kind, 4);
+		let (mut left, mut right, mut top, mut bottom) = (side, 0, side, 0);
+		for (y, row) in rows.iter().enumerate() {
+			for (x, _) in row.iter().enumerate().filter(|(_, ink)| **ink > 0) {
+				(left, right) = (left.min(x), right.max(x));
+				(top, bottom) = (top.min(y), bottom.max(y));
+			}
+		}
+		let (across, down) = (
+			left.abs_diff(side - 1 - right),
+			top.abs_diff(side - 1 - bottom),
+		);
+		assert!(across <= 3 && down <= 3, "{kind:?}: {across} {down}");
+	}
+}
+
+#[test]
+fn half_of_the_appearance_sign_is_in_the_shade() {
+	let (rows, _) = icon(Appearance, 4);
+	assert_eq!(rows[24][14], 0, "the left half is open");
+	assert!(rows[24][30] > 100, "the right one is filled");
+}

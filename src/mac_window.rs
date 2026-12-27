@@ -55,6 +55,52 @@ pub(crate) unsafe fn apply(view: *mut AnyObject, look: MacLook, server: impl FnO
 	}
 }
 
+/// `NSWindowCollectionBehaviorMoveToActiveSpace`: the window comes to the
+/// Space in view instead of the view going to its Space.
+const COMES_ALONG: usize = 1 << 1;
+/// `NSWindowStyleMaskFullScreen`: the window is a Space of its own.
+const FULL_SCREEN: usize = 1 << 14;
+
+/// Brings the window of `view` in front of every app, on the Space in view
+/// unless it is full screen; or, when `app` is in front already, hides the
+/// app, which gives the one before it the keyboard back.
+///
+/// # Safety
+///
+/// `app` is the `NSApplication` and `view` a live `NSView`, used from the
+/// main thread.
+pub(crate) unsafe fn summon(app: *mut AnyObject, view: *mut AnyObject) {
+	let nobody: *mut AnyObject = std::ptr::null_mut();
+	// SAFETY: `isActive` takes nothing and returns a BOOL.
+	let in_front: bool = unsafe { msg_send![app, isActive] };
+	if in_front {
+		// SAFETY: `hide:` takes a sender, which may be nil.
+		return unsafe { msg_send![app, hide: nobody] };
+	}
+	// SAFETY: `window` takes nothing and returns the view's NSWindow or nil.
+	let window: *mut AnyObject = unsafe { msg_send![view, window] };
+	if window.is_null() {
+		return;
+	}
+	// SAFETY: a live NSWindow, checked above; `styleMask` returns an
+	// NSUInteger.
+	let style: usize = unsafe { msg_send![window, styleMask] };
+	if style & FULL_SCREEN == 0 {
+		// SAFETY: `collectionBehavior` returns an NSUInteger.
+		let behavior: usize = unsafe { msg_send![window, collectionBehavior] };
+		// SAFETY: `setCollectionBehavior:` takes one.
+		let _: () = unsafe { msg_send![window, setCollectionBehavior: behavior | COMES_ALONG] };
+	}
+	// SAFETY: `unhide:` takes a sender, which may be nil.
+	let _: () = unsafe { msg_send![app, unhide: nobody] };
+	// SAFETY: `deminiaturize:` takes a sender; one not in the Dock stays.
+	let _: () = unsafe { msg_send![window, deminiaturize: nobody] };
+	// SAFETY: `activateIgnoringOtherApps:` takes a BOOL.
+	let _: () = unsafe { msg_send![app, activateIgnoringOtherApps: true] };
+	// SAFETY: `makeKeyAndOrderFront:` takes a sender, which may be nil.
+	let _: () = unsafe { msg_send![window, makeKeyAndOrderFront: nobody] };
+}
+
 type Connection = extern "C" fn() -> i32;
 type SetRadius = extern "C" fn(i32, u32, i32) -> i32;
 

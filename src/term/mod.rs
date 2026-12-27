@@ -4,6 +4,8 @@ mod alternate_screen_tests;
 #[cfg(test)]
 mod alternate_scroll_tests;
 #[cfg(test)]
+mod blocks_tests;
+#[cfg(test)]
 mod bright_tests;
 pub(crate) mod c1;
 #[cfg(test)]

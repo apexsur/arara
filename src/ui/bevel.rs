@@ -10,11 +10,15 @@ pub(crate) type Rect = (usize, usize, usize, usize);
 /// How the chrome is drawn, as `chrome_style` in `config.toml` says.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum Look {
-	/// Flat surfaces told apart by color alone.
+	/// Steel lit from above: plates, lit steel and grooves (`ui::harpia`).
 	#[default]
+	Harpia,
+	/// Flat surfaces told apart by color alone, which the other looks are
+	/// drawn over. No config value or control picks it any more.
 	Flat,
 	/// Lit from above: bevelled bars and buttons, glossy active tabs,
-	/// sunken fields and popovers with shadows.
+	/// sunken fields and popovers with shadows. Switched off: no config
+	/// value or control turns it on any more.
 	Bevel,
 	/// Low-contrast surfaces with a single accent for the current item.
 	Minimal,
@@ -23,23 +27,30 @@ pub(crate) enum Look {
 impl Look {
 	/// Base text size for tabs, overlays and the status bar.
 	pub(crate) fn toolbar_px(self, scale: usize) -> f32 {
-		let points = if self == Self::Minimal { 16.2 } else { 18.0 };
+		let points = if self.quiet() { 16.2 } else { 18.0 };
 		points * scale as f32
 	}
 
-	/// The look saved as `name`, ignoring case and spaces.
+	/// Whether the look says less with more room: icons for signs, hints on
+	/// keycaps, short lists and no text that only repeats the ordinary.
+	pub(crate) const fn quiet(self) -> bool {
+		matches!(self, Self::Harpia | Self::Minimal)
+	}
+
+	/// The look saved as `name`, ignoring case and spaces. `flat` and
+	/// `bevel`, which are no longer offered, open in Harpia.
 	pub(crate) fn named(name: &str) -> Option<Self> {
 		match name.trim().to_ascii_lowercase().as_str() {
-			"flat" => Some(Self::Flat),
-			"bevel" => Some(Self::Bevel),
+			"harpia" | "flat" | "bevel" => Some(Self::Harpia),
 			"minimal" => Some(Self::Minimal),
 			_ => None,
 		}
 	}
 
-	/// The name [`Self::named`] reads back.
+	/// The name the look is saved under.
 	pub(crate) const fn name(self) -> &'static str {
 		match self {
+			Self::Harpia => "harpia",
 			Self::Flat => "flat",
 			Self::Bevel => "bevel",
 			Self::Minimal => "minimal",

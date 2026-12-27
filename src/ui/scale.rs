@@ -70,6 +70,23 @@ pub(crate) fn chrome(factor: f64, macos: bool) -> Chrome {
 	}
 }
 
+/// How much taller, in points, the tab strip is with a second line.
+const SECOND_LINE: usize = 12;
+
+impl Chrome {
+	/// Makes room for a second line in the tabs of a strip along the top,
+	/// when the window shows command blocks.
+	pub(crate) fn fit_tabs(&mut self, prefs: &crate::config::Preferences, scale: usize) {
+		if !prefs.blocks || !prefs.show_tabs || prefs.vertical_tabs {
+			return;
+		}
+		self.tab_height += SECOND_LINE * scale;
+		if self.titlebar_height > 0 {
+			self.titlebar_height += SECOND_LINE * scale;
+		}
+	}
+}
+
 /// The size in pixels a window `size` pixels large at factor `from` takes
 /// at factor `to`: the same size in logical pixels, as the windowing
 /// system resizes it. Unchanged when either factor is not usable.

@@ -3,11 +3,12 @@ use super::{
 	settings_fonts::{FEATURE_CHOICES, FontPicker, selected_weight, weight_choices},
 	settings_hit::{SettingsPage, SettingsTarget, font_list_rows},
 	settings_nav::NAV_WIDTH,
-	settings_shape::{Shape, scrolled, shape},
+	settings_shape::{Shape, clamp_scroll, scrolled, shape},
+	settings_theme::{ThemeMaker, chosen},
 	settings_view::*,
 	*,
 };
-use crate::input::shortcuts::{ShortcutAction, Shortcuts};
+use crate::input::shortcuts::{MARK, ShortcutAction, Shortcuts};
 use crate::ui::{bevel::Look, frame::WindowFrame};
 use crate::{
 	render::backend,
@@ -23,6 +24,8 @@ use winit::{dpi::LogicalSize, event::MouseScrollDelta};
 pub(crate) struct SettingsEditor {
 	pub(crate) theme: ThemeKind,
 	pub(crate) palette_overrides: [Option<u32>; 8],
+	/// The user's own theme, on the Theme page.
+	pub(crate) maker: ThemeMaker,
 	pub(crate) preferences: Preferences,
 	/// The chrome style picked here since the last save, if any.
 	pub(crate) picked_style: Option<Look>,
@@ -50,8 +53,8 @@ pub(super) fn palette_overrides(text: &str) -> [Option<u32>; 8] {
 }
 
 impl SettingsEditor {
-	/// Applies the choice of a segmented control: the tab position or the
-	/// chrome style. Other targets are handled by the window.
+	/// Applies the choice of a segmented control: the tab position, the
+	/// chrome style or its finish, and the blocks switch. Other targets are handled by the window.
 	pub(super) fn choose(&mut self, target: SettingsTarget) {
 		match target {
 			SettingsTarget::SetVerticalTabs(side) => self.preferences.vertical_tabs = side,
@@ -59,6 +62,8 @@ impl SettingsEditor {
 				self.preferences.chrome_style = look;
 				self.picked_style = Some(look);
 			}
+			SettingsTarget::SetFinish(finish) => self.preferences.finish = finish,
+			SettingsTarget::ToggleBlocks => self.preferences.blocks = !self.preferences.blocks,
 			_ => {}
 		}
 	}
@@ -66,13 +71,10 @@ impl SettingsEditor {
 	pub(super) fn load() -> Self {
 		let text = std::fs::read_to_string(config_path()).unwrap_or_default();
 		let value = |key| config::value(&text, key);
+		let theme = chosen(&text);
 		Self {
-			theme: Theme::from_config(
-				&text,
-				crate::variables::text("ARARA_THEME").as_deref(),
-				None,
-			)
-			.kind,
+			theme: theme.kind,
+			maker: ThemeMaker::load(&text, &theme),
 			palette_overrides: palette_overrides(&text),
 			preferences: Preferences::parse(&text),
 			picked_style: None,
@@ -174,6 +176,14 @@ impl App {
 				(MIN_SIZE.0 + NAV_WIDTH) as f64,
 				MIN_SIZE.1 as f64,
 			));
+		// The title bar shows only its buttons, over the sidebar.
+		#[cfg(target_os = "macos")]
+		let attributes = {
+			use winit::platform::macos::WindowAttributesExtMacOS as _;
+			(attributes.with_titlebar_transparent(true))
+				.with_title_hidden(true)
+				.with_fullsize_content_view(true)
+		};
 		// pr-check: window glue: on a phone Settings covers the screen and lays out round its insets
 		#[cfg(target_os = "ios")]
 		let attributes =
@@ -260,6 +270,8 @@ impl SettingsEditor {
 			),
 			("show_bottom_bar", preferences.show_bottom_bar.to_string()),
 			("padding", preferences.padding.to_string()),
+			("blocks", preferences.blocks.to_string()),
+			("finish", format!("\"{}\"", preferences.finish.name())),
 			("wallpaper", wallpaper_path),
 			("wallpaper_strength", editor.wallpaper_strength.to_string()),
 			("font_family", quote_config_string(&editor.fonts.chosen)),
@@ -273,6 +285,12 @@ impl SettingsEditor {
 		// window does not offer.
 		if let Some(look) = editor.picked_style {
 			values.push(("chrome_style", format!("\"{}\"", look.name())));
+		}
+		if editor.maker.own {
+			values.extend(editor.maker.colors.values());
+		}
+		if cfg!(target_os = "macos") {
+			values.push((MARK.0, MARK.1.to_owned()));
 		}
 		for action in ShortcutAction::ALL {
 			values.push((
@@ -315,6 +333,8 @@ impl App {
 		self.apply_decorations();
 		self.theme = Theme::load();
 		self.shortcuts = Shortcuts::load();
+		#[cfg(target_os = "macos")]
+		let summon_problem = self.register_summon();
 		self.wallpaper_strength = self.settings_editor.wallpaper_strength;
 		self.wallpaper = None;
 		let mut status = "Saved. Settings applied.".to_owned();
@@ -323,6 +343,10 @@ impl App {
 				Ok(wallpaper) => self.wallpaper = Some(wallpaper),
 				Err(error) => status = format!("Wallpaper could not be loaded: {error}"),
 			}
+		}
+		#[cfg(target_os = "macos")]
+		if let Some(problem) = summon_problem {
+			status = format!("Saved, but {problem}");
 		}
 		if let Some(window) = self.window.clone() {
 			self.apply_window_effects(&window, preferences);
@@ -348,7 +372,13 @@ impl App {
 		self.ensure_active_tab_visible();
 		let page = self.settings_editor.page;
 		let fonts = std::mem::take(&mut self.settings_editor.fonts);
+		let (slot, base) = (
+			self.settings_editor.maker.slot,
+			self.settings_editor.maker.base,
+		);
 		self.settings_editor = SettingsEditor::load();
+		self.settings_editor.maker.select(slot);
+		self.settings_editor.maker.base = base;
 		self.settings_editor.page = page;
 		self.settings_editor.fonts = fonts;
 		self.settings_editor.status = status;
@@ -368,8 +398,17 @@ impl App {
 			}
 			WindowEvent::CursorMoved { position, .. } => {
 				self.settings_cursor_pos = (position.x, position.y);
+				let (at, places) = self.theme_pointer();
+				if self.settings_editor.maker.drag(at, &places) {
+					self.settings_editor.recolored();
+				}
 				self.redraw_settings();
 			}
+			WindowEvent::MouseInput {
+				state: ElementState::Released,
+				button: MouseButton::Left,
+				..
+			} => self.settings_editor.maker.held = None,
 			WindowEvent::MouseInput {
 				state: ElementState::Pressed,
 				button: MouseButton::Left,
@@ -385,6 +424,7 @@ impl App {
 					Some(Action::Click(x, y)) => {
 						self.settings_cursor_pos = (x, y);
 						self.settings_click();
+						self.settings_editor.maker.held = None;
 					}
 					// A finger moving up shows more of the page below.
 					Some(Action::Scroll(pixels)) => self.scroll_settings(-pixels),
@@ -433,6 +473,19 @@ impl App {
 		}
 	}
 
+	/// Where the pointer is on the open page, scrolled as it is, and where
+	/// the Theme page's parts are on it.
+	fn theme_pointer(&self) -> ((f64, f64), crate::ui::theme_page::Places) {
+		let scale = self.settings_scale();
+		let size = (self.settings_width as usize, self.settings_height as usize);
+		let shape = self.settings_shape();
+		let (x, y, width, height) = shape.page(size, scale);
+		let scroll = clamp_scroll(self.settings_scroll, height, shape.extent(height, scale));
+		let (px, py) = self.settings_cursor_pos;
+		let at = (px - x as f64, py - y as f64 + scroll as f64);
+		(at, crate::ui::theme_page::places(width, scale))
+	}
+
 	/// How the Settings window is shared between its list and its page,
 	/// clear of what the system keeps of the screen.
 	pub(super) fn settings_shape(&self) -> Shape {
@@ -475,6 +528,13 @@ impl App {
 			// Another page starts at its top.
 			(self.settings_focus, self.settings_scroll) = (None, 0);
 		}
+		// pr-check: window glue: the system moves the window by its empty top
+		if super::settings_nav::drags(target, point.1, scale)
+			&& let Some(window) = &self.settings_window
+		{
+			drop(window.drag_window());
+		}
+		// pr-check: end window glue
 		// pr-check: window glue: puts the report on the real clipboard
 		if target == Some(SettingsTarget::CopyReport) {
 			let written = clipboard_write(&report(&self.diagnostics()));
@@ -482,9 +542,15 @@ impl App {
 			return self.redraw_settings();
 		}
 		// pr-check: end window glue
+		let (at, places) = self.theme_pointer();
 		let editor = &mut self.settings_editor;
 		match target {
 			Some(SettingsTarget::Open(page)) => editor.open(page),
+			Some(SettingsTarget::Color(part)) => {
+				if editor.maker.press(part, at, &places) {
+					editor.recolored();
+				}
+			}
 			Some(SettingsTarget::FontRow(row)) => {
 				if let Some(entry) = editor.fonts.entry_at(row) {
 					editor.fonts.select(entry);
@@ -518,7 +584,12 @@ impl App {
 			}
 			Some(SettingsTarget::SetShortcut(action)) => {
 				editor.recording_shortcut = Some(action);
-				editor.status = format!("Press a key chord for {}. Esc cancels.", action.label());
+				editor.status = match action {
+					ShortcutAction::Summon => {
+						"Press a key chord for summoning. Backspace clears it, Esc cancels.".into()
+					}
+					_ => format!("Press a key chord for {}. Esc cancels.", action.label()),
+				};
 			}
 			Some(SettingsTarget::Save) => return self.save_settings_config(),
 			Some(SettingsTarget::Done) => return self.close_settings_window(),
@@ -534,9 +605,12 @@ impl App {
 			Some(SettingsTarget::ToggleTabs) => {
 				editor.preferences.show_tabs = !editor.preferences.show_tabs
 			}
-			Some(target @ (SettingsTarget::SetVerticalTabs(_) | SettingsTarget::SetChromeStyle(_))) => {
-				editor.choose(target)
-			}
+			Some(
+				target @ (SettingsTarget::SetVerticalTabs(_)
+				| SettingsTarget::SetChromeStyle(_)
+				| SettingsTarget::SetFinish(_)
+				| SettingsTarget::ToggleBlocks),
+			) => editor.choose(target),
 			Some(SettingsTarget::ToggleCompactTabs) => {
 				editor.preferences.compact_tabs = !editor.preferences.compact_tabs
 			}

@@ -86,6 +86,7 @@ fn tab(x: usize, width: usize, fill: Option<u32>, shape: TabShape) -> HeaderTab<
 		badge: None,
 		shape,
 		panes: None,
+		place: None,
 		progress: None,
 		close: None,
 		active: false,

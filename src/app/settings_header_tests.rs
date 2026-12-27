@@ -8,6 +8,10 @@ fn editor() -> SettingsEditor {
 	SettingsEditor {
 		theme: ThemeKind::MacOsDark,
 		palette_overrides: [None; 8],
+		maker: crate::app::settings_theme::ThemeMaker::load(
+			"",
+			&crate::theme::Theme::from_kind(ThemeKind::Arara),
+		),
 		preferences: Preferences::default(),
 		picked_style: None,
 		wallpaper_path: None,

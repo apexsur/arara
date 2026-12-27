@@ -183,8 +183,8 @@ fn pane_dividers_take_the_hairline_alone() {
 			theme.kind
 		);
 	}
-	// Arara's caramel rim was too loud between panes.
-	let arara = Theme::from_kind(ThemeKind::Arara);
-	assert_ne!(hairline(&arara), arara.border);
-	assert!(ratio(hairline(&arara), arara.bg) < ratio(arara.border, arara.bg));
+	// Cocoa's caramel rim is too loud between panes.
+	let cocoa = Theme::from_kind(ThemeKind::Cocoa);
+	assert_ne!(hairline(&cocoa), cocoa.border);
+	assert!(ratio(hairline(&cocoa), cocoa.bg) < ratio(cocoa.border, cocoa.bg));
 }

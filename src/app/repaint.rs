@@ -55,6 +55,7 @@ impl App {
 		self.restore_background_from(p, grid_bottom, below - grid_bottom, sidebar);
 		bands.extend([(area.y, top), (grid_bottom, below)]);
 		self.draw_terminal(p, scale, Some(&damage.rows));
+		self.draw_blocks(p, self.ui_font(scale), Some(&damage.rows));
 		merge_bands(&mut bands);
 		bands
 	}

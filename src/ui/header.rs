@@ -33,6 +33,21 @@ pub(crate) struct TabInfo {
 	pub progress: Option<Progress>,
 	/// How many panes the tab holds.
 	pub panes: usize,
+	/// Where its shell is, shown under the title.
+	pub place: Option<String>,
+}
+
+impl TabInfo {
+	/// Adds where the tab's shell is and how its last command went, unless
+	/// the tab has something more pressing to say.
+	pub(crate) fn add_shell(
+		&mut self,
+		shell: &crate::shell_integration::ShellIntegration,
+		(cwd, home): (&std::path::Path, Option<&std::path::Path>),
+	) {
+		self.place = Some(super::status_bar::place_label(cwd, home));
+		self.marker = self.marker.or(super::tabs::shell_marker(shell));
+	}
 }
 
 pub(crate) struct HeaderInput<'a> {
@@ -264,6 +279,7 @@ pub(crate) fn header_tab<'a>(
 			status: tab.style.status.as_deref(),
 			colors: (title, tab.style.status_color.unwrap_or(dim)),
 		},
+		place: tab.place.as_deref(),
 		fill,
 		badge,
 		panes: (tab.panes > 1).then_some(if active { accent } else { dim }),
@@ -278,3 +294,7 @@ pub(crate) fn header_tab<'a>(
 pub(crate) fn contains((left, top, width, height): Rect, (x, y): (f64, f64)) -> bool {
 	x >= left as f64 && x < (left + width) as f64 && y >= top as f64 && y < (top + height) as f64
 }
+
+#[cfg(test)]
+#[path = "header_place_tests.rs"]
+mod place_tests;

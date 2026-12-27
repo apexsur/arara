@@ -27,7 +27,9 @@ pub(crate) mod quads;
 #[cfg(test)]
 mod quads_bevel_tests;
 #[cfg(test)]
-mod quads_chrome_tests;
+pub(crate) mod quads_chrome_tests;
+#[cfg(test)]
+mod quads_harpia_tests;
 #[cfg(test)]
 mod quads_icon_tests;
 #[cfg(test)]

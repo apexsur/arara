@@ -10,6 +10,7 @@ use super::{
 	sidebar::draw_sidebar,
 	status_bar::draw_status_bar,
 };
+use crate::ui::harpia::Finish;
 use crate::{
 	shell_integration::ShellIntegration,
 	term::status::{Progress, ProgressState},
@@ -51,6 +52,16 @@ fn tabs() -> Vec<TabInfo> {
 /// with the active tab tinted or not and a tab hovered, the sidebar as
 /// rows and as a rail, the status bar, and the palette and search box.
 pub(crate) fn chrome_scenes(theme: &Theme, scale: usize, look: Look) -> Vec<(String, Scene, Rect)> {
+	finished_scenes(theme, scale, look, Finish::Steel)
+}
+
+/// `chrome_scenes` with Harpia's surfaces in `finish`.
+pub(super) fn finished_scenes(
+	theme: &Theme,
+	scale: usize,
+	look: Look,
+	finish: Finish,
+) -> Vec<(String, Scene, Rect)> {
 	let (width, height) = (960 * scale, 360 * scale);
 	let tabs = tabs();
 	let mut scenes = Vec::new();
@@ -77,11 +88,11 @@ pub(crate) fn chrome_scenes(theme: &Theme, scale: usize, look: Look) -> Vec<(Str
 			px: 13.0 * scale as f32,
 			theme,
 		});
-		model.colors.look = look;
+		model.colors.wear(look);
 		model.buttons[0].hovered = true;
 		model.buttons[1].hovered = true;
 		model.buttons[1].pressed = true;
-		let mut scene = Scene::new(width, height);
+		let mut scene = Scene::new(width, height).finished(finish);
 		draw_header(&mut scene, &mut fonts(), &model);
 		scenes.push((
 			format!("header, tab {active} active"),
@@ -117,8 +128,8 @@ pub(crate) fn chrome_scenes(theme: &Theme, scale: usize, look: Look) -> Vec<(Str
 			px: 12.0 * scale as f32,
 			theme,
 		});
-		model.style.colors.look = look;
-		let mut scene = Scene::new(width, height);
+		model.style.colors.wear(look);
+		let mut scene = Scene::new(width, height).finished(finish);
 		draw_sidebar(&mut scene, &mut fonts(), &model);
 		scenes.push((format!("sidebar, rail {rail}"), scene, model.area));
 	}
@@ -129,6 +140,7 @@ pub(crate) fn chrome_scenes(theme: &Theme, scale: usize, look: Look) -> Vec<(Str
 		host: None,
 		place: Some("root@box"),
 		cwd: "arara",
+		program: "/bin/zsh",
 		shell: &shell,
 		size: (80, 24),
 		theme: theme.kind.name(),
@@ -137,7 +149,7 @@ pub(crate) fn chrome_scenes(theme: &Theme, scale: usize, look: Look) -> Vec<(Str
 	};
 	let rect = (0, height - 26 * scale, width, 26 * scale);
 	let bar = status_bar(&input, rect, (scale, 12.0 * scale as f32), theme);
-	let mut scene = Scene::new(width, height);
+	let mut scene = Scene::new(width, height).finished(finish);
 	draw_status_bar(&mut scene, &mut fonts(), &bar);
 	scenes.push(("status bar".to_owned(), scene, rect));
 	let place = Place {
@@ -152,8 +164,8 @@ pub(crate) fn chrome_scenes(theme: &Theme, scale: usize, look: Look) -> Vec<(Str
 		("palette", command_palette(place, ("", false), px, theme)),
 		("search box", search),
 	] {
-		model.style.colors.look = look;
-		let mut scene = Scene::new(width, height);
+		model.style.colors.wear(look);
+		let mut scene = Scene::new(width, height).finished(finish);
 		draw_popover(&mut scene, &mut fonts(), &model);
 		scenes.push((what.to_owned(), scene, model.rect));
 	}

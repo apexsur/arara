@@ -1,6 +1,7 @@
 //! The status bar: flat, in the header's colors, with text at both ends.
 use super::{
 	glyphs::FontSet,
+	harpia::{self, Facing},
 	header::{Edge, Rect, Style, draw_bar},
 	optical::label_top,
 	scene::Scene,
@@ -24,7 +25,9 @@ pub(crate) struct StatusBar {
 pub(crate) fn draw_status_bar(p: &mut Scene, fonts: &mut FontSet, bar: &StatusBar) {
 	let (x, y, width, height) = bar.rect;
 	let (scale, px, colors) = (bar.style.scale, bar.style.px, bar.style.colors);
-	if colors.look == Look::Bevel {
+	if colors.look == Look::Harpia {
+		harpia::bar(p, bar.rect, colors.bar, scale, Facing::Above);
+	} else if colors.look == Look::Bevel {
 		draw_bar(p, bar.rect, scale, colors.bar, Edge::Above);
 	} else if colors.look == Look::Minimal {
 		p.rect(x, y, width, height, colors.raised);

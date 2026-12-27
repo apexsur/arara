@@ -69,19 +69,20 @@ fn the_pane_rows_clear_the_save_button_in_the_smallest_window() {
 
 #[test]
 fn the_pages_keep_their_own_shortcuts() {
-	for (&(tab, top), &(pane, _)) in SHORTCUT_ROWS.iter().zip(&PANE_ROWS) {
-		let on = |page| target(page, (600, top + 1), SIZE, 1);
-		assert_eq!(
-			on(SettingsPage::Shortcuts),
-			Some(SettingsTarget::SetShortcut(tab))
-		);
-		assert_eq!(
-			on(SettingsPage::Panes),
-			Some(SettingsTarget::SetShortcut(pane))
-		);
+	for (rows, page) in [
+		(&SHORTCUT_ROWS[..], SettingsPage::Shortcuts),
+		(&PANE_ROWS[..], SettingsPage::Panes),
+	] {
+		for &(action, top) in rows {
+			let hit = target(page, (600, top + 1), SIZE, 1);
+			assert_eq!(hit, Some(SettingsTarget::SetShortcut(action)), "{page:?}");
+		}
 	}
-	// The Shortcuts page's last two rows have no pane row beside them.
-	for &(_, top) in &SHORTCUT_ROWS[PANE_ROWS.len()..] {
+	// The Shortcuts page's last rows have no pane row beside them.
+	let end = PANE_ROWS[PANE_ROWS.len() - 1].1 + ROW_HEIGHT;
+	let below = SHORTCUT_ROWS.iter().filter(|row| row.1 >= end);
+	assert!(below.clone().count() >= 2);
+	for &(_, top) in below {
 		assert_eq!(target(SettingsPage::Panes, (600, top + 1), SIZE, 1), None);
 	}
 	assert!(

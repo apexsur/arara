@@ -124,13 +124,13 @@ fn a_window_shorter_than_its_insets_leaves_the_page_no_room() {
 		sides: (0, 0),
 	};
 	let (_, y, _, h) = shape.page((400, 500), 1);
-	assert_eq!((y, h), (424, 0));
+	assert_eq!((y, h), (300 + HEAD, 0));
 	let (_, y, _, h) = shape.page((400, 100), 1);
 	assert_eq!((y, h), (100, 0), "clamped to the window");
 }
 
 #[test]
-fn the_list_on_top_is_two_rows_of_four_inside_the_head() {
+fn the_list_on_top_is_three_rows_of_three_inside_the_head() {
 	let rects: Vec<_> = (0..ITEMS.len())
 		.map(|index| TOP.item(index, PHONE.0, PHONE_SCALE))
 		.collect();
@@ -146,10 +146,11 @@ fn the_list_on_top_is_two_rows_of_four_inside_the_head() {
 		assert!(h / PHONE_SCALE >= 32, "{index} tall enough to tap: {h}");
 	}
 	let rows: Vec<_> = rects.iter().map(|rect| rect.1).collect();
-	assert_eq!(rows[..4], [rows[0]; 4]);
-	assert_eq!(rows[4..], [rows[4]; 4]);
-	assert!(rows[4] > rows[0]);
-	for row in rects.chunks(4) {
+	for row in rows.chunks(3) {
+		assert_eq!(row, [row[0]; 3]);
+	}
+	assert!(rows[0] < rows[3] && rows[3] < rows[6]);
+	for row in rects.chunks(3) {
 		for pair in row.windows(2) {
 			assert!(pair[0].0 + pair[0].2 < pair[1].0, "a gap between {pair:?}");
 		}

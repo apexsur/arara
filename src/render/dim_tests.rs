@@ -11,7 +11,7 @@ use super::{
 use crate::graphics::Rect;
 
 /// The terminal's own default background, which a view treats as bare.
-const BG: u32 = crate::theme::DEFAULT_BG;
+const BG: u32 = crate::theme_arara::HARPIA.bg;
 const RED: u32 = 0xc8_0000;
 const BLUE: u32 = 0x00_00c8;
 /// Marker the whole surface starts with, so untouched pixels show.

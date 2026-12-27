@@ -52,6 +52,7 @@ fn info(title: &str) -> TabInfo {
 		marker: None,
 		progress: None,
 		panes: 1,
+		place: None,
 	}
 }
 

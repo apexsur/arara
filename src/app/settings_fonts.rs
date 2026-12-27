@@ -30,6 +30,8 @@ pub(super) const WEIGHT_LABEL_TOP: usize = 498;
 pub(super) const WEIGHT_TOP: usize = 514;
 pub(super) const WEIGHT_HEIGHT: usize = 28;
 pub(super) const WEIGHT_SLOTS: usize = 9;
+/// The least room, in logical pixels, the preview is worth showing in.
+const MIN_BESIDE: usize = 160;
 
 /// The switches to draw for `available`, as `(static choice index, tag)`.
 pub(crate) fn feature_choices(available: &[[u8; 4]]) -> Vec<(usize, [u8; 4])> {
@@ -42,6 +44,12 @@ pub(crate) fn feature_choices(available: &[[u8; 4]]) -> Vec<(usize, [u8; 4])> {
 		.collect()
 }
 
+/// Whether a page `width` physical pixels wide has room beside its list for
+/// the preview and the switches under it.
+pub(crate) fn beside(width: usize, scale: usize) -> bool {
+	width >= (crate::app::settings_font_preview::LEFT + 24 + MIN_BESIDE) * scale
+}
+
 /// The rectangle of the `position`th drawn feature switch, in a page
 /// `width` physical pixels wide.
 pub(crate) fn feature_rect(
@@ -49,7 +57,7 @@ pub(crate) fn feature_rect(
 	width: usize,
 	scale: usize,
 ) -> Option<(usize, usize, usize, usize)> {
-	if position >= FEATURE_COLUMNS * 6 {
+	if position >= FEATURE_COLUMNS * 6 || !beside(width, scale) {
 		return None;
 	}
 	let x = crate::app::settings_font_preview::LEFT * scale;
@@ -78,7 +86,7 @@ pub(crate) fn weight_rect(
 	width: usize,
 	scale: usize,
 ) -> Option<(usize, usize, usize, usize)> {
-	if position >= WEIGHT_SLOTS {
+	if position >= WEIGHT_SLOTS || !beside(width, scale) {
 		return None;
 	}
 	let left = crate::app::settings_font_preview::LEFT * scale;
@@ -119,7 +127,7 @@ pub(crate) fn feature_at((x, y): (usize, usize), width: usize, scale: usize) -> 
 	let top = FEATURE_TOP * scale;
 	let room = width.saturating_sub((crate::app::settings_font_preview::LEFT + 24) * scale);
 	let column_width = (room / FEATURE_COLUMNS).max(1);
-	if x < left || y < top {
+	if x < left || y < top || !beside(width, scale) {
 		return None;
 	}
 	let column = (x - left) / column_width;
@@ -404,10 +412,17 @@ mod layout_more_tests {
 
 	#[test]
 	fn a_narrow_page_has_no_negative_feature_rectangles() {
-		for width in [0, 100, 300, 340, 364, 400] {
+		for (width, shown) in [
+			(0, false),
+			(400, false),
+			(523, false),
+			(524, true),
+			(600, true),
+		] {
 			for position in 0..12 {
-				let rect = feature_rect(position, width, 1).unwrap();
-				assert!(rect.2 < width + 1, "{width} {position} {rect:?}");
+				let rect = feature_rect(position, width, 1);
+				assert_eq!(rect.is_some(), shown, "{width}");
+				assert!(rect.is_none_or(|(x, _, w, _)| w > 0 && x + w <= width - 24));
 			}
 		}
 	}
@@ -493,8 +508,14 @@ mod layout_last_tests {
 	fn a_page_narrower_than_the_preview_still_has_no_panics() {
 		for width in 0..=340 {
 			for position in 0..12 {
-				let rect = feature_rect(position, width, 1);
-				assert!(rect.is_some());
+				assert_eq!(feature_rect(position, width, 1), None);
+				assert_eq!(weight_rect(position, width, 1), None);
+				let rows = FEATURE_TOP..WEIGHT_TOP + 40;
+				assert!(
+					rows
+						.step_by(8)
+						.all(|y| feature_at((width, y), width, 1).is_none())
+				);
 			}
 		}
 	}

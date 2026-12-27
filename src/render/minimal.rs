@@ -14,6 +14,7 @@ pub(super) fn selection(colors: HeaderColors) -> u32 {
 	readable(wash, colors.bar, &[colors.fg], TEXT)
 }
 
+/// What marks the current item: the accent, moved until it shows there.
 pub(super) fn accent(colors: HeaderColors, surface: u32) -> u32 {
 	readable(colors.accent, colors.fg, &[surface], UI)
 }

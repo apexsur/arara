@@ -15,16 +15,22 @@ pub(super) const PAGE_HEIGHT: usize = MIN_SIZE.1;
 use crate::{
 	render::{
 		blend::blend,
+		harpia::{self, Facing},
 		painter::ButtonStyle,
 		scene::{Rect, Scene},
 	},
-	ui::{chrome_colors::ChromeColors, metrics::Corner},
+	ui::{
+		bevel::Look,
+		chrome_colors::ChromeColors,
+		harpia::{Lift, PLATE, plate},
+		metrics::Corner,
+	},
 };
 
 /// The bar with the title and Done, in logical pixels.
 pub(super) const BAR: usize = 44;
 /// Pages per row of the list across the top.
-const COLUMNS: usize = 4;
+const COLUMNS: usize = 3;
 const ROWS: usize = ITEMS.len().div_ceil(COLUMNS);
 /// An item's height, the distance from one row's top to the next's, and
 /// the room around and between items, in logical pixels.
@@ -196,8 +202,13 @@ pub(super) fn compose_top(
 ) {
 	let (s, width) = (pen.scale, p.width);
 	let bottom = shape.page((width, p.height), s).1;
-	p.rect(0, 0, width, bottom, colors.chrome);
-	p.rect(0, bottom.saturating_sub(s), width, s, colors.hairline);
+	let steel = colors.look == Look::Harpia;
+	if steel {
+		harpia::bar(p, (0, 0, width, bottom), colors.chrome, s, Facing::Below);
+	} else {
+		p.rect(0, 0, width, bottom, colors.chrome);
+		p.rect(0, bottom.saturating_sub(s), width, s, colors.hairline);
+	}
 	let under = |(x, y, w, h): Rect| {
 		cursor.0 >= x as f64
 			&& cursor.0 < (x + w) as f64
@@ -227,13 +238,20 @@ pub(super) fn compose_top(
 		p.focusable(rect);
 		let open = item == page;
 		let (x, y, w, h) = rect;
-		if open {
+		if open && steel {
+			let face = plate(colors.chrome, Lift::Rest);
+			harpia::surface(p, rect, PLATE * s, face, s);
+		} else if open {
 			p.round_rect(x, y, w, h, radius, blend(colors.chrome, fg, 36));
 		} else if under(rect) {
 			p.round_rect(x, y, w, h, radius, colors.hover);
 		}
 		let color = if open { fg } else { colors.muted };
 		let label = pen.fit(label, w.saturating_sub(8 * s), 0.72);
+		if steel {
+			pen.label(p, rect, &label, 0.72, color);
+			continue;
+		}
 		let text_x = x + w.saturating_sub(pen.width(&label, 0.72)) / 2;
 		pen.tinted(p, text_x, y / s + 8, &label, 0.72, color);
 	}
