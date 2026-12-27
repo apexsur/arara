@@ -1,5 +1,5 @@
 //! iTerm2's OSC 1337 commands; images are placed by `term::iterm_images`.
-//! Commands that need a feature poopterm lacks (profiles, the Touch Bar,
+//! Commands that need a feature arara lacks (profiles, the Touch Bar,
 //! annotations, blocks, buttons, custom sequences) or a user's confirmation
 //! (background images, opening URLs, downloads) are ignored.
 use std::sync::Arc;
@@ -139,7 +139,7 @@ impl Term {
 					bell,
 				);
 			}
-			// Uploads need a file picker, which poopterm does not have.
+			// Uploads need a file picker, which arara does not have.
 			"RequestUpload" => self.reply(b"abort\n".to_vec()),
 			_ => {}
 		}
@@ -152,7 +152,7 @@ impl Term {
 		});
 	}
 
-	/// `SetColors` for the keys poopterm has colors for.
+	/// `SetColors` for the keys arara has colors for.
 	fn set_iterm_color(&mut self, key: &str, color: u32) {
 		const NAMES: [&str; 8] = [
 			"black", "red", "green", "yellow", "blue", "magenta", "cyan", "white",

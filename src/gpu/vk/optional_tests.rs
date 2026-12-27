@@ -1,5 +1,5 @@
 //! Tests of the optional extensions: found by name among a device's,
-//! turned off by `POOPTERM_VULKAN_DISABLE`, and enabled only when found.
+//! turned off by `ARARA_VULKAN_DISABLE`, and enabled only when found.
 use super::optional::{INCREMENTAL_PRESENT, Optional};
 
 fn names(list: &[&str]) -> Vec<String> {

@@ -116,7 +116,7 @@ mod tests {
 
 	fn table() -> Table {
 		Table {
-			title: "poopterm 1.2.3 headless, 90x26".into(),
+			title: "arara 1.2.3 headless, 90x26".into(),
 			columns: vec!["parse", "+render"],
 			rows: vec![
 				Row {
@@ -173,7 +173,7 @@ mod tests {
 	fn text_aligns_columns_under_their_headings() {
 		assert_eq!(
 			table().render(Style::Text),
-			"poopterm 1.2.3 headless, 90x26\n\
+			"arara 1.2.3 headless, 90x26\n\
 			 MB/s, median (min–max)\n\
 			 workload  parse               +render\n\
 			 log       100.0 (98.0–102.0)  50.0 (49.0–51.0)\n\
@@ -186,7 +186,7 @@ mod tests {
 	fn markdown_is_a_table_with_right_aligned_numbers() {
 		assert_eq!(
 			table().render(Style::Markdown),
-			"**poopterm 1.2.3 headless, 90x26**, MB/s, median (min–max)\n\
+			"**arara 1.2.3 headless, 90x26**, MB/s, median (min–max)\n\
 			 \n\
 			 | workload | parse | +render |\n\
 			 |---|--:|--:|\n\

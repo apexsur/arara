@@ -1,13 +1,14 @@
-# Terminfo for Poopterm, the small entry that every tic compiles (macOS's
-# ncurses 6.0 refuses entries over 4096 bytes); with poopterm-extra.terminfo
+# Terminfo for Arara, the small entry that every tic compiles (macOS's
+# ncurses 6.0 refuses entries over 4096 bytes); with arara-extra.terminfo
 # appended it is the full entry, for ncurses 6.1 and later. Install with
-# poopterm --print-terminfo | tic -x - (small: --print-terminfo small).
-# Only advertises sequences poopterm implements; derived from
+# ara --print-terminfo | tic -x - (small: --print-terminfo small).
+# Only advertises sequences arara implements; derived from
 # xterm-256color minus unsupported
 # capabilities, plus truecolor, synchronized output, styled underlines,
 # focus events, title (status line) support, cursor color, overline and
-# left and right margins (tmux's Enmg, Dsmg, Clmg and Cmg).
-xterm-poopterm|poopterm|Poopterm terminal emulator,
+# left and right margins (tmux's Enmg, Dsmg, Clmg and Cmg). The entry keeps
+# the names it had before the rename, for shells and tmux servers started then.
+xterm-arara|arara|xterm-poopterm|poopterm|Arara terminal emulator,
 	am,
 	AX,
 	bce,

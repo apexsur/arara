@@ -7,7 +7,7 @@ use crate::{
 };
 
 fn terminal() -> Term {
-	Term::new(80, 24, Theme::from_kind(ThemeKind::Poop), "/".into())
+	Term::new(80, 24, Theme::from_kind(ThemeKind::Arara), "/".into())
 }
 
 fn send(term: &mut Term, bytes: &str) {
@@ -100,10 +100,10 @@ fn capabilities(term: &mut Term, names: &str) -> Vec<String> {
 #[test]
 fn capabilities_are_reported_in_hex() {
 	let mut t = terminal();
-	// TN: xterm-poopterm.
+	// TN: xterm-arara.
 	assert_eq!(
 		capabilities(&mut t, "544e"),
-		["\x1bP1+r544E=787465726D2D706F6F707465726D\x1b\\"]
+		["\x1bP1+r544E=787465726D2D6172617261\x1b\\"]
 	);
 	// kcuu1 and Co together; flags have no value.
 	assert_eq!(

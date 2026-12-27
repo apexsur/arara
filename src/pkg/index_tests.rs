@@ -11,7 +11,7 @@ fn line(name: &str, version: &str, summary: &str) -> String {
 #[test]
 fn each_line_is_a_package_sorted_by_name() {
 	let text = format!(
-		"# Poopterm packages\n\n{}{}",
+		"# Arara packages\n\n{}{}",
 		line("jot", "1.0", "Print sequential or random data"),
 		line("hexdump", "2.1-apple", "Show a file's bytes"),
 	);
@@ -100,10 +100,10 @@ fn names_are_lower_case_words_a_file_can_be_named_after() {
 
 #[test]
 fn an_archive_path_is_taken_from_the_indexs_directory() {
-	let index = "https://example.org/poopterm/arm64/index";
+	let index = "https://example.org/arara/arm64/index";
 	assert_eq!(
 		archive_url(index, "jot-1.tar.gz"),
-		"https://example.org/poopterm/arm64/jot-1.tar.gz"
+		"https://example.org/arara/arm64/jot-1.tar.gz"
 	);
 	assert_eq!(
 		archive_url(index, "https://cdn.example.org/jot.tar.gz"),

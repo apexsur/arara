@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds curl (https://curl.se, curl license, MIT-like) as a Poopterm
+# Builds curl (https://curl.se, curl license, MIT-like) as an Arara
 # command library: libcurl and the curl tool compiled together from their
 # sources with our own configuration (curl_config.h): HTTPS through Secure
 # Transport and the system's roots, and the system's zlib.

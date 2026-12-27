@@ -6,7 +6,7 @@
  * string, then the model identifier ("iPhone17,1").
  *
  * Plain C over the Objective-C runtime's functions, not Objective-C: a
- * downloaded package is loaded by Poopterm's own loader, which binds
+ * downloaded package is loaded by Arara's own loader, which binds
  * functions but does not register a library's Objective-C metadata.
  */
 #include <stdlib.h>

@@ -10,7 +10,7 @@ correct. The numbers below are minimums, not finish lines.
 
 **Text: 500 MB/s on every payload, or the machine's ceiling where that is
 lower.** 200 MB/s stays the floor everywhere. The ceiling is measured, not
-guessed: `poopterm --benchmark --stages ceiling,parse` runs, next to the
+guessed: `ara --benchmark --stages ceiling,parse` runs, next to the
 parser, the memory traffic no terminal can avoid for each workload (every
 byte read once, one 16-byte cell written per character, the used cells of
 each scrolled line copied into history; see
@@ -45,9 +45,9 @@ Emoji, Unicode, shell, source, CJK and cursor are furthest from their
 goals.
 
 End to end in a window, the kernel's cooked PTY caps text at 67–118 MB/s
-on this laptop, and Poopterm comes within 10% of that ceiling on 13 of 17
+on this laptop, and Arara comes within 10% of that ceiling on 13 of 17
 workloads; raw, the window ran at 119–478 MB/s (206 overall) at 26.11.51.
-`poopterm --benchmark --terminal` measures it; the PTY ceiling there is the
+`ara --benchmark --terminal` measures it; the PTY ceiling there is the
 kernel's, so headless `parse` against `ceiling` is where the 500 MB/s goal
 is tracked. See [`docs/performance.md`](docs/performance.md#results).
 
@@ -100,8 +100,8 @@ Every package installs through `scripts/install.sh` (desktop entry, icons,
 terminfo) and is built, installed and run in CI. Releases bump versions in
 packaging files through `scripts/release.py`, in the release commit.
 
-- **Gentoo ebuild.** `x11-terms/poopterm` in an overlay (in this repository
-  or a separate `poopterm-overlay`), built from the release tag. Cargo
+- **Gentoo ebuild.** `x11-terms/arara` in an overlay (in this repository
+  or a separate `arara-overlay`), built from the release tag. Cargo
   ebuilds list every crate in `CRATES`; generate that from `Cargo.lock`
   with our own script, have `release.py` rename the ebuild per release,
   and build and install it in a `gentoo/stage3` CI job. The nightly
@@ -140,15 +140,15 @@ packaging side of that is vgs499p's area.
 Open:
 
 - Sample-based PGO (AutoFDO) from perf profiles of real use, with nightly
-  `-Zprofile-sample-use` ([#35](https://github.com/poopware-laboratories/poopterm/issues/35)).
+  `-Zprofile-sample-use` ([#35](https://github.com/apexsur/arara/issues/35)).
 - Hot-function ordering and identical code folding at link time, which
-  also works on macOS ([#38](https://github.com/poopware-laboratories/poopterm/issues/38)).
+  also works on macOS ([#38](https://github.com/apexsur/arara/issues/38)).
 
 Done (the issues hold the numbers):
 
 - A staged PGO + BOLT pipeline (`scripts/pgo.py`) producing the binary in the
   amd64 and arm64 Debian packages and the RPM, without BOLT on arm64
-  ([#34](https://github.com/poopware-laboratories/poopterm/issues/34)). armhf
+  ([#34](https://github.com/apexsur/arara/issues/34)). armhf
   and iOS are cross-compiled, so they cannot be trained where they are built.
   Training includes a real window on a private X server
   (`scripts/window_training.py`).
@@ -172,12 +172,12 @@ redraw takes about 1 ms at 1000×600 and 2 ms at 1920×1080 (scale 2) on an
 Intel N-series; it also takes memory bandwidth from the parser during
 floods, which is why floods are capped at 30 fps. Parse throughput stays
 CPU work. Baseline before the chrome moves over, from
-`POOPTERM_FRAME_STATS`: [performance.md](docs/performance.md#gpu-baseline-2026-11-01).
+`ARARA_FRAME_STATS`: [performance.md](docs/performance.md#gpu-baseline-2026-11-01).
 Today the GPU path is slower than software (1.2 vs 1.0 ms a frame, 1.3 vs
 0.4 ms from key to frame at 1000×600), because of the full backdrop it
 uploads each frame.
 
-Tracked in [#30](https://github.com/poopware-laboratories/poopterm/issues/30), with
+Tracked in [#30](https://github.com/apexsur/arara/issues/30), with
 one issue per piece (#21–#29; the renderer boundary, #20, is done). All of it is claimed by @vx9k; ask on the
 issue before starting a piece.
 
@@ -203,7 +203,7 @@ issue before starting a piece.
   (passing the Khronos validation layer on a headless surface). The main
   window draws whole frames through it on Linux and FreeBSD (grid, chrome,
   wallpaper and images, all as quads), and so does the Settings window,
-  each falling back to software for good if its GPU fails. `POOPTERM_RENDERER` overrides the configured renderer.
+  each falling back to software for good if its GPU fails. `ARARA_RENDERER` overrides the configured renderer.
   Sixel, kitty and iTerm2 images and the wallpaper are drawn as textures,
   uploaded once and kept while their bitmap lives (256 MiB at most); one
   larger than the device makes or the budget holds is shrunk on the CPU
@@ -377,7 +377,7 @@ least as fast.
   wcwidth counts them, and the renderer draws the font's joined glyph
   across both (`render::cell_joins`). Installed fallback fonts are chosen
   by rank, never by what loaded first (#127). sbix strikes are drawn
-  ([#129](https://github.com/poopware-laboratories/poopterm/issues/129)): PNG and
+  ([#129](https://github.com/apexsur/arara/issues/129)): PNG and
   `dupe` records, the largest strike holding a PNG; Apple's compressed
   `emjc` type is skipped. COLR v0 with CPAL is drawn (`fonts::colr`), layers
   in the text color as light text. Next: COLR v1, and layers in each
@@ -412,7 +412,7 @@ gain), `image` (wallpapers and iTerm2 inline images need JPEG and WebP), and `rf
 
 ## UI overhaul
 
-Centering the chrome and dropping the "poopterm" label are done: measured
+Centering the chrome and dropping the "arara" label are done: measured
 on a 26.11 screenshot, every tab label, the + and settings icons and the
 status bar text sit on the bar's middle row, and the first tab starts at
 x = 8.

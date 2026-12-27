@@ -21,7 +21,7 @@ fn reasons() -> [(Reason, &'static str); 4] {
 	[
 		(
 			Reason::Asked,
-			"renderer = \"software\" in config.toml or POOPTERM_RENDERER",
+			"renderer = \"software\" in config.toml or ARARA_RENDERER",
 		),
 		(
 			Reason::Unsupported,
@@ -223,7 +223,7 @@ fn sample() -> Diagnostics {
 #[test]
 fn the_report_reads_as_plain_text_section_by_section() {
 	let expected = "\
-Poopterm 26.11.28 \"Lunar Moth\" diagnostics
+Arara 26.11.28 \"Lunar Moth\" diagnostics
 
 Graphics
   Grid             Hardware accelerated: Vulkan; glyph outlines drawn in shaders

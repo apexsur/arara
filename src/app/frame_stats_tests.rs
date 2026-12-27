@@ -344,7 +344,7 @@ mod recorder {
 
 	#[test]
 	fn saving_writes_the_report_and_a_newline_to_its_file() {
-		let path = std::env::temp_dir().join(format!("poopterm-recorder-{}.json", std::process::id()));
+		let path = std::env::temp_dir().join(format!("arara-recorder-{}.json", std::process::id()));
 		let mut recorder = Recorder::from_env(Some(path.clone().into_os_string())).unwrap();
 		let start = Instant::now();
 		recorder.finish(false, ms(1), start, start + ms(1));

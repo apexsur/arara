@@ -6,7 +6,7 @@
 #   cargo fuzz run tokenizer -- -max_total_time=60
 #
 [package]
-name = "poopterm-fuzz"
+name = "arara-fuzz"
 version = "0.0.0"
 publish = false
 edition = "2024"
@@ -19,7 +19,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-poopterm = { path = "..", features = ["fuzzing"] }
+arara = { path = "..", features = ["fuzzing"] }
 
 [[bin]]
 name = "tokenizer"

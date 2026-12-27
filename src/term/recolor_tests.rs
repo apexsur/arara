@@ -108,9 +108,9 @@ fn a_256_color_equal_to_one_of_the_16_is_recolored_with_it() {
 
 #[test]
 fn a_color_shared_by_the_default_and_the_palette_follows_the_default() {
-	// Poop's white is its foreground, so white text cannot be told from
+	// Arara's white is its foreground, so white text cannot be told from
 	// default text: both take the new foreground, not the new white.
-	let mut t = terminal(ThemeKind::Poop);
+	let mut t = terminal(ThemeKind::Arara);
 	send(&mut t, "D\x1b[37mW");
 	assert_eq!(fg_at(&t, 0, 0), fg_at(&t, 0, 1));
 	t.set_theme(theme(ThemeKind::MacOsDark));
@@ -234,7 +234,7 @@ fn a_theme_without_a_cursor_color_leaves_it_to_the_text() {
 
 #[test]
 fn the_themes_selection_is_drawn_and_reported_under_osc_17_and_19() {
-	let mut t = terminal(ThemeKind::Poop);
+	let mut t = terminal(ThemeKind::Arara);
 	t.set_theme(theme(ThemeKind::Nord));
 	let mut frame = Frame::default();
 	t.snapshot(&mut frame);
@@ -352,7 +352,7 @@ fn a_program_set_special_color_survives_a_switch() {
 
 #[test]
 fn a_kitty_dynamic_selection_stays_dynamic_under_a_theme_selection() {
-	let mut t = terminal(ThemeKind::Poop);
+	let mut t = terminal(ThemeKind::Arara);
 	t.set_theme(theme(ThemeKind::Nord));
 	send(&mut t, "\x1b]21;selection_background=\x07");
 	let mut frame = Frame::default();

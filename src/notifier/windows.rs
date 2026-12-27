@@ -112,7 +112,7 @@ struct State {
 /// Creates the hidden window and its icon, then pumps its messages until a
 /// `Quit` destroys it.
 fn pump(queue: mpsc::Receiver<Command>, report: Report, shell: bool) {
-	let class_name = wide("PooptermNotification");
+	let class_name = wide("AraraNotification");
 	// SAFETY: asks the module of this executable; it has one.
 	let instance = unsafe { GetModuleHandleW(ptr::null()) };
 	if instance.is_null() {
@@ -300,7 +300,7 @@ fn show_balloon(window: Handle, id: u32, notification: &Notification, icon: Hand
 	data.flags = NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_INFO;
 	data.callback = CALLBACK;
 	data.icon = icon;
-	fill(&mut data.tip, "Poopterm");
+	fill(&mut data.tip, "Arara");
 	fill(&mut data.info_title, &notification.title);
 	fill(&mut data.info, &notification.body);
 	data.info_flags = info_flags(notification);
@@ -611,7 +611,7 @@ mod tests {
 	/// The hidden window of the running notifier, once its thread has
 	/// stored the state window messages use.
 	fn hidden_window() -> Handle {
-		let class = wide("PooptermNotification");
+		let class = wide("AraraNotification");
 		for _ in 0..400 {
 			// SAFETY: looks for a child of the message-only window by class
 			// name; the name outlives the call and nothing is written.

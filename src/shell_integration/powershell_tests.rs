@@ -58,7 +58,7 @@ fn the_prompt_reports_the_directory_as_an_osc7_uri() {
 	let a = output.find("]133;A\x07").expect("an A marker");
 	let b = output.find("]133;B\x07").expect("a B marker");
 	assert!(a < b, "{output:?}");
-	let mut term = Term::new(80, 4, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(80, 4, Theme::from_kind(ThemeKind::Arara), "/".into());
 	Parser::new().advance(&mut term, output.as_bytes());
 	assert_eq!(term.cwd, root());
 }
@@ -75,17 +75,17 @@ fn a_finished_command_reports_its_exit_status() {
 
 #[test]
 fn the_uri_encoder_escapes_unreserved_bytes_only() {
-	let Some(output) = run(&format!("{HOOKS}__poopterm_url_encode 'a b/c:d\\e~f-._'")) else {
+	let Some(output) = run(&format!("{HOOKS}__arara_url_encode 'a b/c:d\\e~f-._'")) else {
 		return;
 	};
 	assert_eq!(output.trim_end(), "a%20b/c%3Ad%5Ce~f-._");
-	let Some(output) = run(&format!("{HOOKS}__poopterm_url_encode 'é'")) else {
+	let Some(output) = run(&format!("{HOOKS}__arara_url_encode 'é'")) else {
 		return;
 	};
 	assert_eq!(output.trim_end(), "%C3%A9");
 	// Control characters are escaped too, so none can end the OSC early.
 	let Some(output) = run(&format!(
-		"{HOOKS}__poopterm_url_encode ([string][char]9 + 'a' + [char]10 + [char]27)"
+		"{HOOKS}__arara_url_encode ([string][char]9 + 'a' + [char]10 + [char]27)"
 	)) else {
 		return;
 	};
@@ -95,7 +95,7 @@ fn the_uri_encoder_escapes_unreserved_bytes_only() {
 #[test]
 fn a_directory_with_spaces_is_reported_as_its_encoded_uri() {
 	let dir = std::env::temp_dir()
-		.join(format!("poopterm links test {}", std::process::id()))
+		.join(format!("arara links test {}", std::process::id()))
 		.display()
 		.to_string();
 	std::fs::create_dir_all(&dir).unwrap();
@@ -104,7 +104,7 @@ fn a_directory_with_spaces_is_reported_as_its_encoded_uri() {
 		return;
 	};
 	assert!(output.contains("%20"), "{output:?} has an encoded space");
-	let mut term = Term::new(80, 4, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(80, 4, Theme::from_kind(ThemeKind::Arara), "/".into());
 	Parser::new().advance(&mut term, output.as_bytes());
 	assert_eq!(
 		term.cwd.canonicalize().unwrap(),
@@ -126,23 +126,23 @@ fn a_non_file_provider_reports_no_directory() {
 
 #[test]
 fn the_hooks_load_once() {
-	let Some(output) = run(&format!("{HOOKS}{HOOKS}$env:__POOPTERM_INTEGRATION_LOADED")) else {
+	let Some(output) = run(&format!("{HOOKS}{HOOKS}$env:__ARARA_INTEGRATION_LOADED")) else {
 		return;
 	};
 	assert_eq!(output.trim_end(), "1");
 	// A second load returns early but leaves the first one's functions.
 	let Some(output) = run(&format!(
-		"{HOOKS}{HOOKS}(Get-Command __poopterm_url_encode).Name"
+		"{HOOKS}{HOOKS}(Get-Command __arara_url_encode).Name"
 	)) else {
 		return;
 	};
-	assert_eq!(output.trim_end(), "__poopterm_url_encode");
+	assert_eq!(output.trim_end(), "__arara_url_encode");
 }
 
 #[test]
 fn the_hooks_are_printable_as_the_shells_script() {
 	let printed = crate::shell_integration::script("powershell").unwrap();
 	assert_eq!(printed, crate::shell_integration::script("pwsh").unwrap());
-	assert!(printed.contains(">>> poopterm shell integration >>>"));
+	assert!(printed.contains(">>> arara shell integration >>>"));
 	assert_eq!(Shell::from_path("pwsh.exe"), Shell::PowerShell);
 }

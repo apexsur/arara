@@ -9,7 +9,12 @@ use crate::{
 };
 
 fn terminal(cols: usize, rows: usize) -> Term {
-	Term::new(cols, rows, Theme::from_kind(ThemeKind::Poop), "/tmp".into())
+	Term::new(
+		cols,
+		rows,
+		Theme::from_kind(ThemeKind::Arara),
+		"/tmp".into(),
+	)
 }
 
 fn feed(term: &mut Term, bytes: &[u8]) {

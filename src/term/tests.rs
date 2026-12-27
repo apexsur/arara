@@ -10,7 +10,12 @@ use crate::{
 };
 
 fn terminal(cols: usize, rows: usize) -> Term {
-	Term::new(cols, rows, Theme::from_kind(ThemeKind::Poop), "/tmp".into())
+	Term::new(
+		cols,
+		rows,
+		Theme::from_kind(ThemeKind::Arara),
+		"/tmp".into(),
+	)
 }
 /// Text of visible row `y`, accounting for scrollback viewing.
 fn view_row(term: &Term, y: usize) -> String {
@@ -696,7 +701,7 @@ fn complete_sixel_color_chart_survives_the_following_prompt() {
 
 #[test]
 fn osc_directory_and_bell_are_tracked() {
-	let mut term = Term::new(20, 2, Theme::from_kind(ThemeKind::Poop), dir("/tmp"));
+	let mut term = Term::new(20, 2, Theme::from_kind(ThemeKind::Arara), dir("/tmp"));
 	let uri = format!(
 		"\x1b]7;file://localhost{}\x07\x07",
 		uri_path("/tmp/my%20dir")
@@ -1056,7 +1061,7 @@ fn xtversion_reports_name_and_version() {
 	let reply = String::from_utf8(t.responses.pop().unwrap()).unwrap();
 	assert_eq!(
 		reply,
-		format!("\x1bP>|poopterm {}\x1b\\", env!("CARGO_PKG_VERSION"))
+		format!("\x1bP>|arara {}\x1b\\", env!("CARGO_PKG_VERSION"))
 	);
 }
 

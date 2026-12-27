@@ -10,7 +10,7 @@ use super::fetch::fetch;
 
 #[test]
 fn a_file_url_reads_the_file() {
-	let path = std::env::temp_dir().join(format!("poopterm-fetch-{}", std::process::id()));
+	let path = std::env::temp_dir().join(format!("arara-fetch-{}", std::process::id()));
 	std::fs::write(&path, b"index text").unwrap();
 	let url = format!("file://{}", path.display());
 	assert_eq!(fetch(&url, 100).unwrap(), b"index text");

@@ -257,7 +257,7 @@ mod tests {
 
 	#[test]
 	fn dark_themes_keep_the_light_selection() {
-		for kind in [ThemeKind::MacOsDark, ThemeKind::Nord, ThemeKind::Poop] {
+		for kind in [ThemeKind::MacOsDark, ThemeKind::Nord, ThemeKind::Arara] {
 			assert_eq!(
 				selection_colors(Theme::from_kind(kind).bg),
 				SELECTION_COLORS

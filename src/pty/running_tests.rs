@@ -194,7 +194,7 @@ fn our_own_process_has_a_name_and_group_ids_do_not() {
 	let ours = process::name(std::process::id() as i32);
 	if cfg!(any(target_os = "linux", target_os = "macos")) {
 		let ours = ours.expect("our own name");
-		assert!(ours.starts_with("poopterm"), "{ours}");
+		assert!(ours.starts_with("arara"), "{ours}");
 		assert!(!ours.contains('/') && !ours.ends_with('\n'), "{ours:?}");
 	}
 	assert_eq!(process::name(0), None);

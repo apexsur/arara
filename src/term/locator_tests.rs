@@ -14,7 +14,7 @@ use crate::{
 };
 
 fn terminal() -> Term {
-	Term::new(20, 10, Theme::from_kind(ThemeKind::Poop), "/".into())
+	Term::new(20, 10, Theme::from_kind(ThemeKind::Arara), "/".into())
 }
 
 /// The replies to `bytes`, as text.

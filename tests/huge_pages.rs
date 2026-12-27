@@ -1,4 +1,4 @@
-//! The built `poopterm` holds no transparent huge pages on Linux, not even
+//! The built `ara` holds no transparent huge pages on Linux, not even
 //! those its allocator would make before `main`, seen from outside while
 //! it runs.
 #![cfg(target_os = "linux")]
@@ -7,16 +7,16 @@ use std::{
 	process::{Child, Command, Stdio},
 };
 
-/// `poopterm` writing a workload's bytes into a pipe nobody reads, so it
+/// `ara` writing a workload's bytes into a pipe nobody reads, so it
 /// blocks, alive, once the pipe is full; returned once it has written.
 fn blocked_writer() -> Child {
-	let mut child = Command::new(env!("CARGO_BIN_EXE_poopterm"))
+	let mut child = Command::new(env!("CARGO_BIN_EXE_ara"))
 		.args(["--bench-corpus", "log", "--mib", "16"])
 		.env_remove("MIMALLOC_ALLOW_THP")
 		.stdout(Stdio::piped())
 		.stderr(Stdio::null())
 		.spawn()
-		.expect("poopterm runs");
+		.expect("ara runs");
 	// A first byte means `main` is running and its allocator has memory.
 	let mut first = [0u8];
 	let stdout = child.stdout.as_mut().unwrap();

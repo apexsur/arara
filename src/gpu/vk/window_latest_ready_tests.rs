@@ -118,7 +118,7 @@ fn the_fake_driver_reports_the_feature_only_with_an_extension_defining_it() {
 	for (extensions, lacked, has) in cases {
 		let mut driver = offering(extensions.clone(), vec![FIFO]);
 		driver.lacked_features = lacked;
-		let instance = install(driver).create_instance(c"poopterm").unwrap();
+		let instance = install(driver).create_instance(c"arara").unwrap();
 		let physical = instance.physical_devices().unwrap()[0];
 		let answer = instance.has_feature(physical, FIFO_LATEST_READY_FEATURE);
 		assert_eq!(answer, has, "{extensions:?}");
@@ -130,7 +130,7 @@ fn the_fake_driver_reports_the_feature_only_with_an_extension_defining_it() {
 #[test]
 fn the_fake_driver_refuses_the_feature_without_its_extension_or_support() {
 	let open = |driver: Driver, optional: Optional| {
-		let instance = Rc::new(install(driver).create_instance(c"poopterm").unwrap());
+		let instance = Rc::new(install(driver).create_instance(c"arara").unwrap());
 		let physical = instance.physical_devices().unwrap()[0];
 		Device::with_optional(instance, physical, 0, optional).err()
 	};
@@ -148,7 +148,7 @@ fn the_fake_driver_refuses_the_feature_without_its_extension_or_support() {
 	finish();
 	// The feature chained without its extension breaks a rule.
 	let instance = install(offering(vec![KHR], vec![FIFO]))
-		.create_instance(c"poopterm")
+		.create_instance(c"arara")
 		.unwrap();
 	let physical = instance.physical_devices().unwrap()[0];
 	let swapchain = [c"VK_KHR_swapchain"];

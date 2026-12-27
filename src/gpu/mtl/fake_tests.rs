@@ -30,7 +30,7 @@ pub(crate) const ENCODER: u32 = 256;
 pub(crate) const FAILS: u32 = 512;
 
 /// The fake's name.
-pub(crate) const FAKE: &str = "Poopterm Fake GPU";
+pub(crate) const FAKE: &str = "Arara Fake GPU";
 
 /// What the fake was asked to make.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -177,7 +177,7 @@ fn buffer_class() -> usize {
 	*BUFFER_CLASS.get_or_init(|| {
 		let methods: [(&CStr, *const c_void, &CStr); 1] =
 			[(c"contents", contents as *const c_void, c"^v@:")];
-		register(c"PooptermFakeBuffer", &methods).raw() as usize
+		register(c"AraraFakeBuffer", &methods).raw() as usize
 	})
 }
 
@@ -215,7 +215,7 @@ fn texture_class() -> usize {
 			replace as *const c_void,
 			c"v@:{MTLRegion={MTLOrigin=QQQ}{MTLSize=QQQ}}QQ^vQQ",
 		)];
-		register(c"PooptermFakeTexture", &methods).raw() as usize
+		register(c"AraraFakeTexture", &methods).raw() as usize
 	})
 }
 
@@ -251,7 +251,7 @@ fn library_class() -> usize {
 			new_function as *const c_void,
 			c"@@:@",
 		)];
-		register(c"PooptermFakeLibrary", &methods).raw() as usize
+		register(c"AraraFakeLibrary", &methods).raw() as usize
 	})
 }
 
@@ -354,7 +354,7 @@ pub(crate) fn fake_device(refused: u32) -> Object {
 				c"@@:@",
 			),
 		];
-		register(c"PooptermFakeDevice", &methods).raw() as usize
+		register(c"AraraFakeDevice", &methods).raw() as usize
 	});
 	REFUSED.with(|cell| cell.set(refused));
 	made();

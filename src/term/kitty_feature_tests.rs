@@ -15,7 +15,7 @@ fn feed(term: &mut Term, bytes: &[u8]) -> Vec<String> {
 }
 
 fn terminal() -> Term {
-	Term::new(10, 4, Theme::from_kind(ThemeKind::Poop), "/".into())
+	Term::new(10, 4, Theme::from_kind(ThemeKind::Arara), "/".into())
 }
 
 #[test]

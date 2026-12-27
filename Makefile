@@ -19,9 +19,9 @@ PREFIX ?= /usr/local
 DESTDIR ?=
 # MiB per benchmark workload when training.
 PGO_MIB ?= 8
-POOPTERM_PORTABLE ?= 0
+ARARA_PORTABLE ?= 0
 # install: native tunes for this CPU, portable runs on any. Empty is
-# native on macOS and portable elsewhere; POOPTERM_PORTABLE=1 beats both.
+# native on macOS and portable elsewhere; ARARA_PORTABLE=1 beats both.
 TUNE ?=
 # 1 adds the sessions saved by pgo-use to install's own training.
 SESSIONS ?= 0
@@ -30,11 +30,11 @@ all:
 	sh scripts/build.sh --release --locked
 
 run: all
-	./target/release/poopterm
+	./target/release/ara
 
 install:
-	PREFIX=$(PREFIX) POOPTERM_PORTABLE=$(POOPTERM_PORTABLE) TUNE=$(TUNE) DESTDIR=$(DESTDIR) sh scripts/pgo.sh install-check
-	POOPTERM_PORTABLE=$(POOPTERM_PORTABLE) TUNE=$(TUNE) SESSIONS=$(SESSIONS) DESTDIR=$(DESTDIR) sh scripts/pgo.sh dist $(PGO_MIB)
+	PREFIX=$(PREFIX) ARARA_PORTABLE=$(ARARA_PORTABLE) TUNE=$(TUNE) DESTDIR=$(DESTDIR) sh scripts/pgo.sh install-check
+	ARARA_PORTABLE=$(ARARA_PORTABLE) TUNE=$(TUNE) SESSIONS=$(SESSIONS) DESTDIR=$(DESTDIR) sh scripts/pgo.sh dist $(PGO_MIB)
 	PREFIX=$(PREFIX) DESTDIR=$(DESTDIR) sh scripts/pgo.sh install
 
 pgo-install: install

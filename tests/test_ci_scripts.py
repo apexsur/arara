@@ -17,7 +17,7 @@ name = "libc"
 version = "0.2.1"
 
 [[package]]
-name = "poopterm"
+name = "arara"
 version = "26.12.4"
 dependencies = [
  "libc",
@@ -58,7 +58,7 @@ class DepsHash(Scripts):
 
     def test_the_real_lockfiles_have_the_shape_it_expects(self):
         for name in ['Cargo.lock', 'fuzz/Cargo.lock']:
-            self.assertRegex((SOURCE / name).read_text(), r'(?m)^name = "poopterm"\nversion = "', name)
+            self.assertRegex((SOURCE / name).read_text(), r'(?m)^name = "arara"\nversion = "', name)
 
 
 class BuildChanged(Scripts):
@@ -130,16 +130,18 @@ class PruneCache(Scripts):
     def left(self):
         return sorted(str(path.relative_to(self.root)) for path in self.root.rglob('*') if path.is_file())
 
-    def test_dependencies_stay_and_poopterms_builds_go(self):
-        kept = ['target/debug/.fingerprint/libc-1/lib', 'target/debug/deps/liblibc-1.rlib',
+    def test_dependencies_stay_and_araras_builds_go(self):
+        kept = ['target/debug/.fingerprint/libc-1/lib', 'target/debug/deps/liblibc-1.rlib', 'target/debug/deps/param-1.d',
                 'target/x86_64-unknown-freebsd/debug/deps/liblibc-2.rlib']
-        self.files(*kept, 'target/debug/poopterm', 'target/debug/deps/poopterm-1', 'target/debug/build/poopterm-3/out/x',
-                   'target/debug/incremental/a/b', 'target/x86_64-unknown-freebsd/debug/deps/libpoopterm-2.rmeta')
+        self.files(*kept, 'target/debug/ara', 'target/debug/deps/arara-1', 'target/debug/build/arara-3/out/x',
+                   'target/debug/incremental/a/b', 'target/x86_64-unknown-freebsd/debug/deps/libarara-2.rmeta')
+        # The package is `arara`, and so is the library; the binary is `ara`.
+        self.files(*(f'target/debug/{name}' for name in ['ara.d', 'ara.exe', 'ara.pdb', 'deps/ara-4', 'deps/ara-4.d']))
         self.sh('prune-cache.sh')
         self.assertEqual(self.left(), kept)
 
     def test_what_later_steps_read_or_the_cache_leaves_out_is_not_touched(self):
-        kept = ['src/poopterm.rs', 'target/ios-ports-cache/poopterm-patches', 'target/pgo/poopterm']
+        kept = ['src/arara.rs', 'target/ios-ports-cache/arara-patches', 'target/pgo/ara']
         self.files(*kept)
         self.sh('prune-cache.sh')
         self.assertEqual(self.left(), kept)

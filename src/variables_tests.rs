@@ -6,9 +6,9 @@ use std::collections::BTreeMap;
 #[cfg(unix)]
 use std::ffi::OsString;
 
-/// Every variable a user can set that the app itself reads. The shell
-/// scripts read `ARARA_SSH_KEEP_TERM`; their tests cover it.
-const ALL: [&str; 11] = [
+/// Every variable a user can set. What the shell scripts do with
+/// `ARARA_SSH_KEEP_TERM` is in their tests; the app looks for the old name.
+const ALL: [&str; 12] = [
 	"ARARA_CONFIG",
 	"ARARA_THEME",
 	"ARARA_RENDERER",
@@ -20,6 +20,7 @@ const ALL: [&str; 11] = [
 	"ARARA_LOADER",
 	"ARARA_IN_PROCESS",
 	"ARARA_PKG_SOURCE",
+	"ARARA_SSH_KEEP_TERM",
 ];
 
 /// `name` looked up in an environment of `set`.
@@ -97,9 +98,9 @@ fn the_new_name_is_looked_up_first_and_the_old_one_only_without_it() {
 
 /// Runs this test binary's `child_reads_its_environment` with `set`, for the
 /// functions that read the process's own environment: setting variables here
-/// would race with other tests.
+/// would race with other tests. Gives what they read, and the warnings.
 #[cfg(unix)]
-fn child(set: &[(&str, OsString)]) -> String {
+fn child(set: &[(&str, OsString)]) -> (String, String) {
 	let output = std::process::Command::new(std::env::current_exe().unwrap())
 		.args(["--exact", "--nocapture", "--include-ignored"])
 		.arg("variables_tests::child_reads_its_environment")
@@ -112,7 +113,9 @@ fn child(set: &[(&str, OsString)]) -> String {
 	let read = stdout
 		.split_once("read<")
 		.and_then(|(_, rest)| rest.split_once('>'));
-	read.unwrap_or_else(|| panic!("{stdout}")).0.to_owned()
+	let read = read.unwrap_or_else(|| panic!("{stdout}")).0.to_owned();
+	let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
+	(read, stderr)
 }
 
 #[cfg(unix)]
@@ -125,10 +128,10 @@ fn child_reads_its_environment() {
 #[cfg(unix)]
 #[test]
 fn the_process_environment_is_read_by_either_name() {
-	assert_eq!(child(&[]), "None None");
+	assert_eq!(child(&[]).0, "None None");
 	for name in ["ARARA_THEME", "POOPTERM_THEME"] {
 		assert_eq!(
-			child(&[(name, "nord".into())]),
+			child(&[(name, "nord".into())]).0,
 			r#"Some("nord") Some("nord")"#
 		);
 	}
@@ -136,7 +139,45 @@ fn the_process_environment_is_read_by_either_name() {
 		("ARARA_THEME", "nord".into()),
 		("POOPTERM_THEME", "bark".into()),
 	];
-	assert_eq!(child(&both), r#"Some("nord") Some("nord")"#);
+	assert_eq!(child(&both).0, r#"Some("nord") Some("nord")"#);
+}
+
+/// The child reads the variable twice; an old name is worth one line.
+#[cfg(unix)]
+#[test]
+fn an_old_name_is_warned_about_once() {
+	let old = ("POOPTERM_THEME", OsString::from("nord"));
+	assert_eq!(
+		child(std::slice::from_ref(&old)).1,
+		"arara: POOPTERM_THEME is now ARARA_THEME; the old name still works\n"
+	);
+	// Emptied is set, too.
+	let emptied = ("POOPTERM_THEME", OsString::new());
+	assert_eq!(child(&[emptied]).1.lines().count(), 1);
+	// Whoever set the new name has read the news, and may share the rest of
+	// their environment with an older release.
+	assert_eq!(child(&[old, ("ARARA_THEME", "bark".into())]).1, "");
+	assert_eq!(child(&[("ARARA_THEME", "nord".into())]).1, "");
+	assert_eq!(child(&[]).1, "");
+}
+
+/// Each old name gets its own line, also when a shell's variables and not
+/// the process's are looked through.
+#[test]
+fn every_old_name_is_warned_about_by_itself() {
+	for name in ["ARARA_TEST_ONE", "ARARA_TEST_TWO"] {
+		let old = name.replace("ARARA_", "POOPTERM_");
+		for _ in 0..3 {
+			assert_eq!(found(name, &[(&old, "x")]).as_deref(), Some("x"));
+		}
+		assert_eq!(found(name, &[(name, "x")]).as_deref(), Some("x"));
+		let line = format!("{old} is now {name}; the old name still works");
+		let kept = crate::warnings::recent().0;
+		assert_eq!(kept.iter().filter(|kept| kept.text == line).count(), 1);
+	}
+	assert_eq!(found("ARARA_TEST_THREE", &[]), None);
+	let kept = crate::warnings::recent().0;
+	assert!(!kept.iter().any(|kept| kept.text.contains("TEST_THREE")));
 }
 
 /// A value that is not UTF-8 is a path's bytes to `os` and nothing to
@@ -147,7 +188,7 @@ fn a_value_that_is_not_text_is_no_text() {
 	use std::os::unix::ffi::OsStringExt;
 	let bytes = OsString::from_vec(b"\xff".to_vec());
 	let set = [("ARARA_THEME", bytes), ("POOPTERM_THEME", "bark".into())];
-	assert_eq!(child(&set), r#"Some("\xFF") None"#);
+	assert_eq!(child(&set).0, r#"Some("\xFF") None"#);
 }
 
 /// The variables named in calls to this module, and in the constants passed

@@ -1,5 +1,5 @@
 /*
- * jq's configuration for Apple systems, written for Poopterm in place of
+ * jq's configuration for Apple systems, written for Arara in place of
  * running jq's configure: what Darwin's C library and libm have. Built
  * without Oniguruma, so jq's regex functions (test, match, sub...) report
  * that they are missing.

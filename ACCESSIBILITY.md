@@ -1,6 +1,6 @@
 # Accessibility
 
-Poopterm should be usable by everyone who uses a terminal, including people
+Arara should be usable by everyone who uses a terminal, including people
 who rely on a keyboard alone, need large text or high contrast, are
 sensitive to motion, or use assistive technology. This page says what works
 today, what does not yet, and how to tell us when something gets in your way.
@@ -14,12 +14,12 @@ to fix, not a design decision.
 - **Readable text.** Text in every built-in theme should meet the
   [WCAG 2.2](https://www.w3.org/TR/WCAG22/) AA contrast ratio (4.5:1) for
   normal foreground on background, and color is never the only signal.
-- **No motion you did not ask for.** Poopterm itself never blinks or
+- **No motion you did not ask for.** Arara itself never blinks or
   animates; motion only comes from programs you run.
 - **Assistive technology.** Screen readers should be able to read the
   terminal, through our own implementation of each platform's accessibility
   interface (AT-SPI on Linux and FreeBSD, NSAccessibility on macOS), written
-  in-house like the rest of Poopterm.
+  in-house like the rest of Arara.
 
 ## What works today
 
@@ -54,14 +54,14 @@ to fix, not a design decision.
 
 | Limitation | Workaround |
 |------------|------------|
-| Screen readers cannot read the window: Poopterm exposes no accessibility tree yet. | Use a terminal or console your screen reader already supports until then; within Poopterm, output can be copied to another app with the selection and clipboard shortcuts. |
+| Screen readers cannot read the window: Arara exposes no accessibility tree yet. | Use a terminal or console your screen reader already supports until then; within Arara, output can be copied to another app with the selection and clipboard shortcuts. |
 | Input method preedit (the text you compose before committing) is not drawn in the window. | Most input methods show their candidate window; compose there. |
 | Some Settings controls (toggles, font size, scrollback, wallpaper) need a mouse. | Every one is also a `config.toml` key; edit the file and restart. |
 | `reduce_motion` is not in Settings yet and does not follow the desktop's reduced-motion preference. | Set `reduce_motion = true` in `config.toml`. |
 
 ## Supported environments
 
-Poopterm runs on Linux (Wayland and X11), macOS and FreeBSD. The
+Arara runs on Linux (Wayland and X11), macOS and FreeBSD. The
 limitations above apply to all of them; there is no platform with fuller
 support today.
 
@@ -82,7 +82,7 @@ implemented from their specifications, like our D-Bus and clipboard code.
 
 ## Reporting a problem
 
-Open an [accessibility report](https://github.com/poopware-laboratories/poopterm/issues/new?template=6-accessibility.yml).
+Open an [accessibility report](https://github.com/apexsur/arara/issues/new?template=6-accessibility.yml).
 It asks what you were trying to do, what got in the way, and which
 assistive technology you use, if any. You do not need to know the cause or
 a fix.

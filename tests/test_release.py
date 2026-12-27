@@ -5,6 +5,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -26,14 +27,14 @@ class Release(unittest.TestCase):
     def test_plan_updates_only_package_versions_and_prepends_notes(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / 'Cargo.toml').write_text('[package]\nname = "poopterm"\nversion = "26.10.0"\n[package.metadata.poopterm]\ncodename = "Giga Fly"\n[dependencies]\nfoo = "26.10.0"\n')
-            (root / 'Cargo.lock').write_text('version = 4\n\n[[package]]\nname = "foo"\nversion = "26.10.0"\n\n[[package]]\nname = "poopterm"\nversion = "26.10.0"\n')
+            (root / 'Cargo.toml').write_text('[package]\nname = "arara"\nversion = "26.10.0"\n[package.metadata.arara]\ncodename = "Giga Fly"\n[dependencies]\nfoo = "26.10.0"\n')
+            (root / 'Cargo.lock').write_text('version = 4\n\n[[package]]\nname = "foo"\nversion = "26.10.0"\n\n[[package]]\nname = "arara"\nversion = "26.10.0"\n')
             (root / 'CHANGELOG.md').write_text('# Changelog\n\n## Older\n')
             result = release.prepare(root, datetime.date(2026, 10, 18), ['feat(parser): support OSC 66'])
             self.assertEqual(result, ('26.10.1', 'Giga Fly'))
             self.assertIn('foo = "26.10.0"', (root / 'Cargo.toml').read_text())
             self.assertIn('name = "foo"\nversion = "26.10.0"', (root / 'Cargo.lock').read_text())
-            self.assertIn('name = "poopterm"\nversion = "26.10.1"', (root / 'Cargo.lock').read_text())
+            self.assertIn('name = "arara"\nversion = "26.10.1"', (root / 'Cargo.lock').read_text())
             self.assertTrue((root / 'CHANGELOG.md').read_text().startswith(
                 '# Changelog\n\n## 26.10.1 "Giga Fly" — 2026-10-18\n\n### Added\n\n- Support OSC 66 (parser).\n\n## Older\n'))
             result = release.prepare(root, datetime.date(2026, 11, 1), [])
@@ -42,9 +43,9 @@ class Release(unittest.TestCase):
 
     def write_package(self, root, version, metadata):
         (root / 'Cargo.toml').write_text(
-            f'[package]\nname = "poopterm"\nversion = "{version}"\n'
-            f'[package.metadata.poopterm]\n{metadata}[dependencies]\n')
-        (root / 'Cargo.lock').write_text(f'[[package]]\nname = "poopterm"\nversion = "{version}"\n')
+            f'[package]\nname = "arara"\nversion = "{version}"\n'
+            f'[package.metadata.arara]\n{metadata}[dependencies]\n')
+        (root / 'Cargo.lock').write_text(f'[[package]]\nname = "arara"\nversion = "{version}"\n')
         (root / 'CHANGELOG.md').write_text('# Changelog\n')
 
     def test_new_month_takes_the_chosen_codename_once_and_drops_it(self):
@@ -87,7 +88,7 @@ class Release(unittest.TestCase):
             'fix: keep images in the scrollback',
             'perf(term): freeze a frame for synchronized output',
             'docs: describe the new escape sequences',
-            'chore(release): 26.10.3 after green CI\n\nPoopterm-Release-For: abc\n',
+            'chore(release): 26.10.3 after green CI\n\nArara-Release-For: abc\n',
             'chore(homebrew): point formula at published v26.10.3',
             'build(install)!: install system-wide only\n\nBody.\n\nBREAKING CHANGE: scripts/install.sh needs\nroot.\nCo-Authored-By: Someone <a@b>\n',
             'Merge something without a type',
@@ -182,19 +183,54 @@ class Due(unittest.TestCase):
         self.assertFalse(self.due(['fix(security): x'], 'pull_request', last=None))
 
 
+class Renamed(unittest.TestCase):
+    """The first release called Arara notes its version: packages say which
+    `poopterm` they replace by it, however many releases later."""
+
+    def released(self, metadata, version='26.12.5', today=datetime.date(2026, 12, 28)):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'Cargo.toml').write_text(
+                f'[package]\nname = "arara"\nversion = "{version}"\n[package.metadata.arara]\n{metadata}\n[features]\n')
+            (root / 'Cargo.lock').write_text(f'[[package]]\nname = "arara"\nversion = "{version}"\n')
+            (root / 'CHANGELOG.md').write_text('# Changelog\n\n## Old\n')
+            release.prepare(root, today, ['fix: x'])
+            text = (root / 'Cargo.toml').read_text()
+        return text, tomllib.loads(text)
+
+    def test_the_first_release_is_noted(self):
+        text, manifest = self.released('codename = "Giga Fly"')
+        self.assertEqual(manifest['package']['metadata']['arara'],
+                         {'codename': 'Giga Fly', 'first-version': '26.12.6'})
+        self.assertIn('codename = "Giga Fly"\nfirst-version = "26.12.6"\n', text)
+        # A new month gets a new codename beside it.
+        _, manifest = self.released('codename = "Giga Fly"', today=datetime.date(2027, 1, 4))
+        self.assertEqual(manifest['package']['metadata']['arara']['first-version'], '27.1.0')
+
+    def test_later_releases_leave_it_alone(self):
+        for today in [datetime.date(2026, 12, 28), datetime.date(2027, 3, 1)]:
+            text, manifest = self.released('codename = "Giga Fly"\nfirst-version = "26.12.6"', '26.12.7', today)
+            self.assertEqual(manifest['package']['metadata']['arara']['first-version'], '26.12.6')
+            self.assertEqual(text.count('first-version'), 1)
+
+
 class State(unittest.TestCase):
     """What release.sh and release-ios.sh find on GitHub for a version."""
     VERSION = '26.12.1'
-    DEB = 'poopterm_26.12.1-1_amd64.deb'
-    RPM = 'poopterm-26.12.1-1.x86_64.rpm'
-    IPA = 'Poopterm-26.12.1.ipa'
-    ARM = 'poopterm_26.12.1-1_arm64.deb'
-    ARMHF = 'poopterm_26.12.1-1_armhf.deb'
+    ARARA = 'arara_26.12.1-1_amd64.deb'
+    # The empty package that takes `poopterm`'s users to it.
+    OLD_NAME = 'poopterm_26.12.1-1_all.deb'
+    DEB = (ARARA, OLD_NAME)
+    RPM = 'arara-26.12.1-1.x86_64.rpm'
+    IPA = 'Arara-26.12.1.ipa'
+    ARM = 'arara_26.12.1-1_arm64.deb'
+    ARMHF = 'arara_26.12.1-1_armhf.deb'
 
     def releases(self, *assets, draft=True, tag='v26.12.1'):
+        names = [name for asset in assets for name in ([asset] if isinstance(asset, str) else asset)]
         return [{'tag_name': 'v26.12.0', 'draft': False,
-                 'assets': [{'name': 'poopterm_26.12.0-1_amd64.deb'}, {'name': 'Poopterm-26.12.0.ipa'}]},
-                {'tag_name': tag, 'draft': draft, 'assets': [{'name': name} for name in assets]}]
+                 'assets': [{'name': 'arara_26.12.0-1_amd64.deb'}, {'name': 'Arara-26.12.0.ipa'}]},
+                {'tag_name': tag, 'draft': draft, 'assets': [{'name': name} for name in names]}]
 
     def state(self, releases):
         return release.release_state(releases, self.VERSION)
@@ -214,6 +250,15 @@ class State(unittest.TestCase):
         self.assertEqual(self.state(self.releases(self.DEB, self.RPM, self.IPA, self.ARM, self.ARMHF)),
                          ('draft', True, True, True, True, True))
 
+    def test_a_debian_package_without_its_transitional_one_is_missing(self):
+        # apt would leave everybody who installed `poopterm` where they are.
+        for half in [self.ARARA, self.OLD_NAME]:
+            with self.subTest(half):
+                self.assertEqual(self.state(self.releases(half, self.RPM)), ('draft', False, True, False, False, False))
+        for wrong in ['poopterm_26.12.1-1_amd64.deb', 'poopterm_26.12.10-1_all.deb', 'poopterm_26.12.0-1_all.deb']:
+            with self.subTest(wrong):
+                self.assertFalse(self.state(self.releases(self.ARARA, wrong))[1])
+
     def test_a_published_release_is_told_apart_from_a_draft(self):
         self.assertEqual(self.state(self.releases(self.DEB, self.RPM, draft=False)),
                          ('published', True, True, False, False, False))
@@ -225,12 +270,12 @@ class State(unittest.TestCase):
 
     def test_another_versions_packages_in_the_release_do_not_count(self):
         # 26.12.10 starts with 26.12.1: the separator after the version matters.
-        assets = ['poopterm_26.12.10-1_amd64.deb', 'poopterm-26.12.10-1.x86_64.rpm', 'Poopterm-26.12.10.ipa',
-                  'poopterm_26.12.10-1_arm64.deb', 'poopterm_26.12.10-1_armhf.deb']
+        assets = ['arara_26.12.10-1_amd64.deb', 'poopterm_26.12.10-1_all.deb', 'arara-26.12.10-1.x86_64.rpm', 'Arara-26.12.10.ipa',
+                  'arara_26.12.10-1_arm64.deb', 'arara_26.12.10-1_armhf.deb']
         self.assertEqual(self.state(self.releases(*assets)), ('draft', False, False, False, False, False))
 
     def test_the_app_needs_its_exact_name(self):
-        for name in ['poopterm-26.12.1.ipa', 'Poopterm-26.12.1.ipa.zip', 'Poopterm.ipa']:
+        for name in ['arara-26.12.1.ipa', 'Arara-26.12.1.ipa.zip', 'Arara.ipa']:
             with self.subTest(name=name):
                 self.assertFalse(self.state(self.releases(name))[3])
 

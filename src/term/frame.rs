@@ -311,7 +311,7 @@ mod tests {
 	};
 
 	fn term(cols: usize, rows: usize, input: &str) -> Term {
-		let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Poop), "/".into());
+		let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Arara), "/".into());
 		Parser::new().advance(&mut term, input.as_bytes());
 		term
 	}

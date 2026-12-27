@@ -24,7 +24,7 @@ use crate::{
 
 /// A terminal of the size a caller asks for, with cheap cells and history.
 fn terminal(cols: usize, rows: usize) -> Term {
-	let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Arara), "/".into());
 	(term.cell_width, term.cell_height) = (8, 16);
 	term.scrollback_limit = 64;
 	term

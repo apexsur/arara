@@ -6,14 +6,14 @@ use crate::scratch_tests::Scratch;
 use crate::user_dirs::{CACHE, STATE};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-/// Asserts what `find` names in a fresh folder: the default (`old`) with
-/// neither directory there, `old` with only it, and `new` once it exists.
+/// Asserts what `find` names in a fresh folder: `new` with neither
+/// directory there, `old` with only that one, and `new` once it exists.
 fn follows_the_rule(new: &str, old: &str, find: &dyn Fn(&Path) -> PathBuf) {
 	// Tests run at once, and several ask about the same two names.
 	static CALLS: AtomicUsize = AtomicUsize::new(0);
 	let call = CALLS.fetch_add(1, Ordering::Relaxed);
 	let base = Scratch::new("config-dirs", &call.to_string());
-	assert_eq!(find(&base), base.join(old), "neither exists");
+	assert_eq!(find(&base), base.join(new), "neither exists");
 	fs::create_dir_all(base.join(old)).unwrap();
 	assert_eq!(find(&base), base.join(old), "only the old one exists");
 	fs::create_dir_all(base.join(new)).unwrap();
@@ -95,6 +95,7 @@ fn the_ios_container_follows_the_rule() {
 fn the_ios_config_file_is_in_the_directory_chosen() {
 	let home = Scratch::new("config-dirs", "ios-file");
 	let support = home.join("Library/Application Support");
+	fs::create_dir_all(support.join("Poopterm")).unwrap();
 	assert_eq!(ios_config_path(&home), support.join("Poopterm/config.toml"));
 	fs::create_dir_all(support.join("Arara")).unwrap();
 	assert_eq!(ios_config_path(&home), support.join("Arara/config.toml"));

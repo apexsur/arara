@@ -249,7 +249,7 @@ fn dragging_further_never_moves_the_end_back() {
 
 fn term_with_history_limit(limit: usize) -> crate::term::Term {
 	use crate::theme::{Theme, ThemeKind};
-	let mut term = crate::term::Term::new(8, 2, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = crate::term::Term::new(8, 2, Theme::from_kind(ThemeKind::Arara), "/".into());
 	term.scrollback_limit = limit;
 	term
 }

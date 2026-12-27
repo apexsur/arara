@@ -392,7 +392,7 @@ fn shell_command(shell: &str, term_env: &TermEnv, cwd: &Path) -> Command {
 	}
 	command
 		.env("COLORTERM", "truecolor")
-		.env("TERM_PROGRAM", "poopterm")
+		.env("TERM_PROGRAM", "arara")
 		.env("TERM_PROGRAM_VERSION", env!("CARGO_PKG_VERSION"))
 		.cwd(cwd)
 }

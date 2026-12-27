@@ -261,7 +261,7 @@ fn rates_are_positive_for_every_kind_of_stream() {
 /// Lines and cells a real terminal keeps in history for `data`.
 fn kept_by_term(data: &[u8], cols: usize, rows: usize) -> (usize, usize) {
 	use crate::theme::{Theme, ThemeKind};
-	let mut term = crate::term::Term::new(cols, rows, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = crate::term::Term::new(cols, rows, Theme::from_kind(ThemeKind::Arara), "/".into());
 	term.scrollback_limit = 100_000;
 	crate::parser::Parser::new().advance(&mut term, data);
 	let lines = term.scrollback.len();

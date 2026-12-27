@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds git (https://git-scm.com, GPL-2.0) as a Poopterm command library:
+# Builds git (https://git-scm.com, GPL-2.0) as an Arara command library:
 # the git program with its built-in commands, from its release sources,
 # with the settings git's Makefile picks for Darwin (config.mak.uname) and
 # its generated headers made by prepare.py. Without libcurl, so it works on

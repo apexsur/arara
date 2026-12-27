@@ -44,7 +44,7 @@ fn unc_and_device_spellings_are_recognised_without_resolving_them() {
 		r"\\server\share",
 		r"\\server\share\dir\file.txt",
 		r"\\?\C:\Users",
-		r"\\.\pipe\poopterm",
+		r"\\.\pipe\arara",
 		r"\\server",
 		"//server/share",
 		"//server/share/dir",

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# Frame time and typing latency of Poopterm's renderers, in real windows.
+# Frame time and typing latency of Arara's renderers, in real windows.
 #
-# Launches poopterm (sway only: windows are floated and sized with swaymsg,
+# Launches arara (sway only: windows are floated and sized with swaymsg,
 # keys typed with wtype) with each renderer in turn, alternating, and reads
-# the samples each run writes to POOPTERM_FRAME_STATS on exit:
+# the samples each run writes to ARARA_FRAME_STATS on exit:
 #
 # * Frames: the shell paints a different full screen about 30 times a
 #   second, waiting for each to be parsed (a DA1 reply), so every frame
@@ -17,7 +17,7 @@
 # Usage:
 #
 #     python3 scripts/bench-frames.py                          # software and gpu, 3 runs
-#     python3 scripts/bench-frames.py --runs 5 --size 1600x1000 --binary /tmp/poopterm-before
+#     python3 scripts/bench-frames.py --runs 5 --size 1600x1000 --binary /tmp/arara-before
 import argparse
 import json
 import math
@@ -115,7 +115,7 @@ def run(binary, renderer, size, frames, keys, scratch, wait_ready=60, key_delay=
         path.unlink(missing_ok=True)
     shell.write_text(shell_script(sys.executable, os.path.abspath(__file__), frames, keys, ready))
     shell.chmod(0o755)
-    env = dict(os.environ, SHELL=str(shell), POOPTERM_RENDERER=renderer, POOPTERM_FRAME_STATS=str(stats))
+    env = dict(os.environ, SHELL=str(shell), ARARA_RENDERER=renderer, ARARA_FRAME_STATS=str(stats))
     proc = subprocess.Popen([binary], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         time.sleep(0.8)
@@ -180,9 +180,9 @@ def build_names(binaries):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Frame time and typing latency of Poopterm's renderers, in real windows.")
+    parser = argparse.ArgumentParser(description="Frame time and typing latency of Arara's renderers, in real windows.")
     parser.add_argument("--inside", nargs=3, metavar=("FRAMES", "KEYS", "READY"), help=argparse.SUPPRESS)
-    parser.add_argument("--binary", action="append", help="poopterm to measure (default the release build)")
+    parser.add_argument("--binary", action="append", help="arara to measure (default the release build)")
     parser.add_argument("--renderer", action="append", choices=RENDERERS, help="repeatable")
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--size", type=parse_size, default=(1000, 600), help="window size, WIDTHxHEIGHT")
@@ -193,7 +193,7 @@ def main(argv=None):
         frames, keys, ready = args.inside
         inside(int(frames), int(keys), ready)
         return 0
-    binaries = args.binary or [str(Path(__file__).resolve().parents[1] / "target/release/poopterm")]
+    binaries = args.binary or [str(Path(__file__).resolve().parents[1] / "target/release/ara")]
     renderers = args.renderer or list(RENDERERS)
     reports = {}
     with tempfile.TemporaryDirectory(prefix="bench-frames-") as scratch:

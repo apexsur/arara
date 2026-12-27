@@ -12,7 +12,7 @@ fn continued_input_start(rendered: &str) -> usize {
 	// The shell prints `primary|secondary`, without its non-printing markers.
 	let (primary, secondary) = rendered.split_once('|').unwrap();
 	let screen = format!("{primary}for x\r\n{secondary}do");
-	let mut term = Term::new(20, 3, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(20, 3, Theme::from_kind(ThemeKind::Arara), "/".into());
 	Parser::new().advance(&mut term, screen.as_bytes());
 	term.shell.input_start(1)
 }
@@ -60,8 +60,8 @@ fn zsh_marks_its_continuation_prompt() {
 	// zle-line-init sends B after either prompt; print it as zle would.
 	let script = concat!(
 		"PS1='$ '; PS2='> '; source shell-integration/zsh.zsh; ",
-		"print -Pn -- \"$PS1\"; _poopterm_line_init; print -n '|'; ",
-		"print -Pn -- \"$PS2\"; _poopterm_line_init"
+		"print -Pn -- \"$PS1\"; _arara_line_init; print -n '|'; ",
+		"print -Pn -- \"$PS2\"; _arara_line_init"
 	);
 	let Some((stdout, stderr)) = run("zsh", &["-fc"], script) else {
 		return;

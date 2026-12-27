@@ -1,6 +1,6 @@
 /*
  * curl's configuration for Apple systems (iOS, and macOS for testing),
- * written for Poopterm in place of running curl's configure: what the
+ * written for Arara in place of running curl's configure: what the
  * system has, Secure Transport for TLS and the system's zlib.
  */
 #ifndef POOPTERM_CURL_CONFIG_H

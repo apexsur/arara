@@ -7,7 +7,7 @@ plan proposed: SIMD UTF-8 validation (`vt/utf8.rs`), the generated width
 table (`src/width.rs`) and narrow multibyte runs printed sixteen bytes at a
 time (`parser/narrow.rs`). The text below is the original plan, kept for
 its reasoning; `docs/architecture.md` describes what was built.
-This document describes how Poopterm will replace the `vte` crate (currently `vte = "^0.15"`) with
+This document describes how Arara will replace the `vte` crate (currently `vte = "^0.15"`) with
 its own batch-oriented, SIMD-accelerated parser, and how to get there in
 small steps that each ship on `main`.
 
@@ -349,16 +349,16 @@ Follow `docs/performance.md`: measure before and after, report medians and
 ranges, and drop changes without a reproducible gain.
 
 - Parser only: `cargo test --release -- --ignored --nocapture parser_throughput`.
-- End to end: `poopterm --benchmark --terminal`, run in the window (DA1
+- End to end: `ara --benchmark --terminal`, run in the window (DA1
   round-trip ends each timer).
-- Producer ceiling: `poopterm --benchmark --stages pty,pty-raw`, to confirm
+- Producer ceiling: `ara --benchmark --stages pty,pty-raw`, to confirm
   the parser, not the PTY, is the limit.
 - Profiles with `perf` as described in `docs/performance.md`.
 
 Results table to fill per phase (MB/s, median of 64 MiB x 3, same host and
 window size). The "after" columns were filled once the plan was implemented,
 from the corpus workloads that replaced these payloads (named in brackets):
-"Parser after" is the headless `poopterm --benchmark` median at 26.10.93 and
+"Parser after" is the headless `ara --benchmark` median at 26.10.93 and
 "End to end after" the `bench-throughput.py` median at 26.10.137, both from
 the results table in [`performance.md`](performance.md). The payloads added
 by this plan had no "before" measurement (—).
@@ -374,7 +374,7 @@ by this plan had no "before" measurement (—).
 | OSC-heavy, titles and hyperlinks [shell] | — | 153 | — | 123 |
 
 New payloads go into the benchmark corpus (`src/bench/`), which both
-`parser_throughput` and `poopterm --benchmark` run. Image payloads measure decoded pixels
+`parser_throughput` and `ara --benchmark` run. Image payloads measure decoded pixels
 per second as well as input bytes, and must not trip the existing size
 limits. Interactive latency (small reads) is checked too, so the SIMD setup
 cost does not regress echo.

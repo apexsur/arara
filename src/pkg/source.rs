@@ -1,4 +1,4 @@
-//! Where packages come from unless the user says otherwise: Poopterm's own
+//! Where packages come from unless the user says otherwise: Arara's own
 //! repository on GitHub, where the `packages-index` branch holds one index
 //! per platform (`ios-index`, `android-aarch64-index`, ...), so the iOS and
 //! Android ports share one place to publish to. Each index names its
@@ -8,7 +8,7 @@
 
 /// The branch every platform's index is published on, as files.
 pub(crate) const REPOSITORY: &str =
-	"https://raw.githubusercontent.com/poopware-laboratories/poopterm/packages-index/";
+	"https://raw.githubusercontent.com/apexsur/arara/packages-index/";
 
 /// The platform packages are built for, as their file names start: the
 /// one this build runs on, if packages are made for it.

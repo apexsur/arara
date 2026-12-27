@@ -11,7 +11,7 @@ WORKFLOWS = {path.name: path.read_text() for path in (ROOT / '.github/workflows'
 BUILDERS = {
     **WORKFLOWS,
     'PKGBUILD': (ROOT / 'packaging/arch/PKGBUILD').read_text(),
-    'poopterm.rb': (ROOT / 'Formula/poopterm.rb').read_text(),
+    'arara.rb': (ROOT / 'Formula/arara.rb').read_text(),
 }
 
 
@@ -111,7 +111,7 @@ class Installs(unittest.TestCase):
         self.assertTrue(build.endswith('\n\tsh scripts/build.sh --release --frozen'), build)
 
     def test_the_formula_reads_the_channel_its_tag_pins(self):
-        formula = BUILDERS['poopterm.rb']
+        formula = BUILDERS['arara.rb']
         pattern = re.search(r'\.read\[/(.+)/, 1\]', formula)
         self.assertIsNotNone(pattern, 'the formula does not read rust-toolchain.toml')
         self.assertIn('(buildpath/"rust-toolchain.toml").read[', formula)
@@ -124,7 +124,7 @@ class Installs(unittest.TestCase):
         self.assertIn('system "rustup", "run", toolchain, "cargo", "build", "--release", "--locked"', formula)
 
     def test_the_formula_reads_the_channel_before_it_installs(self):
-        formula = BUILDERS['poopterm.rb']
+        formula = BUILDERS['arara.rb']
         self.assertLess(formula.index('toolchain = '), formula.index('"toolchain", "install"'))
 
 

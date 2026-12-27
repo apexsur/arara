@@ -12,7 +12,7 @@ use crate::{
 };
 
 fn terminal() -> Term {
-	Term::new(10, 3, Theme::from_kind(ThemeKind::Poop), "/start".into())
+	Term::new(10, 3, Theme::from_kind(ThemeKind::Arara), "/start".into())
 }
 
 fn send(term: &mut Term, bytes: &str) {

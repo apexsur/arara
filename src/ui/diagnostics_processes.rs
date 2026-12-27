@@ -33,7 +33,7 @@ pub(crate) enum Delegation {
 	/// Not Linux: there are no cgroups to report.
 	#[default]
 	Unsupported,
-	/// systemd delegated this tree to Poopterm, and the shells are in its
+	/// systemd delegated this tree to Arara, and the shells are in its
 	/// leaves.
 	Tree(String),
 	/// No delegated tree: each shell gets a systemd scope, or runs

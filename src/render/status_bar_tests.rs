@@ -163,7 +163,7 @@ fn both_ends_share_a_baseline_whatever_their_letters() {
 #[test]
 fn a_long_left_text_stops_short_of_the_right_one() {
 	let long = "a very long working directory name ".repeat(4);
-	let drawn = draw(&bar(&long, "80 × 24  ·  poop"));
+	let drawn = draw(&bar(&long, "80 × 24  ·  arara"));
 	let left = drawn.ink(ALL, LEFT).unwrap();
 	let right = drawn.ink(ALL, RIGHT).unwrap();
 	let gap = right.0 - (left.0 + left.2);
@@ -187,7 +187,7 @@ fn the_right_text_keeps_its_room_and_squeezes_the_left_out() {
 
 #[test]
 fn short_texts_are_drawn_whole() {
-	let whole = draw(&bar("home", "poop"));
+	let whole = draw(&bar("home", "arara"));
 	let cut = draw(&bar("home", &"x".repeat(60)));
 	let width = |drawn: &Drawn| drawn.ink(ALL, LEFT).map(|ink| ink.2);
 	assert!(
@@ -211,16 +211,16 @@ fn nothing_is_drawn_outside_the_bar() {
 
 #[test]
 fn a_bar_lower_in_the_window_moves_its_text_along() {
-	let mut low = bar("home", "poop");
+	let mut low = bar("home", "arara");
 	low.rect = (0, 50, WIDTH, 26);
-	let (high, low) = (draw(&bar("home", "poop")), draw(&low));
+	let (high, low) = (draw(&bar("home", "arara")), draw(&low));
 	let shift = |color| low.ink(ALL, color).unwrap().1 - high.ink(ALL, color).unwrap().1;
 	assert_eq!((shift(LEFT), shift(RIGHT)), (10, 10));
 }
 
 #[test]
 fn twice_the_scale_doubles_the_padding() {
-	let mut bar = bar("home", "poop");
+	let mut bar = bar("home", "arara");
 	bar.rect = (0, 14, WIDTH, 52);
 	bar.style = Style {
 		scale: 2,

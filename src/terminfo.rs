@@ -1,6 +1,6 @@
-//! Poopterm's terminfo entry and choosing `TERM` for spawned shells.
+//! Arara's terminfo entry and choosing `TERM` for spawned shells.
 //!
-//! Shells get `TERM=xterm-poopterm` only when the entry is installed in a
+//! Shells get `TERM=xterm-arara` only when the entry is installed in a
 //! system-wide directory. A copy only this user can see (`~/.terminfo`,
 //! `TERMINFO_DIRS`) is lost under `sudo`, which resets those variables, and
 //! programs such as `sudo dmesg` then print without colors. Otherwise shells
@@ -12,17 +12,17 @@ mod effect_tests;
 #[cfg(test)]
 mod size_tests;
 
-/// The entry's primary name; `poopterm` is an alias.
-pub(crate) const NAME: &str = "xterm-poopterm";
+/// The entry's primary name; `arara` is an alias.
+pub(crate) const NAME: &str = "xterm-arara";
 /// The small entry, which every `tic` compiles: macOS's (ncurses 6.0)
 /// refuses compiled entries over 4096 bytes. `--print-terminfo small`.
-pub(crate) const SMALL: &str = include_str!("../terminfo/poopterm.terminfo");
+pub(crate) const SMALL: &str = include_str!("../terminfo/arara.terminfo");
 /// The full entry, the small one with the capabilities only ncurses 6.1
-/// and later have room for; printed by `poopterm --print-terminfo` and read
+/// and later have room for; printed by `ara --print-terminfo` and read
 /// by XTGETTCAP.
 pub(crate) const SOURCE: &str = concat!(
-	include_str!("../terminfo/poopterm.terminfo"),
-	include_str!("../terminfo/poopterm-extra.terminfo")
+	include_str!("../terminfo/arara.terminfo"),
+	include_str!("../terminfo/arara-extra.terminfo")
 );
 
 /// `TERM` and further variables for spawned shells.
@@ -111,7 +111,7 @@ pub(super) mod tests {
 	/// Compiles [`SOURCE`] into `dir` with `tic -x`. Returns false if `tic`
 	/// is missing or fails.
 	pub(super) fn compile_into(dir: &Path) -> bool {
-		let source = dir.join("poopterm.terminfo");
+		let source = dir.join("arara.terminfo");
 		fs::create_dir_all(dir).is_ok()
 			&& fs::write(&source, SOURCE).is_ok()
 			&& Command::new("tic")
@@ -126,8 +126,7 @@ pub(super) mod tests {
 	pub(super) struct TempDir(pub(super) PathBuf);
 	impl TempDir {
 		pub(super) fn new(name: &str) -> Self {
-			let dir =
-				std::env::temp_dir().join(format!("poopterm-terminfo-{}-{name}", std::process::id()));
+			let dir = std::env::temp_dir().join(format!("arara-terminfo-{}-{name}", std::process::id()));
 			let _ = fs::remove_dir_all(&dir);
 			fs::create_dir_all(&dir).unwrap();
 			Self(dir)
@@ -182,7 +181,40 @@ pub(super) mod tests {
 		assert_eq!(env.term, "xterm-256color");
 		assert!(env.extra.is_empty());
 		// An explicit term is still the user's choice.
-		assert_eq!(resolve(Some("xterm-poopterm")).term, "xterm-poopterm");
+		assert_eq!(resolve(Some("xterm-arara")).term, "xterm-arara");
+	}
+
+	/// Shells started before the upgrade, tmux servers and remote hosts still
+	/// say `xterm-poopterm`: one entry has both names.
+	#[test]
+	fn the_entry_is_found_by_the_names_from_before_the_rename_too() {
+		let names = SMALL.lines().find(|line| !line.starts_with('#')).unwrap();
+		assert_eq!(
+			names,
+			"xterm-arara|arara|xterm-poopterm|poopterm|Arara terminal emulator,"
+		);
+		if !full_tic() || !have("infocmp") {
+			return;
+		}
+		let dir = TempDir::new("names");
+		assert!(compile_into(&dir.0));
+		let entry = |name: &str| {
+			let output = Command::new("infocmp")
+				.args(["-x", "-1", "-A"])
+				.arg(&dir.0)
+				.arg(name)
+				.output()
+				.unwrap();
+			assert!(output.status.success(), "{name}");
+			// The first line says which file it is from.
+			let text = String::from_utf8(output.stdout).unwrap();
+			text.split_once('\n').unwrap().1.to_owned()
+		};
+		let ours = entry(NAME);
+		assert!(ours.contains("Sync="), "{ours}");
+		for name in ["arara", "xterm-poopterm", "poopterm"] {
+			assert_eq!(entry(name), ours, "{name}");
+		}
 	}
 
 	#[test]
@@ -250,7 +282,7 @@ pub(super) mod tests {
 				continue;
 			}
 			let dir = TempDir::new(&format!("warnings-{name}"));
-			let source = dir.0.join("poopterm.terminfo");
+			let source = dir.0.join("arara.terminfo");
 			fs::write(&source, entry).unwrap();
 			let output = Command::new("tic")
 				.arg("-x")
@@ -270,7 +302,7 @@ pub(super) mod tests {
 	fn the_last_name_field_is_a_description_and_the_aliases_remain() {
 		let header = SMALL.lines().find(|line| !line.starts_with('#')).unwrap();
 		let names: Vec<&str> = header.trim_end_matches(',').split('|').collect();
-		assert_eq!(&names[..2], ["xterm-poopterm", "poopterm"]);
+		assert_eq!(&names[..2], ["xterm-arara", "arara"]);
 		let description = names.last().unwrap();
 		assert!(names.len() > 2 && description.contains(' '), "{header}");
 	}
@@ -333,7 +365,7 @@ pub(super) mod tests {
 	}
 
 	#[test]
-	fn advertised_keys_match_what_poopterm_sends() {
+	fn advertised_keys_match_what_arara_sends() {
 		if !full_tic() || !have("infocmp") {
 			return;
 		}
@@ -452,7 +484,7 @@ pub(super) mod tests {
 				.unwrap()
 				.stdout
 		};
-		let mut term = Term::new(10, 4, Theme::from_kind(ThemeKind::Poop), "/".into());
+		let mut term = Term::new(10, 4, Theme::from_kind(ThemeKind::Arara), "/".into());
 		let mut parser = Parser::new();
 		for bytes in [
 			tput(&["smcup"]),
@@ -501,7 +533,7 @@ pub(super) mod tests {
 			assert!(output.status.success(), "{args:?} is advertised");
 			output.stdout
 		};
-		let mut term = Term::new(10, 4, Theme::from_kind(ThemeKind::Poop), "/".into());
+		let mut term = Term::new(10, 4, Theme::from_kind(ThemeKind::Arara), "/".into());
 		let default_cursor = term.dynamic_color(Dynamic::Cursor);
 		let mut parser = Parser::new();
 		parser.advance(&mut term, &tput(&["Cs", "rgb:12/34/56"]));
@@ -542,7 +574,7 @@ pub(super) mod tests {
 			assert!(output.status.success(), "{args:?} is advertised");
 			output.stdout
 		};
-		let mut term = Term::new(10, 4, Theme::from_kind(ThemeKind::Poop), "/".into());
+		let mut term = Term::new(10, 4, Theme::from_kind(ThemeKind::Arara), "/".into());
 		let mut parser = Parser::new();
 		parser.advance(&mut term, b"\x1b[3H");
 		parser.advance(&mut term, &tput(&["meml"]));
@@ -579,7 +611,7 @@ pub(super) mod tests {
 				.unwrap()
 		};
 		assert!(tput("bw").status.success(), "bw is advertised");
-		let mut term = Term::new(10, 4, Theme::from_kind(ThemeKind::Poop), "/".into());
+		let mut term = Term::new(10, 4, Theme::from_kind(ThemeKind::Arara), "/".into());
 		let mut parser = Parser::new();
 		parser.advance(&mut term, b"\x1b[3H");
 		parser.advance(&mut term, &tput("cub1").stdout);
@@ -610,7 +642,7 @@ pub(super) mod tests {
 		let flash = output.stdout;
 		let on = b"\x1b[?5h";
 		assert!(flash.starts_with(on) && flash.ends_with(b"\x1b[?5l"));
-		let mut term = Term::new(10, 4, Theme::from_kind(ThemeKind::Poop), "/".into());
+		let mut term = Term::new(10, 4, Theme::from_kind(ThemeKind::Arara), "/".into());
 		let mut parser = Parser::new();
 		parser.advance(&mut term, on);
 		assert!(term.reverse_screen, "the flash turns the screen around");
@@ -643,7 +675,7 @@ pub(super) mod tests {
 			assert!(output.status.success(), "{cap} is advertised");
 			output.stdout
 		};
-		let mut term = Term::new(10, 4, Theme::from_kind(ThemeKind::Poop), "/".into());
+		let mut term = Term::new(10, 4, Theme::from_kind(ThemeKind::Arara), "/".into());
 		let mut parser = Parser::new();
 		let alt_a = |term: &Term| {
 			let modes = KeyModes {
@@ -690,7 +722,7 @@ pub(super) mod tests {
 		};
 		assert_eq!(tput(&["Setulc", "1193046"]), b"\x1b[58:2::18:52:86m");
 		assert_eq!(tput(&["setal", "1193046"]), tput(&["Setulc", "1193046"]));
-		let mut term = Term::new(10, 4, Theme::from_kind(ThemeKind::Poop), "/".into());
+		let mut term = Term::new(10, 4, Theme::from_kind(ThemeKind::Arara), "/".into());
 		let mut parser = Parser::new();
 		parser.advance(&mut term, &tput(&["setal", &0xff00ff.to_string()]));
 		parser.advance(&mut term, b"A");

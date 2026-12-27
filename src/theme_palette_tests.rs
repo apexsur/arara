@@ -181,7 +181,7 @@ fn cursor_and_selection_come_only_from_themes_that_publish_them() {
 		ThemeKind::RosePine,
 		ThemeKind::Bark,
 		ThemeKind::GruvboxDark,
-		ThemeKind::Poop,
+		ThemeKind::Arara,
 	] {
 		let theme = Theme::from_kind(kind);
 		assert_eq!(
@@ -344,7 +344,7 @@ fn third_party_themes_name_their_authors_and_mit_license() {
 			(author, source, "MIT")
 		);
 	}
-	for kind in [ThemeKind::Poop, ThemeKind::AmoledBlack, ThemeKind::Custom] {
+	for kind in [ThemeKind::Arara, ThemeKind::AmoledBlack, ThemeKind::Custom] {
 		assert_eq!(kind.credit().license, "AGPL-3.0-or-later");
 	}
 }
@@ -494,13 +494,13 @@ fn colors_past_15_ignore_the_theme() {
 }
 
 #[test]
-fn custom_starts_from_poop_without_brights_cursor_or_selection() {
+fn custom_starts_from_arara_without_brights_cursor_or_selection() {
 	let custom = Theme::from_kind(ThemeKind::Custom);
-	let poop = Theme::from_kind(ThemeKind::Poop);
+	let arara = Theme::from_kind(ThemeKind::Arara);
 	assert_eq!(custom.kind, ThemeKind::Custom);
 	assert_eq!(
 		(custom.fg, custom.bg, custom.palette),
-		(poop.fg, poop.bg, poop.palette)
+		(arara.fg, arara.bg, arara.palette)
 	);
 	assert_eq!(
 		(custom.bright, custom.cursor, custom.selection),
@@ -520,10 +520,10 @@ fn a_config_bright_on_a_light_theme_is_made_readable_like_the_rest() {
 }
 
 #[test]
-fn poopterms_own_themes_credit_this_repository() {
+fn araras_own_themes_credit_this_repository() {
 	assert_eq!(
-		ThemeKind::Poop.credit().line(),
-		"by Poopterm contributors · AGPL-3.0-or-later · github.com/poopware-laboratories/poopterm"
+		ThemeKind::Arara.credit().line(),
+		"by Arara contributors · AGPL-3.0-or-later · github.com/apexsur/arara"
 	);
 	assert_eq!(
 		ThemeKind::MacOsDark.credit(),

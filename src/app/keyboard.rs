@@ -195,7 +195,7 @@ impl App {
 								self.command_palette = false;
 								self.add_tab();
 							}
-							"About poopterm" => {
+							"About arara" => {
 								self.command_palette = false;
 								self.open_about(event_loop);
 							}

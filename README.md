@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/icon.png" alt="Poopterm app icon" width="128">
+  <img src="assets/icon.png" alt="Arara app icon" width="128">
 </p>
 
-<h1 align="center">Poopterm 💩</h1>
+<h1 align="center">Arara</h1>
 
 <p align="center">
   A fast, hardware-accelerated terminal emulator written in Rust, with its
@@ -10,20 +10,20 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/poopware-laboratories/poopterm/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/poopware-laboratories/poopterm/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="https://github.com/poopware-laboratories/poopterm/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/poopware-laboratories/poopterm"></a>
+  <a href="https://github.com/apexsur/arara/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/apexsur/arara/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/apexsur/arara/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/apexsur/arara"></a>
   <a href="LICENSE"><img alt="License: AGPL-3.0-or-later" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-blue"></a>
 </p>
 
-![Poopterm showing a cargo build, a benchmark table, styled text, emoji and a truecolor gradient in the Poop theme](assets/screenshot.png)
+![Arara showing a cargo build, a benchmark table, styled text, emoji and a truecolor gradient in the Arara theme](assets/screenshot.png)
 
-Poopterm handles real-world output at 67–280 MB/s end to end (126 MB/s
+Arara handles real-world output at 67–280 MB/s end to end (126 MB/s
 overall, images included) on a low-power laptop CPU, within 10% of what
 the kernel's PTY itself delivers on 13 of 17 workloads; see
 [performance](docs/performance.md). It runs on Linux, macOS and FreeBSD,
 on [Linux phones](#linux-phones-and-tablets), and on
 [iPhone and iPad](#iphone-and-ipad) as a sideloaded app.
-Poopterm is an opinionated xterm: it implements xterm's control sequences
+Arara is an opinionated xterm: it implements xterm's control sequences
 except a short list it leaves out on purpose (Tektronix and ReGIS
 graphics, printing, and controls that would let programs reach the window
 system or your files), and the modern protocols on top; see
@@ -58,18 +58,18 @@ run the Linux build inside WSL2, with WSLg to show its window.
 <summary><b>macOS</b> (Homebrew)</summary>
 
 ```sh
-brew tap poopware-laboratories/poopterm https://github.com/poopware-laboratories/poopterm.git
-brew install poopware-laboratories/poopterm/poopterm
+brew tap apexsur/arara https://github.com/apexsur/arara.git
+brew install apexsur/arara/arara
 ```
 
-Homebrew builds both the `poopterm` command and a `Poopterm.app` bundle in
+Homebrew builds both the `ara` command and an `Arara.app` bundle in
 its managed prefix. Open it, or link it into your Applications folder; the
 link follows Homebrew upgrades:
 
 ```sh
-open "$(brew --prefix)/opt/poopterm/Poopterm.app"
+open "$(brew --prefix)/opt/arara/Arara.app"
 mkdir -p ~/Applications
-ln -sfn "$(brew --prefix)/opt/poopterm/Poopterm.app" ~/Applications/Poopterm.app
+ln -sfn "$(brew --prefix)/opt/arara/Arara.app" ~/Applications/Arara.app
 ```
 
 Put Homebrew's `shellenv` in `~/.zprofile` so shells launched from the app
@@ -85,20 +85,21 @@ in the [apexsur package feed](https://apexsur.github.io/packages/). Its page
 has the commands to add it. Then:
 
 ```sh
-sudo apt install poopterm
+sudo apt install arara
 ```
 
-The package includes the desktop launcher, icons and terminfo entry.
+The package includes the desktop launcher, icons and terminfo entry. It
+replaces `poopterm`, its name before the rename, on the next upgrade.
 
 If you added the feed at its old address, which ended in
 `/pooplabs-apt-repo/`, [remove that one](https://apexsur.github.io/packages/#moving).
 It gets no more updates and is no longer part of this project.
 
 Without the feed, take the `.deb` for your processor from the
-[releases page](https://github.com/apexsur/pica/releases):
+[releases page](https://github.com/apexsur/arara/releases):
 
 ```sh
-sudo apt install ./poopterm_*-1_arm64.deb
+sudo apt install ./arara_*-1_arm64.deb
 ```
 
 The `armhf` one is for 32-bit ARM: ARMv7 with VFPv3, NEON not needed.
@@ -108,14 +109,14 @@ The `armhf` one is for 32-bit ARM: ARMv7 with VFPv3, NEON not needed.
 <details>
 <summary><b>Fedora</b> (RPM)</summary>
 
-Each [release](https://github.com/poopware-laboratories/poopterm/releases)
+Each [release](https://github.com/apexsur/arara/releases)
 carries an RPM package for 64-bit Fedora and related distributions, with the
 same profile-guided build, launcher, icons and terminfo entry. To get updates
 too, add the [apexsur package feed](https://apexsur.github.io/packages/), whose
 page has the commands. Then:
 
 ```sh
-sudo dnf install poopterm
+sudo dnf install arara
 ```
 
 </details>
@@ -127,7 +128,7 @@ The PKGBUILD builds the latest release from source with the nightly
 toolchain the release pins, which it installs inside the build directory:
 
 ```sh
-curl -LO https://raw.githubusercontent.com/poopware-laboratories/poopterm/main/packaging/arch/PKGBUILD
+curl -LO https://raw.githubusercontent.com/apexsur/arara/main/packaging/arch/PKGBUILD
 makepkg -si
 ```
 
@@ -140,27 +141,27 @@ The flake builds for x86-64 and arm64 Linux with the nightly toolchain the
 repository pins, and ships what the releases ship: fat LTO, profile-guided
 optimization trained on the benchmark corpus, and BOLT. That means three
 builds and two training runs, so expect it to take a while; the plain LTO
-build is `.#poopterm-plain`.
+build is `.#arara-plain`.
 
 ```sh
-nix run github:poopware-laboratories/poopterm
-nix profile install github:poopware-laboratories/poopterm
+nix run github:apexsur/arara
+nix profile install github:apexsur/arara
 ```
 
 On NixOS, add the flake as an input and the package to the system, so the
-terminfo entry lands in `/etc/terminfo`, where root, `sudo` and Poopterm
+terminfo entry lands in `/etc/terminfo`, where root, `sudo` and Arara
 itself find it:
 
 ```nix
 # flake.nix
-inputs.poopterm.url = "github:poopware-laboratories/poopterm";
+inputs.arara.url = "github:apexsur/arara";
 
 # configuration.nix
-environment.systemPackages = [ inputs.poopterm.packages.${pkgs.system}.default ];
+environment.systemPackages = [ inputs.arara.packages.${pkgs.system}.default ];
 ```
 
-`overlays.default` adds `pkgs.poopterm` instead. Installed only in a user
-profile, Poopterm does not see its terminfo entry and gives shells
+`overlays.default` adds `pkgs.arara` instead. Installed only in a user
+profile, Arara does not see its terminfo entry and gives shells
 `TERM=xterm-256color`. `nix develop` opens a shell with the toolchain,
 clippy, rust-analyzer and the tools the checks run.
 
@@ -197,7 +198,7 @@ Release packages carry a signed build provenance attestation, which proves
 that the release workflow built them from the tagged commit:
 
 ```sh
-gh attestation verify poopterm_26.11.0-1_amd64.deb --repo poopware-laboratories/poopterm
+gh attestation verify arara_<version>-1_amd64.deb --repo apexsur/arara
 ```
 
 ## Linux phones and tablets
@@ -210,26 +211,26 @@ Maliit), and use the key bar above it for Esc, Ctrl, Tab and the arrows.
 A finger dragging scrolls, and a tap clicks. `touch_ui = "on"` or `"off"`
 in the [config file](docs/configuration.md#config-file) forces it either way.
 On Debian-based systems (Mobian, Droidian) install the arm64 or armhf `.deb` from the
-[releases page](https://github.com/poopware-laboratories/poopterm/releases);
+[releases page](https://github.com/apexsur/arara/releases);
 elsewhere, build it from source on the device or cross-compile for `aarch64`.
 
 ## iPhone and iPad
 
-iOS lets an app run no other program, so on an iPhone or iPad Poopterm
-brings its own: a built-in shell, `poopsh`, runs about 140 command-line
+iOS lets an app run no other program, so on an iPhone or iPad Arara
+brings its own: a built-in shell, `ararash`, runs about 140 command-line
 programs compiled into the app as libraries, one at a time, with pipes,
 redirects and `^C`. The same terminal draws them, with Metal.
 
 | | |
 |---|---|
 | **Included** | Apple's open-source commands (`ls`, `grep`, `sed`, `awk`, `find`, `tar`, `less`, `diff`...), plus `vim`, `nano`, `git`, `curl`, `ssh`, `jq`, `sqlite3`, `lua`, `make`, `tcc` (a C compiler that runs programs in memory), `xz`, `zstd`, `zip`, `file`, `nnn`, `tree` and `fastfetch` |
-| **More programs** | `pkg list`, then `pkg install NAME`. They come from this repository (`cmatrix`, `cpufetch`, `figlet`, `ncdu`...) and need JIT on a device: open Poopterm from [StikDebug](https://github.com/StikDebug/StikDebug), then run `jit enable` |
-| **ssh in** | `sshd start` serves the device on port 2222 while Poopterm is open: `ssh -p 2222 mobile@<address it prints>` |
+| **More programs** | `pkg list`, then `pkg install NAME`. They come from this repository (`cmatrix`, `cpufetch`, `figlet`, `ncdu`...) and need JIT on a device: open Arara from [StikDebug](https://github.com/StikDebug/StikDebug), then run `jit enable` |
+| **ssh in** | `sshd start` serves the device on port 2222 while Arara is open: `ssh -p 2222 mobile@<address it prints>` |
 | **Files** | Home is the app's Documents folder, shown in the Files app |
 | **iPad** | Several windows, Stage Manager, and a hardware keyboard |
 
-There is no App Store build. Each [release](https://github.com/poopware-laboratories/poopterm/releases/latest) from 26.12.1 on
-carries an unsigned `Poopterm-<version>.ipa`: download it on the iPhone or
+There is no App Store build. Each [release](https://github.com/apexsur/arara/releases/latest) from 26.12.1 on
+carries an unsigned `Arara-<version>.ipa`: download it on the iPhone or
 iPad, or on a computer, and install it with
 [AltStore](https://altstore.io) or [SideStore](https://sidestore.io), which
 sign it with your own Apple ID (Sideloadly works too). With a free Apple ID
@@ -237,13 +238,13 @@ the signature lasts seven days, and AltStore or SideStore refresh it. To
 check where a download came from:
 
 ```sh
-gh attestation verify Poopterm-<version>.ipa --repo poopware-laboratories/poopterm
+gh attestation verify Arara-<version>.ipa --repo apexsur/arara
 ```
 
 To build the IPA yourself on a Mac with Xcode:
 
 ```sh
-ios/bundle-ipa.sh        # target/ios/Poopterm.ipa
+ios/bundle-ipa.sh        # target/ios/Arara.ipa
 ```
 
 It downloads the ported programs' sources into `target/ios-ports/` first,
@@ -254,19 +255,19 @@ iOS allows, is in [docs/proposals/ios.md](docs/proposals/ios.md).
 
 ## Build from source
 
-Poopterm needs **nightly Rust** for `portable_simd`; the included
+Arara needs **nightly Rust** for `portable_simd`; the included
 `rust-toolchain.toml` pins a dated nightly, which rustup selects (and
 `rustup toolchain install` installs) in the checkout.
 
 ```sh
 make run                    # build for this host and launch
 make                        # local macOS: automatically tune for this CPU
-# binary: target/release/poopterm
+# binary: target/release/ara
 ```
 
 Local `make`, `make install` and PGO builds detect macOS and use
 `-Ctarget-cpu=native`, letting rustc select the host CPU's instruction set
-and scheduling. Set `POOPTERM_PORTABLE=1` for a transferable build, or use
+and scheduling. Set `ARARA_PORTABLE=1` for a transferable build, or use
 `cargo build --release` for the portable defaults. CI, staged packages and
 cross builds stay portable; explicit CPU flags are respected. This tunes
 source builds, including dependencies, without recompiling at app startup.
@@ -274,7 +275,7 @@ source builds, including dependencies, without recompiling at app startup.
 On x86-64, portable means **x86-64-v2**: SSE4.2 and POPCNT, which every
 x86-64 CPU since about 2009 has (Nehalem, Bulldozer, Jaguar, Silvermont and
 later), with an x86-64-v3 (AVX2) copy of the hot paths chosen at run time.
-On an older CPU Poopterm says which features it lacks and exits. To build
+On an older CPU Arara says which features it lacks and exits. To build
 for one anyway, pass your own level, which replaces it:
 `RUSTFLAGS=-Ctarget-cpu=x86-64 cargo build --release`.
 
@@ -305,7 +306,7 @@ llvm-tools`; `make doctor` shows what is missing. On Windows, run
 ## Configuration
 
 Open **Settings** with the menu button (☰) by the tabs, or edit
-`~/.config/poopterm/config.toml` (`~/Library/Application Support/poopterm/config.toml`
+`~/.config/arara/config.toml` (`~/Library/Application Support/arara/config.toml`
 on macOS). Settings edits the same file and keeps your comments and unknown
 keys.
 
@@ -368,7 +369,7 @@ X11.
 
 ## Protocols
 
-Poopterm implements each sequence as its specification defines it, queries
+Arara implements each sequence as its specification defines it, queries
 and replies included, and ignores unknown ones silently. Highlights:
 synchronized output (`?2026`), OSC 133 semantic prompts, OSC 7 working
 directories, OSC 8 hyperlinks, OSC 52 clipboard writes (reads are refused),
@@ -408,7 +409,7 @@ packages. Changes reach `main` only through squashed pull requests; see
 
 ## License
 
-Poopterm is free software: you can redistribute it and/or modify it under the
+Arara is free software: you can redistribute it and/or modify it under the
 terms of the [GNU Affero General Public License](LICENSE) as published by the
 Free Software Foundation, either version 3 of the License, or (at your option)
 any later version. It is distributed in the hope that it will be useful, but
@@ -416,10 +417,10 @@ WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
 FITNESS FOR A PARTICULAR PURPOSE. Earlier releases were published under the
 MIT License.
 
-Copyright © 2026 poopware-labs and contributors. Third-party palette notices
+Copyright © 2026 apexsur and contributors. Third-party palette notices
 (Catppuccin, Nord, and Rosé Pine) are in
 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
 
-Poopterm bundles DejaVu Sans Mono for Powerline as `assets/font.ttf`, under
+Arara bundles DejaVu Sans Mono for Powerline as `assets/font.ttf`, under
 the Bitstream Vera license with public-domain changes; see the
 [DejaVu font license](https://dejavu-fonts.github.io/License.html).

@@ -1,9 +1,9 @@
 ---
 name: steward
-description: Use when driving an open Poopterm pull request to green - CI failures, the "Title and 3:1 test ratio" check, review comments, or merge conflicts with main.
+description: Use when driving an open Arara pull request to green - CI failures, the "Title and 3:1 test ratio" check, review comments, or merge conflicts with main.
 ---
 
-# Stewarding a Poopterm pull request
+# Stewarding an Arara pull request
 
 ## Conventions
 

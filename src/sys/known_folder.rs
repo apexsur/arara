@@ -146,7 +146,7 @@ mod tests {
 		let local = super::local_app_data().expect("local folder exists");
 		assert_ne!(profile, roaming);
 		assert_ne!(profile, local);
-		assert!(!profile.ends_with("poopterm"));
+		assert!(!profile.ends_with("arara"));
 	}
 
 	#[test]

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds command libraries for Poopterm on iOS from Apple's open-source
+# Builds command libraries for Arara on iOS from Apple's open-source
 # command sources (shell_cmds, file_cmds, text_cmds), cloned into
 # target/ios-ports/. Each command becomes a dynamic library exporting
 # `poopterm_entry` (see poopterm_cmd.c), in target/ios-commands/<sdk>/, named
@@ -8,7 +8,7 @@
 #   ios/commands/build.sh [iphonesimulator|iphoneos|macosx] [command...]
 #
 # macosx builds the same libraries for the desktop, where the in-process
-# shell runs under POOPTERM_IN_PROCESS=1 for testing.
+# shell runs under ARARA_IN_PROCESS=1 for testing.
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -16,9 +16,9 @@ root=$(cd "$here/../.." && pwd)
 ports="$root/target/ios-ports"
 sdk=${1:-iphonesimulator}
 [ $# -gt 0 ] && shift
-# POOPTERM_COMMANDS_OUT and POOPTERM_COMMANDS_LIST (name:directory entries)
+# ARARA_COMMANDS_OUT and ARARA_COMMANDS_LIST (name:directory entries)
 # let ios/packages/build.sh build packages' commands the same way.
-out=${POOPTERM_COMMANDS_OUT:-$root/target/ios-commands/$sdk}
+out=${ARARA_COMMANDS_OUT:-$root/target/ios-commands/$sdk}
 logs="$root/target/ios-commands/logs-$sdk"
 mkdir -p "$out" "$logs"
 
@@ -153,7 +153,7 @@ patch:patch_cmds/patch
 diffstat:patch_cmds/diffstat
 "
 
-all=${POOPTERM_COMMANDS_LIST:-$all}
+all=${ARARA_COMMANDS_LIST:-$all}
 wanted=${*:-}
 failed=""
 for entry in $all; do
@@ -190,7 +190,7 @@ for entry in $all; do
 	# gzip includes its decoders' files itself; .xz and .lz are left out.
 	gzip)
 		sources="$dir/gzip.c"
-		extra='-DNO_XZ_SUPPORT -DNO_LZ_SUPPORT -DGZIP_APPLE_VERSION="poopterm" -include stdbool.h'
+		extra='-DNO_XZ_SUPPORT -DNO_LZ_SUPPORT -DGZIP_APPLE_VERSION="arara" -include stdbool.h'
 		libraries='-lz -lbz2'
 		;;
 	join) extra='-include stdbool.h' ;;

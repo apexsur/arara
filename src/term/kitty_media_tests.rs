@@ -13,7 +13,7 @@ struct File(PathBuf);
 
 impl File {
 	fn new(name: &str, contents: &[u8]) -> Self {
-		let path = std::env::temp_dir().join(format!("poopterm-{name}-{}", std::process::id()));
+		let path = std::env::temp_dir().join(format!("arara-{name}-{}", std::process::id()));
 		std::fs::write(&path, contents).unwrap();
 		Self(path)
 	}
@@ -39,7 +39,7 @@ fn answer(control: &str, path: &Path) -> String {
 #[test]
 fn every_file_that_cannot_be_shown_gets_the_same_reply() {
 	let text = File::new("text", b"not an image");
-	let missing = std::env::temp_dir().join("poopterm-no-such-file");
+	let missing = std::env::temp_dir().join("arara-no-such-file");
 	let paths = [
 		missing.as_path(),
 		&text.0,
@@ -74,7 +74,7 @@ fn an_unreadable_file_and_shared_memory_get_that_reply_too() {
 	std::fs::set_permissions(&secret.0, std::fs::Permissions::from_mode(0o000)).unwrap();
 	// Root reads it anyway, but the file is too small for this image.
 	assert_eq!(answer("a=t,i=5,f=32,s=9,v=9,t=f", &secret.0), UNREADABLE);
-	for name in ["/poopterm-no-such-object", "", "/", "/a/b"] {
+	for name in ["/arara-no-such-object", "", "/", "/a/b"] {
 		let found = answer("a=t,i=5,f=32,s=9,v=9,t=s", Path::new(name));
 		assert_eq!(found, UNREADABLE, "{name:?}");
 	}
@@ -97,7 +97,7 @@ fn a_frame_from_a_file_does_not_tell_its_size() {
 #[test]
 fn a_frame_for_no_image_does_not_tell_whether_its_file_exists() {
 	let there = File::new("there", &[0; 48]);
-	let gone = std::env::temp_dir().join("poopterm-no-such-file");
+	let gone = std::env::temp_dir().join("arara-no-such-file");
 	let control = "a=f,i=9,f=24,s=4,v=4,t=f";
 	assert_eq!(answer(control, &there.0), "ENOENT:image not found");
 	assert_eq!(answer(control, &gone), "ENOENT:image not found");
@@ -135,7 +135,7 @@ fn files_that_can_be_shown_are_and_direct_data_keeps_its_errors() {
 
 #[test]
 fn the_reason_is_kept_for_the_local_user() {
-	let missing = std::env::temp_dir().join("poopterm-no-such-file");
+	let missing = std::env::temp_dir().join("arara-no-such-file");
 	let reason = "kitty graphics: no image from a file: ENOENT:no such file";
 	// Other tests share the bounded log, and may push this out of it.
 	assert!((0..50).any(|_| {

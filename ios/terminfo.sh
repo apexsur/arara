@@ -1,5 +1,5 @@
 #!/bin/sh
-# Copies the terminal descriptions Poopterm's programs need (less, stty,
+# Copies the terminal descriptions Arara's programs need (less, stty,
 # editors) from the build machine's ncurses database into a directory the
 # app carries, since an iPhone has no /usr/share/terminfo. The app points
 # TERMINFO at it. Each entry is there twice: under its first letter, where

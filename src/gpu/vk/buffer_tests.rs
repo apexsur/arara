@@ -298,7 +298,7 @@ pub(super) fn device(memory: &[u32], change: impl FnOnce(&mut Driver)) -> Rc<Dev
 		.map(|&flags| MemoryType { flags, heap: 0 })
 		.collect();
 	change(&mut driver);
-	let instance = Rc::new(install(driver).create_instance(c"poopterm").unwrap());
+	let instance = Rc::new(install(driver).create_instance(c"arara").unwrap());
 	let physical = instance.physical_devices().unwrap()[0];
 	Rc::new(Device::new(instance, physical, 0).unwrap())
 }
@@ -464,7 +464,7 @@ fn a_device_missing_a_buffer_function_is_not_made() {
 			swapchain: false,
 		}]);
 		driver.lacks.push(name);
-		let instance = Rc::new(install(driver).create_instance(c"poopterm").unwrap());
+		let instance = Rc::new(install(driver).create_instance(c"arara").unwrap());
 		let physical = instance.physical_devices().unwrap()[0];
 		let error = Device::new(instance, physical, 0).err();
 		assert_eq!(error, Some(Error::Missing(name)));

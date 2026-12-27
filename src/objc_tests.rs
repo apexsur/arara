@@ -20,12 +20,9 @@ fn object() -> Object {
 
 #[test]
 fn a_class_the_runtime_lacks_is_missing_by_name() {
-	let missing = class(c"PooptermNoSuchClass").unwrap_err();
-	assert_eq!(missing.0, c"PooptermNoSuchClass");
-	assert_eq!(
-		missing.to_string(),
-		"no Objective-C class PooptermNoSuchClass"
-	);
+	let missing = class(c"AraraNoSuchClass").unwrap_err();
+	assert_eq!(missing.0, c"AraraNoSuchClass");
+	assert_eq!(missing.to_string(), "no Objective-C class AraraNoSuchClass");
 	assert!(class(c"NSObject").is_ok());
 	// Names are exact, case included.
 	assert_eq!(class(c"nsobject"), Err(Missing(c"nsobject")));
@@ -37,12 +34,9 @@ fn a_name_is_always_the_same_selector_and_two_names_two() {
 	assert_ne!(sel(c"description"), sel(c"hash"));
 	// A colon is part of the name: `count` takes nothing, `count:` one.
 	assert_ne!(sel(c"count"), sel(c"count:"));
-	assert!(!sel(c"PooptermNoSuchSelector").0.is_null());
+	assert!(!sel(c"AraraNoSuchSelector").0.is_null());
 	// Registering a name twice gives the selector registered first.
-	assert_eq!(
-		sel(c"PooptermNoSuchSelector"),
-		sel(c"PooptermNoSuchSelector")
-	);
+	assert_eq!(sel(c"AraraNoSuchSelector"), sel(c"AraraNoSuchSelector"));
 }
 
 #[test]
@@ -51,7 +45,7 @@ fn an_object_answers_whether_it_has_a_method() {
 	assert!(object.responds(c"description"));
 	assert!(object.responds(c"respondsToSelector:"));
 	// Sending it would raise an exception, which must never cross into Rust.
-	assert!(!object.responds(c"pooptermNoSuchMethod"));
+	assert!(!object.responds(c"araraNoSuchMethod"));
 	assert!(!object.responds(c"description:"));
 }
 
@@ -107,7 +101,7 @@ fn an_object_autoreleased_in_a_pool_loses_that_reference_when_it_drops() {
 
 #[test]
 fn strings_carry_their_text_both_ways() {
-	for words in ["", "poopterm", "ünïcødé 💩 and\0nul"] {
+	for words in ["", "arara", "ünïcødé 💩 and\0nul"] {
 		let made = string(words).unwrap();
 		// SAFETY: an `NSString`.
 		let back = unsafe { text(&made) };
@@ -122,15 +116,15 @@ fn strings_carry_their_text_both_ways() {
 #[test]
 fn messages_carry_arguments_and_return_objects_the_caller_retains() {
 	let _pool = Pool::new();
-	let (left, right) = (string("poop").unwrap(), string("term").unwrap());
+	let (left, right) = (string("arara").unwrap(), string("term").unwrap());
 	// SAFETY: `stringByAppendingString:` takes a string and returns an
 	// autoreleased one; `isEqualToString:` takes a string and returns a
 	// `BOOL`; `characterAtIndex:` an index and returns a `unichar`.
 	unsafe {
 		let joined: Raw = left.send(c"stringByAppendingString:", (right.raw(),));
 		let joined = Object::retained(joined).unwrap();
-		assert_eq!(text(&joined), "poopterm");
-		let same: Bool = joined.send(c"isEqualToString:", (string("poopterm").unwrap().raw(),));
+		assert_eq!(text(&joined), "arara");
+		let same: Bool = joined.send(c"isEqualToString:", (string("arara").unwrap().raw(),));
 		assert_ne!(same, 0);
 		let other: Bool = joined.send(c"isEqualToString:", (left.raw(),));
 		assert_eq!(other, 0);
@@ -144,7 +138,7 @@ fn an_error_is_described_by_its_own_words_and_nil_by_the_fallback() {
 	// SAFETY: nil is allowed.
 	assert_eq!(unsafe { describe(NIL, "nothing said") }, "nothing said");
 	let _pool = Pool::new();
-	let domain = string("PooptermTests").unwrap();
+	let domain = string("AraraTests").unwrap();
 	let class = class(c"NSError").unwrap();
 	// SAFETY: `errorWithDomain:code:userInfo:` takes a string, an
 	// `NSInteger` and a dictionary or nil, and returns an autoreleased error.
@@ -156,11 +150,11 @@ fn an_error_is_described_by_its_own_words_and_nil_by_the_fallback() {
 	};
 	// SAFETY: an `NSError`.
 	let said = unsafe { describe(error, "nothing said") };
-	assert!(said.contains("PooptermTests"), "{said}");
+	assert!(said.contains("AraraTests"), "{said}");
 	assert!(said.contains("42"), "{said}");
 }
 
-/// Counts calls of `counted:` on `PooptermCountedTarget`.
+/// Counts calls of `counted:` on `AraraCountedTarget`.
 static COUNTED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
 extern "C" fn counted(_receiver: Raw, selector: Sel, sender: Raw) {
@@ -171,8 +165,8 @@ extern "C" fn counted(_receiver: Raw, selector: Sel, sender: Raw) {
 
 #[test]
 fn an_action_class_answers_its_selector_with_its_action() {
-	let made = action_class(c"PooptermCountedTarget", c"counted:", counted).unwrap();
-	assert_eq!(class(c"PooptermCountedTarget"), Ok(made));
+	let made = action_class(c"AraraCountedTarget", c"counted:", counted).unwrap();
+	assert_eq!(class(c"AraraCountedTarget"), Ok(made));
 	// SAFETY: the class descends from `NSObject`.
 	let target = unsafe { made.instance() }.unwrap();
 	assert!(target.responds(c"counted:"));
@@ -187,8 +181,8 @@ extern "C" fn ignored(_receiver: Raw, _selector: Sel, _sender: Raw) {}
 
 #[test]
 fn making_an_action_class_again_gives_the_class_made_first() {
-	let first = action_class(c"PooptermTwiceTarget", c"twice:", ignored).unwrap();
-	let second = action_class(c"PooptermTwiceTarget", c"other:", ignored).unwrap();
+	let first = action_class(c"AraraTwiceTarget", c"twice:", ignored).unwrap();
+	let second = action_class(c"AraraTwiceTarget", c"other:", ignored).unwrap();
 	assert_eq!(first, second);
 	// SAFETY: the class descends from `NSObject`.
 	let target = unsafe { second.instance() }.unwrap();
@@ -199,7 +193,7 @@ fn making_an_action_class_again_gives_the_class_made_first() {
 
 #[test]
 fn an_action_class_descends_from_nsobject() {
-	let made = action_class(c"PooptermDescendant", c"descend:", ignored).unwrap();
+	let made = action_class(c"AraraDescendant", c"descend:", ignored).unwrap();
 	// SAFETY: the class descends from `NSObject`.
 	let target = unsafe { made.instance() }.unwrap();
 	assert!(target.responds(c"description"));

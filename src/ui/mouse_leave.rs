@@ -37,7 +37,7 @@ mod tests {
 	};
 
 	fn terminal(bytes: &[u8]) -> Term {
-		let mut term = Term::new(10, 3, Theme::from_kind(ThemeKind::Poop), "/".into());
+		let mut term = Term::new(10, 3, Theme::from_kind(ThemeKind::Arara), "/".into());
 		crate::parser::Parser::new().advance(&mut term, bytes);
 		term
 	}
@@ -101,7 +101,7 @@ mod more_tests {
 	};
 
 	fn terminal(bytes: &[u8]) -> Term {
-		let mut term = Term::new(10, 3, Theme::from_kind(ThemeKind::Poop), "/".into());
+		let mut term = Term::new(10, 3, Theme::from_kind(ThemeKind::Arara), "/".into());
 		crate::parser::Parser::new().advance(&mut term, bytes);
 		term
 	}

@@ -7,7 +7,7 @@ use crate::{
 };
 
 fn terminal() -> Term {
-	Term::new(20, 4, Theme::from_kind(ThemeKind::Poop), "/".into())
+	Term::new(20, 4, Theme::from_kind(ThemeKind::Arara), "/".into())
 }
 
 fn replies(term: &mut Term, bytes: &str) -> Vec<String> {
@@ -19,7 +19,7 @@ fn replies(term: &mut Term, bytes: &str) -> Vec<String> {
 }
 
 #[test]
-fn allowed_features_name_the_categories_poopterm_supports() -> Result<(), &'static str> {
+fn allowed_features_name_the_categories_arara_supports() -> Result<(), &'static str> {
 	let mut t = terminal();
 	let found = replies(&mut t, "\x1b]60\x07");
 	let want = "\x1b]60;allowColorOps,allowMouseOps,allowPasteControls,allowTcapOps,allowTitleOps,allowWindowOps\x1b\\";
@@ -55,7 +55,7 @@ fn disallowed_and_allowable_lists_answer_for_allowed_categories() -> Result<(), 
 }
 
 /// Each category with the keywords of xterm's matching `disallowed*`
-/// resource that Poopterm implements. xterm names no title subcategories.
+/// resource that Arara implements. xterm names no title subcategories.
 const CATEGORIES: [(&str, &str); 6] = [
 	("allowColorOps", "SetColor,GetColor,GetAnsiColor"),
 	(

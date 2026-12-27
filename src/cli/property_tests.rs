@@ -167,14 +167,14 @@ fn colored_text_says_exactly_what_plain_text_says() {
 		"-x",
 		"--long",
 		"NAME",
-		"POOP_VAR",
+		"ARARA_VAR",
 		"https://a.b/c",
 		"word",
 		" ",
 		"  # ",
 		"UPPER",
 		"é",
-		"poopterm",
+		"ara",
 		"",
 	];
 	let mut random = Random(0xd1b5_4a32_d192_ed03);
@@ -288,8 +288,7 @@ fn every_variable_the_help_lists_is_one_the_code_reads() {
 	let variables = variables();
 	assert!(variables.len() >= 7, "{variables:?}");
 	for variable in variables {
-		// The code names each by its new name, which stands for both.
-		let quoted = format!("\"{}\"", variable.replace("POOPTERM_", "ARARA_"));
+		let quoted = format!("\"{variable}\"");
 		assert!(
 			files.iter().any(|file| file.contains(&quoted)),
 			"{variable} is listed but never read"

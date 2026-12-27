@@ -1,14 +1,14 @@
 # AGENTS.md
 
 Instructions for AI coding agents (any model or tool) and for humans working
-on Poopterm. This file is the single source of truth; `CLAUDE.md` and any
+on Arara. This file is the single source of truth; `CLAUDE.md` and any
 other agent-specific files only point here. The Claude Code skills in
 `.claude/skills/` turn these rules into per-task checklists (a change, an
 escape sequence, a benchmark, a crate replacement, a rendering check, a pull
 request to drive); when they disagree with this file, this file wins and the
 skill is fixed.
 
-Poopterm is a hardware-accelerated terminal emulator written in Rust: winit
+Arara is a hardware-accelerated terminal emulator written in Rust: winit
 for windows, its own Vulkan renderer on Linux and FreeBSD and Metal
 renderer on macOS (`src/gpu`) with a software
 renderer as fallback (softbuffer, or our own presenters in `src/present`), its own PTY layer (`src/pty`) for shells, its own font engine
@@ -21,7 +21,7 @@ tokenizer (`src/vt`), tested against vte.
 cargo test                              # unit + emulation tests (fast, no window)
 cargo clippy --all-targets -- -D warnings
 cargo fmt --check
-cargo build --release                   # binary: target/release/poopterm
+cargo build --release                   # binary: target/release/ara
 cargo build --profile debugging         # release speed with debug info, assertions, overflow checks, backtraces
 cargo build --profile profiling         # release plus symbols, for perf and callgrind
 cargo test --profile fast               # near release speed, rebuilds in seconds; not for benchmarks
@@ -59,7 +59,7 @@ cd fuzz && cargo fuzz run tokenizer     # one fuzz target (needs cargo install c
 ## Before you start
 
 Check [`TODO.md`](TODO.md) and the open
-[issues](https://github.com/poopware-laboratories/poopterm/issues) first. Someone may
+[issues](https://github.com/apexsur/arara/issues) first. Someone may
 already be working on the change, an issue may set out how it should be
 done, or a higher-priority item may come first. Comment on an issue to claim
 it, and link the issue from your pull request (`Closes #N`).
@@ -149,7 +149,7 @@ input events ──► App (UI thread) ──► input::{keys,mouse,paste} ─�
 | `src/present/` | Putting software-drawn frames on screen without softbuffer: our own Wayland (`wl_shm`) and X11 (MIT-SHM) presenters over shared memory. |
 | `src/gpu/` | Data for the GPU renderers (glyph outlines, quads, atlas), kept free of GPU calls, and the Vulkan renderer that draws the grid. |
 | `src/dbus/`, `src/notifier/`, `cgroup*.rs` | Desktop integration: our own D-Bus client, notifications, and per-tab cgroups on Linux. |
-| `src/bench/` | `poopterm --benchmark`: the headless benchmark and its corpus of real-world workloads. |
+| `src/bench/` | `ara --benchmark`: the headless benchmark and its corpus of real-world workloads. |
 | Top level | `cli` (arguments, help and their errors), `config`, `theme`, `fonts`, `width` (generated width table), `clipboard`, `session_store`, `shell_integration`, `sixel`, `wallpaper`, `platform`, `terminfo`, `allocator` (mimalloc options), `cpu` (runtime CPU dispatch), `library` (run-time `dlopen`), `mapped` (read-only file mappings). |
 
 Details: [`docs/architecture.md`](docs/architecture.md).
@@ -271,11 +271,13 @@ a week, or at once for a security fix.
   follow the same form.
 - **Versioning:** `YEAR.MONTH.PATCH` (two-digit year, month without a leading zero, e.g. 26.1.0 for January), plus a random
   codename per release (26.10.0 is "Giga Fly"). Put the codename in
-  `[package.metadata.poopterm] codename` in `Cargo.toml` and in the
+  `[package.metadata.arara] codename` in `Cargo.toml` and in the
   changelog heading (`## 26.10.0 "Giga Fly" — date`); CI uses it in the
   release title. Patch releases keep their release's codename. To choose
   the next month's codename instead of a random one, set
   `next-codename` beside `codename`; that release uses it and removes it.
+  `first-version` there is the first release named Arara, noted by that
+  release: packages replace every `poopterm` before it. Leave it alone.
 - **Releases are weekly.** Every Monday at 06:00 UTC CI checks `main`'s
   head and, if it is fully green and anything besides release bookkeeping
   changed since the last tag, releases it. A push to `main` releases on its
@@ -286,13 +288,15 @@ a week, or at once for a security fix.
   is `due()` in `scripts/release.py`.
 - A release increments the patch or starts a new
   month at `YY.M.0` with a new random codename. It commits `Cargo.toml`,
-  `Cargo.lock`, `CHANGELOG.md` and `Formula/poopterm.rb` together and
+  `Cargo.lock`, `CHANGELOG.md` and `Formula/arara.rb` together and
   atomically pushes the commit and tag only if `main` still matches the
   checked revision: one push per release, so merges cannot race it. If `main`
   moved, the run skips; the newer commit's push catches up once eight days
   have passed, or run the workflow by hand. Then it builds
   the Debian and RPM packages from the tag and attaches them to a draft
-  release; the `release-arm` and `release-armhf` jobs attach the arm64 and
+  release, together with the empty `poopterm` package (`Architecture: all`)
+  that brings the Debian one to people who installed it under the project's
+  old name; the `release-arm` and `release-armhf` jobs attach the arm64 and
   32-bit armhf Debian packages (`scripts/release-arm64.sh`,
   `scripts/release-armhf.sh`), then the `release-ios` job builds the unsigned IPA from the same tag
   on macOS (`scripts/release-ios.sh`), attaches it and only then publishes
@@ -314,5 +318,5 @@ a week, or at once for a security fix.
 
 Unit tests cannot see pixels. For rendering changes, run the app
 (`cargo run --release`) and look, or compare screenshots of a fixed screen
-before and after, and partial redraws against `POOPTERM_FULL_REDRAW=1`; the process is described in
+before and after, and partial redraws against `ARARA_FULL_REDRAW=1`; the process is described in
 [`docs/testing.md`](docs/testing.md#visual-checks).

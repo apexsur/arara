@@ -2,7 +2,7 @@
 //! error, never a crash; the loader creates instances that see a device and
 //! pass the Khronos validation layer; and without drivers it fails cleanly.
 //!
-//! Tests that need a loader skip without one, unless `POOPTERM_REQUIRE_VULKAN`
+//! Tests that need a loader skip without one, unless `ARARA_REQUIRE_VULKAN`
 //! is 1, as on Linux CI, which installs Mesa's software driver and the
 //! validation layer.
 use super::handle::{RawBuffer, RawImage, RawImageView, RawInstance, RawPhysicalDevice, RawQueue};
@@ -34,7 +34,7 @@ use std::{
 };
 
 pub(super) fn required() -> bool {
-	env::var("POOPTERM_REQUIRE_VULKAN").is_ok_and(|value| value == "1")
+	env::var("ARARA_REQUIRE_VULKAN").is_ok_and(|value| value == "1")
 }
 
 /// The system's Vulkan with a driver behind it, or `None` where there is
@@ -57,7 +57,7 @@ pub(super) fn entry() -> Option<Entry> {
 		Ok(probe) => probe,
 		Err(_) => return Some(entry),
 	};
-	match probe.create_instance(c"poopterm tests") {
+	match probe.create_instance(c"arara tests") {
 		Ok(_) => Some(entry),
 		Err(error) if required() => panic!("{error}"),
 		Err(error) => {
@@ -69,11 +69,11 @@ pub(super) fn entry() -> Option<Entry> {
 
 #[test]
 fn a_missing_library_is_an_error_that_names_it() {
-	let Err(message) = Library::open(c"libpoopterm-no-such-library.so.9") else {
+	let Err(message) = Library::open(c"libarara-no-such-library.so.9") else {
 		panic!("opened a library that does not exist");
 	};
 	assert!(
-		message.contains("libpoopterm-no-such-library.so.9"),
+		message.contains("libarara-no-such-library.so.9"),
 		"{message}"
 	);
 }
@@ -93,8 +93,11 @@ fn a_library_without_vulkan_lacks_get_instance_proc_addr() {
 #[test]
 fn a_function_the_loader_lacks_is_an_error_that_names_it() {
 	let Some(entry) = entry() else { return };
-	let missing = entry.function(RawInstance::NULL, c"vkPoopNoSuchFunction");
-	assert_eq!(missing.err(), Some(Error::Missing(c"vkPoopNoSuchFunction")));
+	let missing = entry.function(RawInstance::NULL, c"vkAraraNoSuchFunction");
+	assert_eq!(
+		missing.err(),
+		Some(Error::Missing(c"vkAraraNoSuchFunction"))
+	);
 	assert!(
 		entry
 			.function(RawInstance::NULL, c"vkCreateInstance")
@@ -107,7 +110,7 @@ fn an_instance_asks_for_the_newest_version_used_and_sees_a_device() {
 	let Some(entry) = entry() else { return };
 	let loader = major_minor(entry.version().expect("version"));
 	assert!(loader >= (1, 3), "{loader:?}");
-	let instance = entry.create_instance(c"poopterm tests").expect("instance");
+	let instance = entry.create_instance(c"arara tests").expect("instance");
 	let expected = if loader >= (1, 4) { (1, 4) } else { (1, 3) };
 	assert_eq!(major_minor(instance.api_version()), expected);
 	let devices = instance.physical_devices().expect("devices");
@@ -129,7 +132,7 @@ fn an_instance_asks_for_the_newest_version_used_and_sees_a_device() {
 fn run_child(vars: &[(&str, &str)]) -> String {
 	let mut child = Command::new(env::current_exe().unwrap())
 		.args(["--exact", "gpu::vk::loader_tests::child", "--nocapture"])
-		.env("POOPTERM_VK_CHILD", "1")
+		.env("ARARA_VK_CHILD", "1")
 		.envs(vars.iter().copied())
 		.stdout(Stdio::piped())
 		.stderr(Stdio::piped())
@@ -179,13 +182,13 @@ const CHILD_DEADLINE: Duration = Duration::from_secs(120);
 /// prints how that went.
 #[test]
 fn child() {
-	if env::var_os("POOPTERM_VK_CHILD").is_none() {
+	if env::var_os("ARARA_VK_CHILD").is_none() {
 		return;
 	}
 	let Ok(entry) = Entry::load() else {
 		return println!("child: no loader");
 	};
-	match entry.create_instance(c"poopterm child") {
+	match entry.create_instance(c"arara child") {
 		Ok(instance) => {
 			println!(
 				"child: {} devices",
@@ -245,7 +248,7 @@ fn child() {
 /// a family that shows on it, how many images it has once made and remade
 /// at 32×24, and what presenting a few frames on it came to.
 fn headless_swapchains(entry: Entry) -> Result<Vec<(Plan, usize, Vec<Presented>)>, Error> {
-	let instance = Rc::new(entry.create_window_instance(c"poopterm tests", Platform::Headless)?);
+	let instance = Rc::new(entry.create_window_instance(c"arara tests", Platform::Headless)?);
 	// SAFETY: a headless surface has no window handles to keep live.
 	let surface = Rc::new(unsafe { Surface::new(&instance, Window::Headless) }?);
 	let mut made = Vec::new();
@@ -314,7 +317,7 @@ fn a_window_instance_for_a_platform_the_loader_offers_is_made() {
 				.iter()
 				.any(|offered| offered.as_bytes() == name.to_bytes())
 		});
-		let made = entry.create_window_instance(c"poopterm tests", platform);
+		let made = entry.create_window_instance(c"arara tests", platform);
 		assert_eq!(made.is_ok(), all, "{platform:?} with {offered:?}");
 	}
 }
@@ -333,7 +336,7 @@ pub(super) fn offscreen(instance: Rc<Instance>) -> Result<Device, Error> {
 #[test]
 fn a_loader_without_drivers_fails_to_create_an_instance() {
 	let Some(_) = entry() else { return };
-	let nowhere = "/nonexistent/poopterm-driver.json";
+	let nowhere = "/nonexistent/arara-driver.json";
 	let output = run_child(&[("VK_DRIVER_FILES", nowhere), ("VK_ICD_FILENAMES", nowhere)]);
 	// VK_ERROR_INCOMPATIBLE_DRIVER: the loader found no driver.
 	assert!(output.contains("child: VkResult -9"), "{output}");
@@ -412,7 +415,7 @@ fn closing_one_loader_leaves_another_usable() {
 #[test]
 fn every_device_is_described_and_one_can_draw_offscreen() {
 	let Some(entry) = entry() else { return };
-	let instance = entry.create_instance(c"poopterm tests").expect("instance");
+	let instance = entry.create_instance(c"arara tests").expect("instance");
 	let handles = instance.physical_devices().expect("devices");
 	let devices: Vec<_> = (handles.iter())
 		.map(|&handle| instance.describe(handle).expect("description"))
@@ -450,7 +453,7 @@ fn every_device_is_described_and_one_can_draw_offscreen() {
 #[test]
 fn a_device_is_made_with_the_needed_features_and_a_queue_that_draws() {
 	let Some(entry) = entry() else { return };
-	let instance = Rc::new(entry.create_instance(c"poopterm tests").expect("instance"));
+	let instance = Rc::new(entry.create_instance(c"arara tests").expect("instance"));
 	let device = offscreen(instance.clone()).expect("device");
 	assert_ne!(device.queue(), RawQueue::NULL);
 	// A second device on the same GPU is independent of the first.
@@ -463,7 +466,7 @@ fn a_device_is_made_with_the_needed_features_and_a_queue_that_draws() {
 #[test]
 fn every_device_has_memory_for_each_use() {
 	let Some(entry) = entry() else { return };
-	let instance = entry.create_instance(c"poopterm tests").expect("instance");
+	let instance = entry.create_instance(c"arara tests").expect("instance");
 	for device in instance.physical_devices().expect("devices") {
 		let types = instance.memory_types(device);
 		// The specification promises a device-local type and a host-visible
@@ -493,7 +496,7 @@ const PURPOSES: [(Usage, u32); 3] = [
 #[test]
 fn buffers_get_memory_for_their_purpose_and_the_cpu_sees_what_it_should() {
 	let Some(entry) = entry() else { return };
-	let instance = Rc::new(entry.create_instance(c"poopterm tests").expect("instance"));
+	let instance = Rc::new(entry.create_instance(c"arara tests").expect("instance"));
 	let device = Rc::new(offscreen(instance).expect("device"));
 	let size = NonZeroUsize::new(65_536 + 3).unwrap();
 	for (purpose, usage) in PURPOSES {
@@ -533,7 +536,7 @@ const IMAGES: [(&str, Format, [u32; 3], u32); 2] = [
 #[test]
 fn images_are_made_within_the_devices_limits() {
 	let Some(entry) = entry() else { return };
-	let instance = Rc::new(entry.create_instance(c"poopterm tests").expect("instance"));
+	let instance = Rc::new(entry.create_instance(c"arara tests").expect("instance"));
 	let device = Rc::new(offscreen(instance).expect("device"));
 	let images: Vec<_> = (IMAGES.iter())
 		.map(|&(_, format, size, usage)| Image::new(&device, format, size, usage).expect("image"))
@@ -557,7 +560,7 @@ fn images_are_made_within_the_devices_limits() {
 #[test]
 fn a_timeline_starts_at_zero_and_waiting_past_it_times_out() {
 	let Some(entry) = entry() else { return };
-	let instance = Rc::new(entry.create_instance(c"poopterm tests").expect("instance"));
+	let instance = Rc::new(entry.create_instance(c"arara tests").expect("instance"));
 	let device = Rc::new(offscreen(instance).expect("device"));
 	let timeline = Timeline::new(&device).expect("timeline");
 	assert_eq!(timeline.reached(), Ok(0));
@@ -573,7 +576,7 @@ fn a_timeline_starts_at_zero_and_waiting_past_it_times_out() {
 #[test]
 fn submitted_commands_raise_the_timeline_once_the_gpu_finishes() {
 	let Some(entry) = entry() else { return };
-	let instance = Rc::new(entry.create_instance(c"poopterm tests").expect("instance"));
+	let instance = Rc::new(entry.create_instance(c"arara tests").expect("instance"));
 	let device = Rc::new(offscreen(instance).expect("device"));
 	let timeline = Rc::new(Timeline::new(&device).expect("timeline"));
 	let mut first = Commands::new(&timeline).expect("commands");

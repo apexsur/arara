@@ -14,7 +14,7 @@ fn address(function: Option<VoidFunction>) -> usize {
 #[test]
 fn every_function_is_the_one_its_name_looks_up() {
 	let instance = install(with_devices(&[]))
-		.create_instance(c"poopterm")
+		.create_instance(c"arara")
 		.unwrap();
 	let lookup = |name: &'static CStr| address(instance.entry.function(instance.handle, name).ok());
 	let fields: [(&CStr, usize, usize); 8] = [
@@ -73,7 +73,7 @@ fn every_function_is_the_one_its_name_looks_up() {
 #[test]
 fn every_optional_function_is_the_one_its_name_looks_up_or_none() {
 	let instance = install(with_devices(&[]))
-		.create_instance(c"poopterm")
+		.create_instance(c"arara")
 		.unwrap();
 	let lookup = |name: &'static CStr| address(instance.entry.function(instance.handle, name).ok());
 	let fields: [(&CStr, Option<usize>, usize); 2] = [

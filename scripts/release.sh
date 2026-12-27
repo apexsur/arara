@@ -26,10 +26,10 @@ if [[ "$remote" == "$GITHUB_SHA" ]]; then
   # the formula and PKGBUILD go in it too: a release pushes to main exactly once.
   python3 scripts/release.py --formula "$version"
   python3 scripts/release.py --pkgbuild "$version"
-  git add Cargo.toml Cargo.lock CHANGELOG.md Formula/poopterm.rb packaging/arch/PKGBUILD
+  git add Cargo.toml Cargo.lock CHANGELOG.md Formula/arara.rb packaging/arch/PKGBUILD
   # Pushed with the deploy key, which triggers workflows: [skip ci] stops
   # this commit from releasing again.
-  git commit -m "chore(release): ${version} after green CI" -m "[skip ci]" -m "Poopterm-Release-For: ${GITHUB_SHA}"
+  git commit -m "chore(release): ${version} after green CI" -m "[skip ci]" -m "Arara-Release-For: ${GITHUB_SHA}"
   git tag "v${version}"
   # Atomic publication plus a lease closes the race between the fetch and push.
   # This is a fast-forward; the lease also rejects a newer main in the meantime.
@@ -42,11 +42,11 @@ if [[ "$remote" == "$GITHUB_SHA" ]]; then
     fi
     exit 1
   fi
-elif [[ "$(git log -1 --format=%B origin/main)" == *"Poopterm-Release-For: ${GITHUB_SHA}"* ]]; then
+elif [[ "$(git log -1 --format=%B origin/main)" == *"Arara-Release-For: ${GITHUB_SHA}"* ]]; then
   # A rerun after a publishing failure resumes this release, without another bump.
   git checkout --detach origin/main
   version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')
-  codename=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["metadata"]["poopterm"]["codename"])')
+  codename=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["metadata"]["arara"]["codename"])')
   [[ "$(git rev-parse "v${version}")" == "$(git rev-parse HEAD)" ]]
 else
   echo 'main moved since this CI run; skipping release.'
@@ -71,10 +71,16 @@ if [[ $deb == no || $rpm == no ]]; then
   bash scripts/package-deb-container.sh amd64 dist
   bash scripts/package-rpm.sh
   shopt -s nullglob
-  debs=(dist/poopterm_"${version}"-1_*.deb)
-  rpms=(dist/poopterm-"${version}"-1.*.rpm)
+  debs=(dist/arara_"${version}"-1_*.deb)
+  rpms=(dist/arara-"${version}"-1.*.rpm)
   if ((${#debs[@]} != 1 || ${#rpms[@]} != 1)); then
     echo "expected exactly one Debian and one RPM package of ${version} in dist/, found ${#debs[@]} and ${#rpms[@]}" >&2
+    exit 1
+  fi
+  # Brings the package above to those who installed it as `poopterm`.
+  transitional="dist/poopterm_${version}-1_all.deb"
+  if [[ ! -f "$transitional" ]]; then
+    echo "expected the transitional ${transitional}, which the build did not make" >&2
     exit 1
   fi
 fi
@@ -86,11 +92,11 @@ if [[ $state == none ]]; then
   if built=$(python3 scripts/pgo.py describe); then
     printf '\n### Build\n\n- x86-64 packages: %s\n' "$built" >> "$work/release-notes.md"
   fi
-  gh release create "v${version}" --draft --verify-tag --title "Poopterm ${version} \"${codename}\"" --notes-file "$work/release-notes.md"
+  gh release create "v${version}" --draft --verify-tag --title "Arara ${version} \"${codename}\"" --notes-file "$work/release-notes.md"
 fi
 # The APT feed polls this release asset and republishes it from GitHub Pages.
 if [[ $deb == no ]]; then
-  gh release upload "v${version}" "${debs[0]}" --clobber
+  gh release upload "v${version}" "${debs[0]}" "$transitional" --clobber
 fi
 if [[ $rpm == no ]]; then
   gh release upload "v${version}" "${rpms[0]}" --clobber

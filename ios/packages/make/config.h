@@ -1,5 +1,5 @@
 /*
- * GNU make's configuration for Poopterm's command libraries, written by
+ * GNU make's configuration for Arara's command libraries, written by
  * hand (configure is never run): Darwin's libc, recipes started with
  * vfork and exec (which the command shim runs in this process), one job
  * at a time (no jobserver), and /bin/sh -c answered by the shell.

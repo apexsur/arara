@@ -1,10 +1,15 @@
 [package]
-name = "poopterm"
+name = "arara"
 version = "26.12.5"
 edition = "2024"
 license = "AGPL-3.0-or-later"
 
-[package.metadata.poopterm]
+# The command is `ara`: TeX Live has an `arara` of its own.
+[[bin]]
+name = "ara"
+path = "src/main.rs"
+
+[package.metadata.arara]
 # Versions are YEAR.MONTH.PATCH; each month gets a random codename, patches keep it.
 # next-codename, when set, is the next month's codename instead; the release removes it.
 codename = "Frosty Firefly"
@@ -49,7 +54,7 @@ codegen-units = 1
 strip = true
 panic = "abort"
 overflow-checks = false
-# Panic locations name `poopterm-<version>/src/...` and `<crate>-<version>/...`
+# Panic locations name `arara-<version>/src/...` and `<crate>-<version>/...`
 # instead of /home/<user>/.cargo/registry/...: no user names or build
 # directories in released binaries, and the same bytes from any checkout.
 trim-paths = "all"

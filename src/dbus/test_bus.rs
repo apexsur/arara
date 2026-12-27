@@ -17,7 +17,7 @@ impl TestBus {
 	pub(crate) fn start() -> Option<Self> {
 		static NEXT: AtomicU32 = AtomicU32::new(0);
 		let name = format!(
-			"poopterm-bus-{}-{}",
+			"arara-bus-{}-{}",
 			std::process::id(),
 			NEXT.fetch_add(1, Ordering::Relaxed)
 		);

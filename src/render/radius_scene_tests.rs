@@ -226,7 +226,7 @@ fn the_search_box_rounds_its_field_by_six_at_every_scale() {
 			top: 44 * scale,
 			scale,
 		};
-		let model = search_box(place, ("poop", 1, 8), 12.0 * scale as f32, &theme);
+		let model = search_box(place, ("arara", 1, 8), 12.0 * scale as f32, &theme);
 		let mut scene = Scene::new(place.window.0, place.window.1);
 		draw_popover(&mut scene, &mut fonts(), &model);
 		let radii: Vec<_> = round_rects(&scene).into_iter().map(|(_, r)| r).collect();

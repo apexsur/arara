@@ -1,8 +1,8 @@
-# Poopterm as a Nix flake: the package, an overlay, an app, a development
+# Arara as a Nix flake: the package, an overlay, an app, a development
 # shell and the checks CI runs (`nix flake check`).
 #
-#   nix run github:poopware-laboratories/poopterm
-#   nix profile install github:poopware-laboratories/poopterm
+#   nix run github:apexsur/arara
+#   nix profile install github:apexsur/arara
 #   nix develop            # the pinned nightly, the display libraries, the CI tools
 #
 # The compiler is the dated nightly rust-toolchain.toml pins, from
@@ -10,7 +10,7 @@
 # date (`nix flake update rust-overlay`). The version is read from
 # Cargo.toml and the crates from Cargo.lock, so releases change nothing here.
 {
-  description = "Poopterm, a hardware-accelerated terminal emulator";
+  description = "Arara, a hardware-accelerated terminal emulator";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -64,17 +64,20 @@
         pkgs.callPackage ./nix/package.nix {
           toolchain = toolchainFor pkgs;
         };
+      # Its name before the rename, for configurations that still use it.
+      renamed = lib.warn "poopterm is now called arara";
     in
     {
       packages = forEachSystem (pkgs: rec {
-        poopterm = packageFor pkgs;
+        arara = packageFor pkgs;
         # The plain release build (fat LTO, no PGO or BOLT): one build
         # instead of the default's three builds and two training runs.
-        poopterm-plain = poopterm.override { enablePgo = false; };
-        default = poopterm;
+        arara-plain = arara.override { enablePgo = false; };
+        default = arara;
+        poopterm = renamed arara;
       });
 
-      # Adds `poopterm` to a nixpkgs, built with the pinned nightly
+      # Adds `arara` to a nixpkgs, built with the pinned nightly
       # whatever overlays that nixpkgs already has.
       overlays.default =
         final: prev:
@@ -82,16 +85,17 @@
           pkgs = prev.extend rust-overlay.overlays.default;
         in
         {
-          poopterm = packageFor pkgs;
+          arara = packageFor pkgs;
+          poopterm = renamed final.arara;
         };
 
       apps = forEachSystem (pkgs: rec {
-        poopterm = {
+        arara = {
           type = "app";
-          program = lib.getExe self.packages.${pkgs.stdenv.hostPlatform.system}.poopterm;
-          meta.description = "Run Poopterm";
+          program = lib.getExe self.packages.${pkgs.stdenv.hostPlatform.system}.arara;
+          meta.description = "Run Arara";
         };
-        default = poopterm;
+        default = arara;
       });
 
       devShells = forEachSystem (pkgs: {
@@ -110,7 +114,7 @@
               "aarch64-apple-darwin"
             ];
           };
-          package = self.packages.${pkgs.stdenv.hostPlatform.system}.poopterm;
+          package = self.packages.${pkgs.stdenv.hostPlatform.system}.arara;
         };
       });
 
@@ -119,7 +123,7 @@
         import ./nix/checks.nix {
           inherit pkgs;
           toolchain = fullToolchainFor pkgs;
-          package = self.packages.${pkgs.stdenv.hostPlatform.system}.poopterm;
+          package = self.packages.${pkgs.stdenv.hostPlatform.system}.arara;
         }
       );
 

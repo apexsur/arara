@@ -12,9 +12,9 @@ pub(crate) struct Credit {
 	pub(crate) license: &'static str,
 }
 
-const POOPTERM: Credit = Credit {
-	author: "Poopterm contributors",
-	source: "github.com/poopware-laboratories/poopterm",
+const ARARA: Credit = Credit {
+	author: "Arara contributors",
+	source: "github.com/apexsur/arara",
 	license: "AGPL-3.0-or-later",
 };
 
@@ -65,8 +65,8 @@ impl ThemeKind {
 				"github.com/sdras/night-owl-vscode-theme",
 				"MIT",
 			),
-			Self::MacOsDark | Self::MacOsLight | Self::AmoledBlack | Self::Poop | Self::Custom => {
-				return POOPTERM;
+			Self::MacOsDark | Self::MacOsLight | Self::AmoledBlack | Self::Arara | Self::Custom => {
+				return ARARA;
 			}
 		};
 		Credit {

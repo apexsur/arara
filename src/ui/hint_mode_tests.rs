@@ -229,7 +229,7 @@ fn over_terminal(cols: usize, rows: usize, bytes: &str) -> Option<HintMode> {
 		theme::{Theme, ThemeKind},
 		ui::hints::rows_of,
 	};
-	let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Arara), "/".into());
 	crate::parser::Parser::new().advance(&mut term, bytes.as_bytes());
 	let mut frame = Frame::default();
 	term.snapshot(&mut frame);
@@ -411,7 +411,7 @@ fn what_is_shown_is_what_gets_labelled_in_history_and_on_the_alternate_screen() 
 		theme::{Theme, ThemeKind},
 		ui::hints::rows_of,
 	};
-	let mut term = Term::new(20, 3, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(20, 3, Theme::from_kind(ThemeKind::Arara), "/".into());
 	let mut parser = crate::parser::Parser::new();
 	parser.advance(&mut term, b"/l0\r\n/l1\r\n/l2\r\n/l3\r\n/l4\r\n/l5");
 	let bottom = |term: &Term| {

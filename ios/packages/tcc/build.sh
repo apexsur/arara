@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds TinyCC (https://repo.or.cz/tinycc.git, LGPL-2.1) as a Poopterm
+# Builds TinyCC (https://repo.or.cz/tinycc.git, LGPL-2.1) as an Arara
 # command library, `tcc`, which compiles C and runs it in memory
 # (`tcc -run file.c`): its sources with the changes of tcc-ios.patch
 # (applied with patch), the hand-written config.h of this directory, and

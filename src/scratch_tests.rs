@@ -6,14 +6,14 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-/// A fresh, empty directory `poopterm-<kind>-<pid>-<name>` under the
+/// A fresh, empty directory `arara-<kind>-<pid>-<name>` under the
 /// temporary directory, removed with everything in it when dropped. The
 /// process id keeps concurrent test runs apart.
 pub(crate) struct Scratch(PathBuf);
 
 impl Scratch {
 	pub(crate) fn new(kind: &str, name: &str) -> Self {
-		let dir = std::env::temp_dir().join(format!("poopterm-{kind}-{}-{name}", std::process::id()));
+		let dir = std::env::temp_dir().join(format!("arara-{kind}-{}-{name}", std::process::id()));
 		let _ = fs::remove_dir_all(&dir);
 		fs::create_dir_all(&dir).unwrap();
 		Self(dir)
@@ -69,7 +69,7 @@ fn scratch_directories_of_different_names_are_apart() {
 	assert_ne!(&*a, &*b);
 	let name = a.file_name().unwrap().to_string_lossy().into_owned();
 	assert!(
-		name.starts_with("poopterm-scratch-") && name.ends_with("-a"),
+		name.starts_with("arara-scratch-") && name.ends_with("-a"),
 		"{name}"
 	);
 	assert!(name.contains(&std::process::id().to_string()));

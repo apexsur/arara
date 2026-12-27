@@ -29,12 +29,13 @@ class DebianPackage(unittest.TestCase):
         upload = step('Upload Debian package')
         self.assertIn('actions/upload-artifact@', upload)
         self.assertRegex(upload, r'archive: false\n')
-        self.assertRegex(upload, r'path: dist/\*\.deb\n')
+        # One file, as a direct upload takes: not the transitional package too.
+        self.assertRegex(upload, r'path: dist/arara_\*\.deb\n')
 
     def test_the_direct_upload_has_no_name_to_download_it_by(self):
         # A direct upload is named after its file, so a step downloading
-        # `poopterm-deb` would fail; releases build their own package instead.
-        self.assertNotIn('name: poopterm-deb', WORKFLOW)
+        # `arara-deb` would fail; releases build their own package instead.
+        self.assertNotIn('name: arara-deb', WORKFLOW)
 
     def test_only_the_fedora_job_downloads_and_never_a_release(self):
         # What ships is built in the release jobs, from the tag alone.
@@ -115,8 +116,8 @@ class ArmDebianPackage(unittest.TestCase):
         built = self.SCRIPT.index('--inside "$build"')
         tried = self.SCRIPT.index(' debian:13 ')
         self.assertLess(built, tried)
-        for check in ['apt-get install -qy --no-install-recommends "/$1"', 'poopterm --version',
-                      'infocmp xterm-poopterm']:
+        for check in ['apt-get install -qy --no-install-recommends "/$1"', 'ara --version',
+                      'infocmp xterm-arara']:
             self.assertIn(check, self.SCRIPT[tried:])
 
     def test_the_release_attaches_it_between_the_draft_and_its_publication(self):
@@ -128,15 +129,15 @@ class ArmDebianPackage(unittest.TestCase):
         # Never interpolated into the shell command itself.
         self.assertIn('VERSION: ${{ needs.release.outputs.version }}', attach)
         self.assertIn('run: bash scripts/release-arm64.sh "$VERSION"', attach)
-        self.assertIn('group: poopterm-release-arm\n', release)
+        self.assertIn('group: arara-release-arm\n', release)
         self.assertIn('cancel-in-progress: false', release)
 
     def test_the_released_package_gets_a_signed_build_provenance(self):
         release = job('release-arm')
         attest = step('Attest the released arm64 package')
         self.assertIn('uses: actions/attest-build-provenance@', attest)
-        self.assertIn('subject-path: dist/poopterm_*_arm64.deb', attest)
-        self.assertIn("if: hashFiles('dist/poopterm_*_arm64.deb') != ''", attest)
+        self.assertIn('subject-path: dist/arara_*_arm64.deb', attest)
+        self.assertIn("if: hashFiles('dist/arara_*_arm64.deb') != ''", attest)
         self.assertLess(release.index('- name: Attach the arm64 package to the release'),
                         release.index('- name: Attest the released arm64 package'))
 
@@ -189,8 +190,8 @@ class ArmhfDebianPackage(unittest.TestCase):
         tried = self.SCRIPT.index(' debian:13 ')
         self.assertLess(self.SCRIPT.index('-armhf.sh --pack\n'), tried)
         self.assertIn('QEMU_CPU=cortex-a9,neon=off,vfp-d32=off', self.SCRIPT[:tried])
-        for check in ['apt-get install -qy --no-install-recommends "/$1"', 'poopterm --version',
-                      'poopterm --benchmark', 'infocmp xterm-poopterm']:
+        for check in ['apt-get install -qy --no-install-recommends "/$1"', 'ara --version',
+                      'ara --benchmark', 'infocmp xterm-arara']:
             self.assertIn(check, self.SCRIPT[tried:])
 
     def test_the_release_attaches_it_between_the_draft_and_its_publication(self):
@@ -199,15 +200,15 @@ class ArmhfDebianPackage(unittest.TestCase):
         self.assertIn('ref: v${{ needs.release.outputs.version }}', release)
         # Never interpolated into the shell command itself.
         self.assertIn('VERSION: ${{ needs.release.outputs.version }}', step('Attach the armhf package to the release'))
-        self.assertIn('group: poopterm-release-armhf\n', release)
+        self.assertIn('group: arara-release-armhf\n', release)
         self.assertIn('cancel-in-progress: false', release)
 
     def test_the_released_package_gets_a_signed_build_provenance(self):
         release = job('release-armhf')
         attest = step('Attest the released armhf package')
         self.assertIn('uses: actions/attest-build-provenance@', attest)
-        self.assertIn('subject-path: dist/poopterm_*_armhf.deb', attest)
-        self.assertIn("if: hashFiles('dist/poopterm_*_armhf.deb') != ''", attest)
+        self.assertIn('subject-path: dist/arara_*_armhf.deb', attest)
+        self.assertIn("if: hashFiles('dist/arara_*_armhf.deb') != ''", attest)
         self.assertLess(release.index('- name: Attach the armhf package to the release'),
                         release.index('- name: Attest the released armhf package'))
 
@@ -259,7 +260,7 @@ class Provenance(unittest.TestCase):
         # built a downloaded package.
         attest = step('Attest the released package')
         self.assertIn('uses: actions/attest-build-provenance@', attest)
-        self.assertRegex(attest, r'subject-path: \|\n +dist/poopterm_\*\.deb\n +dist/poopterm-\*\.rpm\n')
+        self.assertRegex(attest, r'subject-path: \|\n +dist/arara_\*\.deb\n +dist/poopterm_\*\.deb\n +dist/arara-\*\.rpm\n')
 
     def test_provenance_is_attested_after_the_release_built_the_package(self):
         release = job('release')
@@ -270,7 +271,7 @@ class Provenance(unittest.TestCase):
         # A run that lost the race to a newer commit, or found the release
         # finished, builds no package.
         attest = step('Attest the released package')
-        self.assertIn("if: hashFiles('dist/poopterm_*.deb') != ''", attest)
+        self.assertIn("if: hashFiles('dist/arara_*.deb') != ''", attest)
 
     def test_only_the_release_jobs_may_sign(self):
         for name in ['release', 'release-arm', 'release-armhf', 'release-windows', 'release-ios']:
@@ -289,7 +290,7 @@ class FedoraPackage(unittest.TestCase):
         self.assertIn('container: registry.fedoraproject.org/fedora:latest', fedora)
         install = step('Install the RPM package and run it')
         self.assertLess(fedora.index('bash scripts/package-rpm.sh'), fedora.index('dnf install -y dist/*.rpm'))
-        for check in ['rpm -V poopterm', 'poopterm --version', 'infocmp xterm-poopterm']:
+        for check in ['rpm -V arara', 'ara --version', 'infocmp xterm-arara']:
             self.assertIn(check, install)
 
     def test_the_packaging_script_tests_run_where_rpmbuild_exists(self):
@@ -304,9 +305,9 @@ class FedoraPackage(unittest.TestCase):
         self.assertIn('needs: [debian-package]', fedora)
         self.assertNotIn('cargo', fedora)
         for body in [step('Hand the binary to the Fedora job'), step('Take the binary from the Debian job')]:
-            self.assertIn('name: poopterm-linux-amd64\n', body)
+            self.assertIn('name: arara-linux-amd64\n', body)
         # Artifacts lose the mode, and the RPM would install a plain file.
-        self.assertLess(fedora.index('chmod +x target/release/poopterm'), fedora.index('bash scripts/package-rpm.sh'))
+        self.assertLess(fedora.index('chmod +x target/release/ara'), fedora.index('bash scripts/package-rpm.sh'))
 
     def test_the_package_uploads_as_the_rpm_itself_not_a_zip(self):
         upload = step('Upload RPM package')
@@ -337,9 +338,9 @@ class ArchPackage(unittest.TestCase):
 
     def test_the_package_is_installed_and_run_without_its_debug_package(self):
         install = step('Install the Arch package and run it')
-        self.assertIn('pacman -U --noconfirm /tmp/arch/poopterm-[0-9]*.pkg.tar.zst', install)
-        self.assertIn('poopterm --version', install)
-        self.assertIn('infocmp xterm-poopterm', install)
+        self.assertIn('pacman -U --noconfirm /tmp/arch/arara-[0-9]*.pkg.tar.zst', install)
+        self.assertIn('ara --version', install)
+        self.assertIn('infocmp xterm-arara', install)
 
 
 class CiPassed(unittest.TestCase):
@@ -414,19 +415,19 @@ class WindowsRelease(unittest.TestCase):
         self.assertIn('ref: v${{ needs.release.outputs.version }}', body)
         self.assertIn('run: cargo build --release --locked', body)
         attach = step('Attach the Windows build to the release')
-        self.assertIn('gh release upload "v$VERSION" dist/poopterm.exe "dist/poopterm-$VERSION-windows-x64.zip" --clobber', attach)
-        self.assertIn('group: poopterm-release-windows', body)
+        self.assertIn('gh release upload "v$VERSION" dist/ara.exe "dist/arara-$VERSION-windows-x64.zip" --clobber', attach)
+        self.assertIn('group: arara-release-windows', body)
         self.assertIn('cancel-in-progress: false', body)
 
     def test_the_windows_assets_get_signed_provenance(self):
         attest = step('Attest the released Windows build')
         self.assertIn('subject-path: |', attest)
-        self.assertIn('dist/poopterm.exe', attest)
-        self.assertIn('dist/poopterm-*-windows-x64.zip', attest)
+        self.assertIn('dist/ara.exe', attest)
+        self.assertIn('dist/arara-*-windows-x64.zip', attest)
 
     def test_the_winget_manifest_is_made_from_the_released_zip(self):
         manifest = step('Make the winget manifest')
-        self.assertIn('run: bash scripts/winget-manifest.sh "$VERSION" "dist/poopterm-$VERSION-windows-x64.zip"', manifest)
+        self.assertIn('run: bash scripts/winget-manifest.sh "$VERSION" "dist/arara-$VERSION-windows-x64.zip"', manifest)
         upload = step('Upload the winget manifest')
         self.assertIn('name: winget-manifest', upload)
         self.assertIn('path: dist/winget/**/*.yaml', upload)
@@ -452,7 +453,7 @@ class IosApp(unittest.TestCase):
         upload = step('Upload the IPA')
         self.assertIn('actions/upload-artifact@', upload)
         self.assertRegex(upload, r'archive: false\n')
-        self.assertRegex(upload, r'path: target/ios/Poopterm\.ipa\n')
+        self.assertRegex(upload, r'path: target/ios/Arara\.ipa\n')
         self.assertRegex(upload, r'if-no-files-found: error\n')
 
     def test_the_pull_request_build_cannot_write_or_sign(self):
@@ -485,15 +486,15 @@ class IosApp(unittest.TestCase):
 
     def test_the_ios_release_has_its_own_concurrency_group(self):
         # In the release job's group, a newer pending run would cancel it.
-        self.assertIn('group: poopterm-release-ios', job('release-ios'))
+        self.assertIn('group: arara-release-ios', job('release-ios'))
         self.assertIn('cancel-in-progress: false', job('release-ios'))
 
     def test_the_released_app_gets_a_signed_build_provenance(self):
         body = job('release-ios')
         attest = step('Attest the released app')
         self.assertIn('uses: actions/attest-build-provenance@', attest)
-        self.assertIn('subject-path: dist/Poopterm-*.ipa', attest)
-        self.assertIn("if: hashFiles('dist/Poopterm-*.ipa') != ''", attest)
+        self.assertIn('subject-path: dist/Arara-*.ipa', attest)
+        self.assertIn("if: hashFiles('dist/Arara-*.ipa') != ''", attest)
         self.assertLess(body.index('- name: Attach the iOS app and publish the release'),
                         body.index('- name: Attest the released app'))
 
@@ -572,12 +573,12 @@ class BuiltPorts(unittest.TestCase):
 
     def test_only_a_cache_hit_lets_the_bundle_reuse_them(self):
         build = step('Build the IPA')
-        self.assertIn("POOPTERM_REUSE_PORTS: ${{ steps.built-ports.outputs.cache-hit == 'true' && '1' || '' }}", build)
+        self.assertIn("ARARA_REUSE_PORTS: ${{ steps.built-ports.outputs.cache-hit == 'true' && '1' || '' }}", build)
         ios = job('ios')
         self.assertLess(ios.index('- name: Restore the built iOS ports'), ios.index('- name: Build the IPA'))
 
     def test_the_bundle_rebuilds_unless_asked_and_the_builds_are_there(self):
-        reuse = BUNDLE.split('if [ "${POOPTERM_REUSE_PORTS:-}" = 1 ]', 1)
+        reuse = BUNDLE.split('if [ "${ARARA_REUSE_PORTS:-}" = 1 ]', 1)
         self.assertEqual(len(reuse), 2, 'bundle-ipa.sh never reuses built ports')
         condition, rest = reuse[1].split('\nelse\n', 1)
         self.assertIn('[ -d target/ios-commands/iphoneos ]', condition)
@@ -590,8 +591,8 @@ class BuiltPorts(unittest.TestCase):
     def test_releases_always_build_their_ports_from_scratch(self):
         release = job('release-ios')
         self.assertNotIn('ios-built-ports', release)
-        self.assertNotIn('POOPTERM_REUSE_PORTS', release)
-        self.assertNotIn('POOPTERM_REUSE_PORTS', (Path(__file__).parents[1] / 'scripts/release-ios.sh').read_text())
+        self.assertNotIn('ARARA_REUSE_PORTS', release)
+        self.assertNotIn('ARARA_REUSE_PORTS', (Path(__file__).parents[1] / 'scripts/release-ios.sh').read_text())
 
 
 class Macos(unittest.TestCase):
@@ -608,14 +609,14 @@ class Macos(unittest.TestCase):
         macos = job('macos')
         for command in ['cargo test --locked', 'cargo clippy --locked --all-targets -- -D warnings']:
             self.assertIn(command, macos)
-        self.assertIn('./target/debug/poopterm --version', step('Build and run the binary'))
+        self.assertIn('./target/debug/ara --version', step('Build and run the binary'))
 
     def test_windows_waits_for_its_windowed_binary_and_reads_the_answer(self):
         # PowerShell goes on at once unless something reads the output, and
         # a release that does not start would pass.
         run = job('windows')
-        self.assertIn('$said = ./target/release/poopterm.exe --version | Out-String\n', run)
-        self.assertIn("if ($LASTEXITCODE -ne 0 -or $said -notmatch '^poopterm \\d') { throw", run)
+        self.assertIn('$said = ./target/release/ara.exe --version | Out-String\n', run)
+        self.assertIn("if ($LASTEXITCODE -ne 0 -or $said -notmatch '^arara \\d') { throw", run)
 
     def test_both_runs_of_the_python_suite_use_the_parallel_runner(self):
         # Both jobs wait on it: run one test after another, it took 80
@@ -668,7 +669,7 @@ class FreeBSD(unittest.TestCase):
         vm = self.vm()
         self.assertIn('cargo test --locked', vm)
         self.assertIn('cargo build --locked', vm)
-        self.assertIn('./target/debug/poopterm --version', vm)
+        self.assertIn('./target/debug/ara --version', vm)
 
     def test_the_vm_makes_the_slow_builds_only_when_the_build_changed(self):
         # Fat LTO took half the job, and no FreeBSD binary ships.
@@ -720,7 +721,7 @@ class Speed(unittest.TestCase):
         self.assertNotIn('cancel-in-progress: true', WORKFLOW)
         self.assertIn('|| github.sha }}', WORKFLOW)
         release = job('release')
-        self.assertIn('group: poopterm-release', release)
+        self.assertIn('group: arara-release', release)
         self.assertIn('cancel-in-progress: false', release)
 
     def test_the_weekly_run_and_its_commits_push_run_do_not_share_a_group(self):
@@ -730,7 +731,7 @@ class Speed(unittest.TestCase):
 
 class RustCache(unittest.TestCase):
     """Dependencies are built once per pinned toolchain and lockfile, on
-    main; every other run restores them and builds only Poopterm."""
+    main; every other run restores them and builds only Arara."""
 
     def paths(self):
         top = WORKFLOW.split('\njobs:', 1)[0]
@@ -738,7 +739,7 @@ class RustCache(unittest.TestCase):
         self.assertIsNotNone(block, 'no RUST_CACHE_PATHS')
         return [line.strip() for line in block[1].splitlines()]
 
-    def test_it_keeps_dependencies_and_drops_poopterms_own_builds(self):
+    def test_it_keeps_dependencies_and_drops_araras_own_builds(self):
         paths = self.paths()
         for kept in ['~/.cargo/registry/index', '~/.cargo/registry/cache', 'target/*']:
             self.assertIn(kept, paths)
@@ -748,7 +749,7 @@ class RustCache(unittest.TestCase):
             self.assertGreater(paths.index(dropped), paths.index('target/*'))
         self.assertEqual([path for path in paths if path.startswith('!') and path.count('/') > 1], [])
 
-    def test_poopterms_own_builds_are_pruned_just_before_saving(self):
+    def test_araras_own_builds_are_pruned_just_before_saving(self):
         for name in ['check', 'macos', 'windows', 'ios']:
             body = job(name)
             prune = body.index('run: sh scripts/prune-cache.sh')
@@ -952,10 +953,10 @@ class CpuLevel(unittest.TestCase):
 
     def test_a_v2_cpu_runs_the_binary(self):
         self.assertIn('apk add --no-cache qemu-x86_64', self.check)
-        self.assertIn('qemu-x86_64 -cpu Nehalem target/debug/poopterm --version\n', self.check)
+        self.assertIn('qemu-x86_64 -cpu Nehalem target/debug/ara --version\n', self.check)
 
     def test_an_older_cpu_is_refused_with_exit_1_and_the_missing_features(self):
-        self.assertIn('qemu-x86_64 -cpu Penryn target/debug/poopterm --version 2> refused.txt || status=$?',
+        self.assertIn('qemu-x86_64 -cpu Penryn target/debug/ara --version 2> refused.txt || status=$?',
                       self.check)
         self.assertIn('test "$status" = 1', self.check)
         self.assertIn("grep -q 'needs an x86-64-v2 CPU.*lacks SSE4.2, POPCNT' refused.txt", self.check)

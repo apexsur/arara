@@ -1,4 +1,4 @@
-//! Poopterm's terminfo capabilities, read from the embedded entry, for
+//! Arara's terminfo capabilities, read from the embedded entry, for
 //! XTGETTCAP; termcap names of keys and colors are accepted too.
 use std::{collections::HashMap, sync::OnceLock};
 
@@ -10,7 +10,7 @@ pub(crate) enum Capability {
 	Text(Vec<u8>),
 }
 
-/// The capability called `name` (terminfo or termcap) in poopterm's entry.
+/// The capability called `name` (terminfo or termcap) in arara's entry.
 pub(crate) fn capability(name: &str) -> Option<Capability> {
 	static ENTRY: OnceLock<HashMap<String, Capability>> = OnceLock::new();
 	let entry = ENTRY.get_or_init(|| parse(crate::terminfo::SOURCE));
@@ -181,13 +181,13 @@ mod tests {
 	}
 
 	#[test]
-	fn poopterm_capabilities_are_found_by_either_name() {
+	fn arara_capabilities_are_found_by_either_name() {
 		let text = |name| match capability(name) {
 			Some(Capability::Text(text)) => String::from_utf8(text).unwrap(),
 			other => panic!("{name}: {other:?}"),
 		};
-		assert_eq!(text("TN"), "xterm-poopterm");
-		assert_eq!(text("name"), "xterm-poopterm");
+		assert_eq!(text("TN"), "xterm-arara");
+		assert_eq!(text("name"), "xterm-arara");
 		assert_eq!(text("RGB"), "8/8/8");
 		assert_eq!(capability("Co"), Some(Capability::Number(256)));
 		assert_eq!(capability("colors"), Some(Capability::Number(256)));

@@ -20,7 +20,7 @@ impl Drop for Temp {
 }
 
 fn temp(name: &str, bytes: &[u8]) -> (Temp, File) {
-	let path = std::env::temp_dir().join(format!("poopterm-mem-{}-{name}", std::process::id()));
+	let path = std::env::temp_dir().join(format!("arara-mem-{}-{name}", std::process::id()));
 	std::fs::write(&path, bytes).unwrap();
 	let file = OpenOptions::new()
 		.read(true)
@@ -32,7 +32,7 @@ fn temp(name: &str, bytes: &[u8]) -> (Temp, File) {
 
 /// A shared memory name unique to this process and test.
 fn shm_name(test: &str) -> CString {
-	CString::new(format!("/poopterm-mem-{}-{test}", std::process::id())).unwrap()
+	CString::new(format!("/arara-mem-{}-{test}", std::process::id())).unwrap()
 }
 
 #[test]
@@ -203,7 +203,7 @@ fn maps_move_between_threads() {
 #[test]
 fn anonymous_objects_start_empty_and_are_closed_on_exec() {
 	use std::os::fd::AsRawFd;
-	let fd = anonymous(c"poopterm-test").unwrap();
+	let fd = anonymous(c"arara-test").unwrap();
 	let file = File::from(fd);
 	assert_eq!(file.metadata().unwrap().len(), 0);
 	// SAFETY: reads the flags of a descriptor this test owns.
@@ -214,8 +214,8 @@ fn anonymous_objects_start_empty_and_are_closed_on_exec() {
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
 #[test]
 fn each_anonymous_object_is_its_own() {
-	let first = File::from(anonymous(c"poopterm-test").unwrap());
-	let second = File::from(anonymous(c"poopterm-test").unwrap());
+	let first = File::from(anonymous(c"arara-test").unwrap());
+	let second = File::from(anonymous(c"arara-test").unwrap());
 	first.set_len(4).unwrap();
 	second.set_len(4).unwrap();
 	let mut one = Map::shared(first.as_fd(), 4).unwrap();
@@ -351,7 +351,7 @@ fn threads_read_one_map_at_once() {
 #[test]
 fn two_mappings_of_one_anonymous_object_see_each_other() {
 	// As the compositor maps a window buffer through the descriptor sent.
-	let object = File::from(anonymous(c"poopterm-test").unwrap());
+	let object = File::from(anonymous(c"arara-test").unwrap());
 	object.set_len(8).unwrap();
 	let mut ours = Map::shared(object.as_fd(), 8).unwrap();
 	let theirs = Map::read(object.as_fd(), 8, true).unwrap();

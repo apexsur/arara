@@ -40,10 +40,10 @@ pub(crate) struct Theme {
 	pub(crate) selection: Option<(u32, u32)>,
 }
 
-/// What a theme leaves to Poopterm: the Poop colors, xterm's brights, the
+/// What a theme leaves to Arara: the Arara colors, xterm's brights, the
 /// cursor in the text color and the default selection.
 const UNSET: Theme = Theme {
-	kind: ThemeKind::Poop,
+	kind: ThemeKind::Arara,
 	fg: DEFAULT_FG,
 	bg: DEFAULT_BG,
 	border: BORDER_COL,
@@ -67,7 +67,7 @@ pub(crate) enum ThemeKind {
 	CatppuccinMocha,
 	Bark,
 	AmoledBlack,
-	Poop,
+	Arara,
 	Dracula,
 	Alucard,
 	GruvboxDark,
@@ -107,7 +107,8 @@ impl ThemeKind {
 			"catppuccin-macchiato" => Some(Self::CatppuccinMacchiato),
 			"bark" => Some(Self::Bark),
 			"amoled-black" | "amoled" => Some(Self::AmoledBlack),
-			"poop" => Some(Self::Poop),
+			// `poop` before the rename.
+			"arara" | "poop" => Some(Self::Arara),
 			"dracula" => Some(Self::Dracula),
 			"alucard" | "dracula-light" => Some(Self::Alucard),
 			"gruvbox" | "gruvbox-dark" => Some(Self::GruvboxDark),
@@ -130,13 +131,13 @@ impl ThemeKind {
 			Self::CatppuccinMocha => "catppuccin-mocha",
 			Self::Bark => "bark",
 			Self::AmoledBlack => "amoled-black",
-			Self::Poop => "poop",
+			Self::Arara => "arara",
 			Self::Dracula => "dracula",
 			Self::Alucard => "alucard",
 			Self::GruvboxDark => "gruvbox-dark",
 			Self::GruvboxLight => "gruvbox-light",
 			Self::Custom => "custom",
-			community => crate::theme_community::entry(community).map_or("poop", |entry| entry.name),
+			community => crate::theme_community::entry(community).map_or("arara", |entry| entry.name),
 		}
 	}
 	pub(crate) fn next(self) -> Self {
@@ -157,7 +158,7 @@ impl ThemeKind {
 			Self::Alucard => Self::GruvboxDark,
 			Self::GruvboxDark => Self::GruvboxLight,
 			Self::GruvboxLight => Self::TokyoNight,
-			Self::Poop => Self::MacOsDark,
+			Self::Arara => Self::MacOsDark,
 			Self::Custom => Self::MacOsDark,
 			community => crate::theme_community::after(community),
 		}
@@ -305,13 +306,13 @@ impl Theme {
 				],
 				..UNSET
 			},
-			ThemeKind::Poop => Self { kind, ..UNSET },
+			ThemeKind::Arara => Self { kind, ..UNSET },
 			ThemeKind::Dracula
 			| ThemeKind::Alucard
 			| ThemeKind::GruvboxDark
 			| ThemeKind::GruvboxLight => crate::theme_more::theme(kind),
 			ThemeKind::Custom => {
-				let mut theme = Self::from_kind(ThemeKind::Poop);
+				let mut theme = Self::from_kind(ThemeKind::Arara);
 				theme.kind = ThemeKind::Custom;
 				theme
 			}
@@ -476,7 +477,7 @@ mod tests {
 			ThemeKind::Sonokai,
 			ThemeKind::NightOwl,
 			ThemeKind::LightOwl,
-			ThemeKind::Poop,
+			ThemeKind::Arara,
 		];
 
 		for kind in kinds {
@@ -560,7 +561,7 @@ mod tests {
 			(ThemeKind::CatppuccinMocha, "catppuccin-mocha"),
 			(ThemeKind::Bark, "bark"),
 			(ThemeKind::AmoledBlack, "amoled-black"),
-			(ThemeKind::Poop, "poop"),
+			(ThemeKind::Arara, "arara"),
 			(ThemeKind::Custom, "custom"),
 		];
 		for (kind, name) in themes {
@@ -569,6 +570,16 @@ mod tests {
 		}
 	}
 
+	/// Configs written before the rename say `poop`.
+	#[test]
+	fn the_arara_theme_keeps_its_old_name_and_its_colors() {
+		assert_eq!(ThemeKind::parse("poop"), Some(ThemeKind::Arara));
+		assert_eq!(ThemeKind::parse(" Poop "), Some(ThemeKind::Arara));
+		let theme = Theme::from_kind(ThemeKind::parse("poop").unwrap());
+		assert_eq!((theme.fg, theme.bg), (0xE8D5B0, 0x24170B));
+		assert_eq!(ThemeKind::Arara.name(), "arara", "saved by the new name");
+		assert_eq!(ThemeKind::parse("pooped"), None);
+	}
 	#[test]
 	fn next_cycles_through_nord_and_every_rose_pine_variant() {
 		assert_eq!(ThemeKind::MacOsLight.next(), ThemeKind::Nord);
@@ -576,7 +587,7 @@ mod tests {
 		assert_eq!(ThemeKind::RosePine.next(), ThemeKind::RosePineMoon);
 		assert_eq!(ThemeKind::RosePineMoon.next(), ThemeKind::RosePineDawn);
 		assert_eq!(ThemeKind::RosePineDawn.next(), ThemeKind::CatppuccinLatte);
-		assert_eq!(ThemeKind::Poop.next(), ThemeKind::MacOsDark);
+		assert_eq!(ThemeKind::Arara.next(), ThemeKind::MacOsDark);
 		assert_eq!(ThemeKind::Custom.next(), ThemeKind::MacOsDark);
 	}
 
@@ -616,7 +627,7 @@ mod tests {
 			ThemeKind::Sonokai,
 			ThemeKind::NightOwl,
 			ThemeKind::LightOwl,
-			ThemeKind::Poop,
+			ThemeKind::Arara,
 		];
 		for (index, theme) in themes.iter().enumerate() {
 			assert_eq!(theme.next(), themes[(index + 1) % themes.len()]);

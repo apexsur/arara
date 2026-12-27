@@ -11,5 +11,5 @@ fuzz_target!(|data: &[u8]| {
 	if data.len() > MAX_INPUT {
 		return;
 	}
-	poopterm::fuzzing::tokenizer_matches_vte(data);
+	arara::fuzzing::tokenizer_matches_vte(data);
 });

@@ -637,7 +637,7 @@ fn copies_between_devices_are_refused() {
 		swapchain: true,
 	}]);
 	driver.memory = INTEL.map(|flags| MemoryType { flags, heap: 0 }).to_vec();
-	let instance = Rc::new(install(driver).create_instance(c"poopterm").unwrap());
+	let instance = Rc::new(install(driver).create_instance(c"arara").unwrap());
 	let physical = instance.physical_devices().unwrap()[0];
 	let here = Rc::new(Device::new(instance.clone(), physical, 0).unwrap());
 	let elsewhere = Rc::new(Device::new(instance, physical, 0).unwrap());
@@ -935,7 +935,7 @@ fn a_device_missing_a_copy_function_is_not_made() {
 			swapchain: true,
 		}]);
 		driver.lacks.push(name);
-		let instance = Rc::new(install(driver).create_instance(c"poopterm").unwrap());
+		let instance = Rc::new(install(driver).create_instance(c"arara").unwrap());
 		let physical = instance.physical_devices().unwrap()[0];
 		let made = Device::new(instance, physical, 0);
 		assert_eq!(made.err(), Some(Error::Missing(name)));

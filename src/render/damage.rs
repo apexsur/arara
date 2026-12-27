@@ -140,7 +140,7 @@ mod tests {
 	impl Screen {
 		fn new(cols: usize, rows: usize) -> Self {
 			Self {
-				term: Term::new(cols, rows, Theme::from_kind(ThemeKind::Poop), "/".into()),
+				term: Term::new(cols, rows, Theme::from_kind(ThemeKind::Arara), "/".into()),
 				parser: Parser::new(),
 			}
 		}

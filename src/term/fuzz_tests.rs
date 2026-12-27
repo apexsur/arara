@@ -226,7 +226,7 @@ fn fuzz(seed: u64, rounds: u64) {
 	let mut rng = Rng::new(seed);
 	for round in 0..rounds {
 		let (cols, rows) = (1 + rng.below(90), 1 + rng.below(30));
-		let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Poop), "/".into());
+		let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Arara), "/".into());
 		(term.cell_width, term.cell_height) = (8, 16);
 		let mut parser = Parser::new();
 		for _ in 0..40 {

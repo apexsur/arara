@@ -28,7 +28,7 @@ fn screen(term: &Term) -> Vec<Vec<(Cell, Vec<char>, u16)>> {
 /// width from 1 to `widest` columns, and asserts the terminals agree.
 fn assert_matches_per_character(stream: &str, widest: usize) {
 	for cols in 1..=widest {
-		let mut batched = Term::new(cols, 3, Theme::from_kind(ThemeKind::Poop), "/".into());
+		let mut batched = Term::new(cols, 3, Theme::from_kind(ThemeKind::Arara), "/".into());
 		batched.scrollback_limit = 40;
 		let mut reference = batched.clone();
 		Parser::new().advance(&mut batched, stream.as_bytes());
@@ -111,7 +111,7 @@ fn marks_split_across_writes_still_join() {
 		b"\x8d\xf0\x9f",
 		b"\x91\xa9",
 	];
-	let mut term = Term::new(6, 2, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(6, 2, Theme::from_kind(ThemeKind::Arara), "/".into());
 	let mut parser = Parser::new();
 	for part in parts {
 		parser.advance(&mut term, part);
@@ -121,7 +121,7 @@ fn marks_split_across_writes_still_join() {
 }
 
 fn printed(stream: &str, cols: usize) -> Term {
-	let mut term = Term::new(cols, 3, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(cols, 3, Theme::from_kind(ThemeKind::Arara), "/".into());
 	Parser::new().advance(&mut term, stream.as_bytes());
 	term
 }

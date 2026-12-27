@@ -1,6 +1,6 @@
 //! Which theme to show: `ARARA_THEME`, else `theme_light` or
 //! `theme_dark` for the desktop's appearance when one is set for it, else
-//! `theme`, else Poop's own.
+//! `theme`, else Arara's own.
 use crate::theme::ThemeKind;
 
 /// Whether the desktop asks for light or dark windows.
@@ -32,7 +32,7 @@ pub(crate) fn chosen(choices: Choices, appearance: Option<Appearance>) -> ThemeK
 		.into_iter()
 		.flatten()
 		.find_map(ThemeKind::parse)
-		.unwrap_or(ThemeKind::Poop)
+		.unwrap_or(ThemeKind::Arara)
 }
 
 /// The appearance winit reports for a window.

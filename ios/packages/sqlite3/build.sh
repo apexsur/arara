@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds SQLite's shell (https://sqlite.org, public domain) as a Poopterm
+# Builds SQLite's shell (https://sqlite.org, public domain) as an Arara
 # command library: the amalgamation and shell.c as they come.
 #
 #   ios/packages/sqlite3/build.sh <iphonesimulator|iphoneos|macosx> <output>

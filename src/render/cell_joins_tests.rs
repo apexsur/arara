@@ -7,7 +7,7 @@ use crate::{
 
 /// The cells of `input` printed on a 12-column row.
 fn row(input: &str) -> Vec<Cell> {
-	let mut term = Term::new(12, 1, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(12, 1, Theme::from_kind(ThemeKind::Arara), "/".into());
 	Parser::new().advance(&mut term, input.as_bytes());
 	let mut frame = Frame::default();
 	term.snapshot(&mut frame);

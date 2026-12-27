@@ -128,7 +128,7 @@ fn an_empty_box_draws_nothing() {
 #[test]
 fn the_status_ink_starts_after_the_title_ink_at_every_room() {
 	for room in (0..=240).step_by(3) {
-		let pixels = drawn("cargo build", Some("compiling poopterm"), room);
+		let pixels = drawn("cargo build", Some("compiling arara"), room);
 		let (title, status) = (columns(&pixels, TITLE), columns(&pixels, STATUS));
 		if let (Some(end), Some(start)) = (title.last(), status.first()) {
 			assert!(

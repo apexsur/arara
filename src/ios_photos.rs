@@ -22,7 +22,7 @@ use crate::{
 	pty::UserEvent,
 };
 
-const DELEGATE: &CStr = c"PooptermPhotoPickerDelegate";
+const DELEGATE: &CStr = c"AraraPhotoPickerDelegate";
 const BLOCK_IS_GLOBAL: i32 = 1 << 28;
 static DELEGATE_OBJECT: AtomicUsize = AtomicUsize::new(0);
 static PROXY: Mutex<Option<EventLoopProxy<UserEvent>>> = Mutex::new(None);

@@ -122,7 +122,7 @@ fn a_device_missing_a_descriptor_function_is_not_made() {
 			swapchain: true,
 		}]);
 		driver.lacks.push(name);
-		let instance = Rc::new(install(driver).create_instance(c"poopterm").unwrap());
+		let instance = Rc::new(install(driver).create_instance(c"arara").unwrap());
 		let physical = instance.physical_devices().unwrap()[0];
 		let made = Device::new(instance, physical, 0);
 		assert_eq!(made.err(), Some(Error::Missing(name)));
@@ -307,7 +307,7 @@ fn the_fake_driver_reports_broken_descriptor_rules() {
 #[test]
 fn a_real_device_allocates_the_quad_set() {
 	let Some(entry) = entry() else { return };
-	let instance = Rc::new(entry.create_instance(c"poopterm tests").expect("instance"));
+	let instance = Rc::new(entry.create_instance(c"arara tests").expect("instance"));
 	let device = Rc::new(offscreen(instance).expect("device"));
 	let pipeline = Rc::new(QuadPipeline::new(&device, Format::Bgra).expect("pipeline"));
 	let set = QuadSet::new(&pipeline).expect("set");

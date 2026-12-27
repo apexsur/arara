@@ -28,10 +28,10 @@ pub(crate) fn history_text(term: &Term) -> String {
 }
 
 /// The file name for a scrollback saved at `unix` seconds, in UTC:
-/// `poopterm-scrollback-20261122-180501.txt`.
+/// `arara-scrollback-20261122-180501.txt`.
 pub(crate) fn file_name(unix: u64) -> String {
 	let [year, month, day, hour, minute, second] = utc(unix);
-	format!("poopterm-scrollback-{year:04}{month:02}{day:02}-{hour:02}{minute:02}{second:02}.txt")
+	format!("arara-scrollback-{year:04}{month:02}{day:02}-{hour:02}{minute:02}{second:02}.txt")
 }
 
 /// `unix` seconds as UTC year, month, day, hour, minute and second.

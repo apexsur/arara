@@ -52,7 +52,7 @@ fn a_path_that_is_not_utf8_finds_nothing() {
 
 #[test]
 fn nothing_to_run_is_enoent_and_a_non_command_is_enoexec() {
-	let dir = std::env::temp_dir().join(format!("poopterm-nested-{}", std::process::id()));
+	let dir = std::env::temp_dir().join(format!("arara-nested-{}", std::process::id()));
 	fs::create_dir_all(&dir).unwrap();
 	fs::write(dir.join("script"), "#!/bin/sh\n").unwrap();
 	let (_reader, writer) = io::pipe().unwrap();
@@ -125,7 +125,7 @@ int main(int argc, char **argv) {
 		return 0;
 	}
 	if (!strcmp(mode, "env")) {
-		const char *greeting = getenv("GREETING"), *home = getenv("POOPTERM_APP_ONLY");
+		const char *greeting = getenv("GREETING"), *home = getenv("ARARA_APP_ONLY");
 		printf("%s|%s", greeting ? greeting : "none", home ? home : "none");
 		return 0;
 	}
@@ -289,7 +289,7 @@ int main(int argc, char **argv) {
 fn library_path() -> &'static PathBuf {
 	static BUILT: OnceLock<PathBuf> = OnceLock::new();
 	BUILT.get_or_init(|| {
-		let dir = std::env::temp_dir().join(format!("poopterm-command-{}", std::process::id()));
+		let dir = std::env::temp_dir().join(format!("arara-command-{}", std::process::id()));
 		fs::create_dir_all(&dir).unwrap();
 		let source = dir.join("program.c");
 		fs::write(&source, PROGRAM).unwrap();

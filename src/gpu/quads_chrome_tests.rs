@@ -114,7 +114,7 @@ fn buttons_draw_as_software_paints_them_at_every_scale_hovered_or_not() {
 
 #[test]
 fn text_draws_as_software_paints_it_clipped_at_every_edge() {
-	let text = "Tab 1 — ~/src/poopterm é ✓";
+	let text = "Tab 1 — ~/src/arara é ✓";
 	for clip in [
 		(0, 0, 200, 40),
 		(10, 0, 40, 40),
@@ -227,7 +227,7 @@ fn themes() -> Vec<Theme> {
 
 const TITLES: [&str; 4] = [
 	"zsh",
-	"~/src/poopterm — cargo test",
+	"~/src/arara — cargo test",
 	"vim TODO.md",
 	"ssh box ✓",
 ];
@@ -280,7 +280,7 @@ fn the_window_chrome_draws_as_software_paints_it_in_every_theme() {
 				link: Some("https://example.com"),
 				host: None,
 				place: Some("root@box"),
-				cwd: "src/poopterm",
+				cwd: "src/arara",
 				shell: &shell,
 				size: (80, 24),
 				theme: theme.kind.name(),

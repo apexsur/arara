@@ -14,10 +14,10 @@ fn input(shell: &ShellIntegration) -> StatusInput<'_> {
 		link: None,
 		host: None,
 		place: None,
-		cwd: "poopterm",
+		cwd: "arara",
 		shell,
 		size: (80, 24),
-		theme: "poop",
+		theme: "arara",
 		broadcast: false,
 		paused: false,
 	}
@@ -45,7 +45,7 @@ fn right(shell: &ShellIntegration) -> String {
 #[test]
 fn the_left_shows_the_working_directory() {
 	let shell = ShellIntegration::default();
-	assert_eq!(status_text(&input(&shell)).0, "poopterm");
+	assert_eq!(status_text(&input(&shell)).0, "arara");
 }
 
 #[test]
@@ -55,10 +55,7 @@ fn a_place_comes_before_the_directory() {
 		place: Some("root@box"),
 		..input(&shell)
 	};
-	assert_eq!(
-		status_text(&input).0,
-		format!("root@box{SEPARATOR}poopterm")
-	);
+	assert_eq!(status_text(&input).0, format!("root@box{SEPARATOR}arara"));
 }
 
 #[test]
@@ -101,7 +98,7 @@ fn an_empty_program_status_line_shows_the_directory() {
 		host: Some(""),
 		..input(&shell)
 	};
-	assert_eq!(status_text(&input).0, "poopterm");
+	assert_eq!(status_text(&input).0, "arara");
 }
 
 #[test]
@@ -110,7 +107,7 @@ fn control_characters_never_reach_the_bar() {
 	let input = StatusInput {
 		place: Some("ro\not"),
 		cwd: "di\r\x1br",
-		theme: "po\top",
+		theme: "ar\tara",
 		broadcast: false,
 		paused: false,
 		..input(&shell)
@@ -119,7 +116,7 @@ fn control_characters_never_reach_the_bar() {
 	assert_eq!(left, format!("root{SEPARATOR}dir"));
 	assert_eq!(
 		right,
-		format!("80 × 24{SEPARATOR}poop{SEPARATOR}error bad[31m")
+		format!("80 × 24{SEPARATOR}arara{SEPARATOR}error bad[31m")
 	);
 	let link = StatusInput {
 		link: Some("https://a\u{9b}b\x00c"),
@@ -160,7 +157,7 @@ fn a_running_command_shows_its_line() {
 	let shell = shell(Phase::Output, Some("cargo build"), None, Some(1));
 	assert_eq!(
 		right(&shell),
-		format!("80 × 24{SEPARATOR}poop{SEPARATOR}running cargo build")
+		format!("80 × 24{SEPARATOR}arara{SEPARATOR}running cargo build")
 	);
 }
 
@@ -212,9 +209,9 @@ fn after_a_command_its_error_shows_before_its_exit_code() {
 #[test]
 fn without_a_command_state_the_right_ends_at_the_theme() {
 	let shell = ShellIntegration::default();
-	assert_eq!(right(&shell), format!("80 × 24{SEPARATOR}poop"));
+	assert_eq!(right(&shell), format!("80 × 24{SEPARATOR}arara"));
 	let prompt = self::shell(Phase::Prompt, Some("ls"), None, None);
-	assert_eq!(right(&prompt), format!("80 × 24{SEPARATOR}poop"));
+	assert_eq!(right(&prompt), format!("80 × 24{SEPARATOR}arara"));
 }
 
 #[test]
@@ -226,8 +223,8 @@ fn the_bar_takes_the_header_colors_with_dim_details() {
 	assert_eq!(bar.rect, (0, 500, 800, 26));
 	assert_eq!((bar.style.scale, bar.style.px), (1, 12.5));
 	assert_eq!(bar.style.colors, palette.colors);
-	assert_eq!(bar.left, ("poopterm".to_owned(), theme.fg));
-	assert_eq!(bar.right, (format!("80 × 24{SEPARATOR}poop"), palette.dim));
+	assert_eq!(bar.left, ("arara".to_owned(), theme.fg));
+	assert_eq!(bar.right, (format!("80 × 24{SEPARATOR}arara"), palette.dim));
 }
 
 #[test]
@@ -402,7 +399,7 @@ fn minimal_footer_only_shows_information_that_can_change_with_the_command() {
 			..input(&shell)
 		};
 		let (left, right) = status_text(&input);
-		assert_eq!(left, "poopterm");
+		assert_eq!(left, "arara");
 		if tail.is_empty() {
 			assert_eq!(right, "80 × 24");
 		} else {
@@ -433,7 +430,7 @@ fn minimal_footer_preserves_link_hints_and_remote_identity() {
 		let theme = Theme::from_kind(kind);
 		let bar = |input| status_bar(input, (0, 0, 700, 26), (1, 12.), &theme);
 		let normal = bar(&remote);
-		assert_eq!(normal.left.0, "root@box  ·  poopterm");
+		assert_eq!(normal.left.0, "root@box  ·  arara");
 		assert_eq!(normal.icon, Some(WindowIcon::Folder));
 		assert_eq!(normal.style.colors.look, Look::Minimal);
 		let hovered = bar(&StatusInput {
@@ -454,7 +451,7 @@ fn a_paused_shell_says_so_on_the_right() {
 	input.paused = true;
 	let (_, right) = status_text(&input);
 	assert!(right.starts_with("paused"), "{right}");
-	assert_eq!(right, format!("paused{SEPARATOR}80 × 24{SEPARATOR}poop"));
+	assert_eq!(right, format!("paused{SEPARATOR}80 × 24{SEPARATOR}arara"));
 }
 
 #[test]

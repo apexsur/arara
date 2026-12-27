@@ -81,7 +81,7 @@ class Package(unittest.TestCase):
 
     def test_the_source_holds_every_file_install_sh_reads(self):
         reads = install_reads(INSTALL)
-        self.assertIn('packaging/poopterm.desktop', reads)
+        self.assertIn('packaging/arara.desktop', reads)
         self.assertIn('assets/icon.linux', reads)
         entries = fileset(PACKAGE)
         for path in reads:
@@ -107,7 +107,7 @@ class Package(unittest.TestCase):
         self.assertEqual(install_reads(text), ['assets/icon.linux', 'terminfo/x.terminfo'])
 
     def test_install_reads_leave_out_build_outputs(self):
-        self.assertEqual(install_reads('binary=${POOPTERM_BIN:-$root/target/release/poopterm}'), [])
+        self.assertEqual(install_reads('binary=${ARARA_BIN:-$root/target/release/ara}'), [])
 
     def test_the_display_libraries_go_on_the_run_path_after_fixup(self):
         # fixupPhase shrinks the run path to what the binary links; dlopen'd
@@ -125,6 +125,23 @@ class Package(unittest.TestCase):
         self.assertIn('python3 scripts/pgo.py bolt', PACKAGE)
 
 
+class OldName(unittest.TestCase):
+    """Configurations written before the rename still evaluate, with a warning."""
+
+    def block(self, start, end):
+        return FLAKE.split(start, 1)[1].split(end, 1)[0]
+
+    def test_the_package_and_the_overlay_keep_a_deprecated_poopterm(self):
+        packages = self.block('packages = forEachSystem', '\n      });')
+        self.assertRegex(packages, r'\n +poopterm = renamed arara;')
+        overlay = self.block('overlays.default =', '\n        };')
+        self.assertRegex(overlay, r'\n +poopterm = renamed final\.arara;')
+        self.assertIn('renamed = lib.warn "poopterm is now called arara";', FLAKE)
+
+    def test_the_package_runs_the_command_and_not_its_own_name(self):
+        self.assertIn('mainProgram = "ara";', PACKAGE)
+
+
 class Workflows(unittest.TestCase):
     def test_ci_passed_waits_for_the_nix_job(self):
         needs = re.search(r'(?m)^    needs: \[(.*)\]$', CI.split('\n  ci-passed:\n', 1)[1])[1]
@@ -140,7 +157,7 @@ class Workflows(unittest.TestCase):
         checks = (ROOT / 'nix/checks.nix').read_text()
         # Every check there is, so a new one is not forgotten here.
         self.assertEqual(sorted(listed), sorted(set(re.findall(r'(?m)^  (\w+) =\s+(?:cargoCheck|pkgs\.runCommand)', checks))))
-        self.assertIn("steps.changed.outputs.full == 'true' && 'poopterm' || 'poopterm-plain'", nix)
+        self.assertIn("steps.changed.outputs.full == 'true' && 'arara' || 'arara-plain'", nix)
         self.assertIn("if: steps.changed.outputs.full == 'true'\n        run: nix flake check -L", nix)
 
     def test_ci_never_updates_the_lock_while_checking(self):

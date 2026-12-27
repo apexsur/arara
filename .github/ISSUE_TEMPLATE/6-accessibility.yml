@@ -1,12 +1,12 @@
 name: Accessibility problem
-description: Something keeps you from using Poopterm with your setup, keyboard, display or assistive technology.
+description: Something keeps you from using Arara with your setup, keyboard, display or assistive technology.
 labels: [accessibility, needs triage]
 body:
   - type: markdown
     attributes:
       value: |
         Thanks for telling us. You do not need to know the cause or a fix: what you tried to do and what got in the way is enough.
-        [ACCESSIBILITY.md](https://github.com/poopware-laboratories/poopterm/blob/main/ACCESSIBILITY.md) lists the known limitations and their workarounds.
+        [ACCESSIBILITY.md](https://github.com/apexsur/arara/blob/main/ACCESSIBILITY.md) lists the known limitations and their workarounds.
 
   - type: textarea
     id: goal
@@ -58,9 +58,9 @@ body:
   - type: input
     id: version
     attributes:
-      label: Poopterm version
-      description: Settings → About, or the output of `poopterm --version`.
-      placeholder: poopterm 26.10.61
+      label: Arara version
+      description: Settings → About, or the output of `ara --version`.
+      placeholder: arara 26.10.61
     validations:
       required: true
 

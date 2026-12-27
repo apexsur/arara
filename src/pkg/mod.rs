@@ -1,7 +1,7 @@
 //! `pkg`, the package manager of the in-process shell: a signed-by-hash
 //! index of packages, each a `tar.gz` of command libraries, downloaded by
 //! the system's HTTP stack, checked, and unpacked under the user's
-//! `Library/poopterm/packages`, whose `bin` is on `$PATH`.
+//! `Library/arara/packages`, whose `bin` is on `$PATH`.
 use std::path::{Path, PathBuf};
 
 pub(crate) mod command;

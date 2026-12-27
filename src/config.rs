@@ -264,7 +264,7 @@ fn at_path(operation: &str, path: &Path, error: io::Error) -> io::Error {
 }
 
 /// Config file location: `$ARARA_CONFIG`, then the platform config
-/// directory, then `./poopterm/config.toml` as a last resort.
+/// directory, then `./arara/config.toml` as a last resort.
 pub fn config_path() -> PathBuf {
 	let override_path = crate::variables::os("ARARA_CONFIG").map(PathBuf::from);
 	let home = home_dir();
@@ -274,10 +274,10 @@ pub fn config_path() -> PathBuf {
 	if cfg!(target_os = "ios") {
 		return home
 			.map(|home| ios_config_path(&home))
-			.unwrap_or_else(|| PathBuf::from("./poopterm/config.toml"));
+			.unwrap_or_else(|| PathBuf::from("./arara/config.toml"));
 	}
 	config_dir()
-		.unwrap_or_else(|| PathBuf::from("./poopterm"))
+		.unwrap_or_else(|| PathBuf::from("./arara"))
 		.join("config.toml")
 }
 
@@ -314,8 +314,8 @@ fn config_dir() -> Option<PathBuf> {
 	user_dir("XDG_CONFIG_HOME", ".config")
 }
 
-/// Per-user data directory for generated files: `$XDG_DATA_HOME/poopterm`
-/// (default `~/.local/share/poopterm`), or the app's `Library/Application Support/Poopterm`
+/// Per-user data directory for generated files: `$XDG_DATA_HOME/arara`
+/// (default `~/.local/share/arara`), or the app's `Library/Application Support/Arara`
 /// directory on Apple mobile platforms and macOS.
 pub fn data_dir() -> Option<PathBuf> {
 	#[cfg(windows)]
@@ -414,8 +414,8 @@ pub(crate) fn preferred_home(
 }
 
 /// The known folder `known` names, else `%<variable>%`, each with one of
-/// `names` appended. Data, state and cache get different names (`poopterm`,
-/// `poopterm-state`, `poopterm-cache`): one shared directory would let
+/// `names` appended. Data, state and cache get different names (`arara`,
+/// `arara-state`, `arara-cache`): one shared directory would let
 /// clearing the cache wipe the session state with it.
 #[cfg(any(windows, test))]
 fn windows_dir(
@@ -627,15 +627,15 @@ mod tests {
 		let home = Path::new("/sandbox/app");
 		assert_eq!(
 			ios_config_path(home),
-			PathBuf::from("/sandbox/app/Library/Application Support/Poopterm/config.toml")
+			PathBuf::from("/sandbox/app/Library/Application Support/Arara/config.toml")
 		);
 		assert_eq!(
 			ios_user_dir(home, None),
-			PathBuf::from("/sandbox/app/Library/Application Support/Poopterm")
+			PathBuf::from("/sandbox/app/Library/Application Support/Arara")
 		);
 		assert_eq!(
 			ios_user_dir(home, Some(PathBuf::from("/sandbox/app/custom"))),
-			PathBuf::from("/sandbox/app/custom/poopterm")
+			PathBuf::from("/sandbox/app/custom/arara")
 		);
 	}
 
@@ -643,7 +643,7 @@ mod tests {
 	fn save_errors_name_the_operation_and_path() {
 		let error = at_path(
 			"replace",
-			Path::new("/container/Library/Application Support/Poopterm/config.toml"),
+			Path::new("/container/Library/Application Support/Arara/config.toml"),
 			io::Error::from(io::ErrorKind::PermissionDenied),
 		);
 		assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
@@ -651,7 +651,7 @@ mod tests {
 		assert!(
 			error
 				.to_string()
-				.contains("/container/Library/Application Support/Poopterm/config.toml")
+				.contains("/container/Library/Application Support/Arara/config.toml")
 		);
 	}
 
@@ -662,7 +662,7 @@ mod tests {
 		let env = |name: &str| (name == "APPDATA").then(|| OsString::from(r"C:\stale"));
 		assert_eq!(
 			windows_dir("APPDATA", USER, known, env),
-			Some(PathBuf::from(r"C:\Users\me\AppData\Roaming\poopterm"))
+			Some(PathBuf::from(r"C:\Users\me\AppData\Roaming\arara"))
 		);
 	}
 
@@ -673,7 +673,7 @@ mod tests {
 		let env = |name: &str| (name == "LOCALAPPDATA").then(|| OsString::from(r"C:\Local"));
 		assert_eq!(
 			windows_dir("LOCALAPPDATA", CACHE, none, env),
-			Some(PathBuf::from(r"C:\Local\poopterm-cache"))
+			Some(PathBuf::from(r"C:\Local\arara-cache"))
 		);
 		// An empty variable names nothing, and no source at all gives none.
 		assert_eq!(
@@ -690,7 +690,7 @@ mod tests {
 		let env = |name: &str| (name == "APPDATA").then(|| OsString::from(r"C:\Roaming"));
 		assert_eq!(
 			windows_dir("APPDATA", USER, empty, env),
-			Some(PathBuf::from(r"C:\Roaming\poopterm"))
+			Some(PathBuf::from(r"C:\Roaming\arara"))
 		);
 		assert_eq!(
 			windows_dir("APPDATA", USER, empty, |_| None),
@@ -705,7 +705,7 @@ mod tests {
 		let known = || Some(PathBuf::from(r"C:\Users\me\AppData\Local\"));
 		assert_eq!(
 			windows_dir("LOCALAPPDATA", STATE, known, |_| None),
-			Some(PathBuf::from(r"C:\Users\me\AppData\Local\poopterm-state"))
+			Some(PathBuf::from(r"C:\Users\me\AppData\Local\arara-state"))
 		);
 	}
 
@@ -725,7 +725,7 @@ mod tests {
 		let env = |name: &str| (name == "LOCALAPPDATA").then(|| OsString::from(r"C:\Local"));
 		assert_eq!(
 			windows_dir("LOCALAPPDATA", USER, known, env),
-			Some(PathBuf::from(r"C:\Local\poopterm"))
+			Some(PathBuf::from(r"C:\Local\arara"))
 		);
 	}
 
@@ -736,7 +736,7 @@ mod tests {
 		let env = |name: &str| (name == "APPDATA").then(|| OsString::from(r"C:\Roaming"));
 		assert_eq!(
 			windows_dir("APPDATA", USER, empty, env),
-			Some(PathBuf::from(r"C:\Roaming\poopterm"))
+			Some(PathBuf::from(r"C:\Roaming\arara"))
 		);
 	}
 
@@ -747,7 +747,7 @@ mod tests {
 		let env = |name: &str| (name == "APPDATA").then(|| OsString::from("relative"));
 		assert_eq!(
 			windows_dir("APPDATA", USER, known, env),
-			Some(PathBuf::from(r"C:\Users\me\AppData\Roaming\poopterm"))
+			Some(PathBuf::from(r"C:\Users\me\AppData\Roaming\arara"))
 		);
 	}
 
@@ -758,7 +758,7 @@ mod tests {
 		let env = |name: &str| (name == "APPDATA").then(|| OsString::from(r"C:\Roaming"));
 		assert_eq!(
 			windows_dir("APPDATA", USER, known, env),
-			Some(PathBuf::from(r"C:\Roaming\poopterm"))
+			Some(PathBuf::from(r"C:\Roaming\arara"))
 		);
 	}
 
@@ -776,7 +776,7 @@ mod tests {
 		let known = || Some(PathBuf::from(r"C:\"));
 		assert_eq!(
 			windows_dir("APPDATA", USER, known, |_| None),
-			Some(PathBuf::from(r"C:\poopterm"))
+			Some(PathBuf::from(r"C:\arara"))
 		);
 	}
 
@@ -786,7 +786,7 @@ mod tests {
 		let env = |_: &str| Some(OsString::from("C:/Users/me"));
 		assert_eq!(
 			windows_dir("APPDATA", USER, || None, env),
-			Some(PathBuf::from("C:/Users/me/poopterm"))
+			Some(PathBuf::from("C:/Users/me/arara"))
 		);
 	}
 
@@ -803,7 +803,7 @@ mod tests {
 		let env = |name: &str| (name == "LOCALAPPDATA").then(|| OsString::from(r"C:\Local\"));
 		assert_eq!(
 			windows_dir("LOCALAPPDATA", USER, || None, env),
-			Some(PathBuf::from(r"C:\Local\poopterm"))
+			Some(PathBuf::from(r"C:\Local\arara"))
 		);
 	}
 
@@ -835,10 +835,10 @@ mod tests {
 		let all = [config, data, state, cache];
 		let distinct: std::collections::BTreeSet<_> = all.iter().collect();
 		assert_eq!(distinct.len(), all.len(), "{all:?}");
-		assert!(all[0].ends_with("poopterm"), "{:?}", all[0]);
-		assert!(all[1].ends_with("poopterm"), "{:?}", all[1]);
-		assert!(all[2].ends_with("poopterm-state"), "{:?}", all[2]);
-		assert!(all[3].ends_with("poopterm-cache"), "{:?}", all[3]);
+		assert!(all[0].ends_with("arara"), "{:?}", all[0]);
+		assert!(all[1].ends_with("arara"), "{:?}", all[1]);
+		assert!(all[2].ends_with("arara-state"), "{:?}", all[2]);
+		assert!(all[3].ends_with("arara-cache"), "{:?}", all[3]);
 	}
 
 	#[cfg(windows)]
@@ -855,7 +855,7 @@ mod tests {
 	#[test]
 	fn save_replaces_the_file_and_preserves_unknown_settings() {
 		let scratch = crate::scratch_tests::Scratch::new("config", "save");
-		let path = scratch.join("Library/Application Support/Poopterm/config.toml");
+		let path = scratch.join("Library/Application Support/Arara/config.toml");
 		save(
 			&path,
 			&[("custom", "\"kept\"".into()), ("theme", "\"dark\"".into())],

@@ -69,7 +69,7 @@ mod tests {
 
 	#[test]
 	fn search_handles_wide_cells_and_long_queries() {
-		let mut term = Term::new(20, 2, Theme::from_kind(ThemeKind::Poop), "/tmp".into());
+		let mut term = Term::new(20, 2, Theme::from_kind(ThemeKind::Arara), "/tmp".into());
 		Parser::new().advance(&mut term, "猫 hello HELLO".as_bytes());
 		let found = find_matches(&term, "hello", false);
 		assert_eq!(found.len(), 2);
@@ -80,7 +80,7 @@ mod tests {
 	}
 
 	fn term_with(text: &str) -> Term {
-		let mut term = Term::new(40, 2, Theme::from_kind(ThemeKind::Poop), "/tmp".into());
+		let mut term = Term::new(40, 2, Theme::from_kind(ThemeKind::Arara), "/tmp".into());
 		Parser::new().advance(&mut term, text.as_bytes());
 		term
 	}
@@ -165,7 +165,7 @@ mod tests {
 
 	#[test]
 	fn the_cap_holds_with_case_sensitive_matching_too() {
-		let mut term = Term::new(200, 100, Theme::from_kind(ThemeKind::Poop), "/tmp".into());
+		let mut term = Term::new(200, 100, Theme::from_kind(ThemeKind::Arara), "/tmp".into());
 		let line = "x".repeat(200);
 		Parser::new().advance(&mut term, format!("{line}\r\n").repeat(99).as_bytes());
 		assert_eq!(find_matches(&term, "x", false).len(), 10_000);
@@ -174,7 +174,7 @@ mod tests {
 
 	#[test]
 	fn scrollback_rows_are_searched_too() {
-		let mut term = Term::new(10, 2, Theme::from_kind(ThemeKind::Poop), "/tmp".into());
+		let mut term = Term::new(10, 2, Theme::from_kind(ThemeKind::Arara), "/tmp".into());
 		Parser::new().advance(&mut term, b"needle\r\n1\r\n2\r\n3\r\n");
 		let found = find_matches(&term, "needle", true);
 		assert_eq!(found.len(), 1);

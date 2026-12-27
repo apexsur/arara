@@ -1,6 +1,6 @@
 //! Answers to device control string requests: DECRQSS reports a setting
 //! as the control sequence that would set it, XTGETTCAP a capability from
-//! poopterm's terminfo entry.
+//! arara's terminfo entry.
 use crate::{
 	term::{
 		CursorShape, Term,

@@ -14,7 +14,7 @@ use crate::{
 
 /// A row `cols` wide holding `input`, without a cursor.
 fn wide_frame(input: &str, cols: usize) -> Frame {
-	let mut term = Term::new(cols, 1, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(cols, 1, Theme::from_kind(ThemeKind::Arara), "/".into());
 	Parser::new().advance(&mut term, input.as_bytes());
 	let mut frame = Frame::default();
 	term.snapshot(&mut frame);

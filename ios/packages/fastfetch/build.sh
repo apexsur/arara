@@ -1,6 +1,6 @@
 #!/bin/sh
-# Builds fastfetch (https://github.com/fastfetch-cli/fastfetch, MIT) as a
-# Poopterm command library: its own CMake build, given an iOS branch by
+# Builds fastfetch (https://github.com/fastfetch-cli/fastfetch, MIT) as an
+# Arara command library: its own CMake build, given an iOS branch by
 # prepare.py, compiled with the command shim, then linked with it into one
 # dynamic library.
 #

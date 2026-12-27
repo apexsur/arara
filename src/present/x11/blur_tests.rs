@@ -222,7 +222,7 @@ fn the_systems_libraries_have_every_symbol_when_installed() {
 	let installed = super::blur::LIBRARIES
 		.into_iter()
 		.all(|library| crate::sys::dl::Library::open(library).is_ok());
-	if installed || std::env::var_os("POOPTERM_REQUIRE_X11").is_some() {
+	if installed || std::env::var_os("ARARA_REQUIRE_X11").is_some() {
 		Client::load().expect("every symbol");
 	}
 }

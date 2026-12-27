@@ -103,7 +103,7 @@ fn notifications_reach_the_server_and_its_signals_come_back() {
 	let [app, replaces, icon, summary, body, actions, hints, expire] = &notify.body[..] else {
 		panic!("Notify takes eight arguments: {:?}", notify.body);
 	};
-	assert_eq!(app.as_str(), Some("poopterm"));
+	assert_eq!(app.as_str(), Some("arara"));
 	assert_eq!(replaces, &Value::U32(0));
 	assert_eq!(icon.as_str(), Some("dialog-error"));
 	// The server reads markup in the body only.
@@ -127,7 +127,7 @@ fn notifications_reach_the_server_and_its_signals_come_back() {
 	assert_eq!(hint(hints, "suppress-sound"), Some(&Value::Bool(true)));
 	assert_eq!(
 		hint(hints, "desktop-entry"),
-		Some(&Value::Str("poopterm".into()))
+		Some(&Value::Str("arara".into()))
 	);
 	assert_eq!(expire, &Value::I32(5000));
 

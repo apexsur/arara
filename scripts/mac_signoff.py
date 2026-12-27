@@ -21,7 +21,7 @@ CHECKS = (
     'python3 scripts/pgo.py doctor',
     'cargo clippy --locked --all-targets -- -D warnings',
     'cargo build --locked',
-    './target/debug/poopterm --version',
+    './target/debug/ara --version',
     'python3 tests/parallel.py',
     'ios/bundle-ipa.sh',
 )

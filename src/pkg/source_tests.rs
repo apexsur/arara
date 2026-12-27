@@ -26,10 +26,10 @@ fn platforms_no_packages_are_built_for_have_none() {
 }
 
 #[test]
-fn the_index_is_on_the_packages_index_branch_of_poopterms_repository() {
+fn the_index_is_on_the_packages_index_branch_of_araras_repository() {
 	assert_eq!(
 		index_for("ios"),
-		"https://raw.githubusercontent.com/poopware-laboratories/poopterm/packages-index/ios-index"
+		"https://raw.githubusercontent.com/apexsur/arara/packages-index/ios-index"
 	);
 	assert!(allowed(&index_for("android-aarch64")), "over https");
 	assert!(REPOSITORY.ends_with('/'));
@@ -39,7 +39,7 @@ fn the_index_is_on_the_packages_index_branch_of_poopterms_repository() {
 fn archives_are_named_by_url_in_the_release_they_were_uploaded_to() {
 	// release.sh writes each archive's full URL into the index, since the
 	// branch holds no archives.
-	let archive = "https://github.com/poopware-laboratories/poopterm/releases/download/\
+	let archive = "https://github.com/apexsur/arara/releases/download/\
 	               packages-ios-20261124/jq-1.7.1.tar.gz";
 	assert_eq!(archive_url(&index_for("ios"), archive), archive);
 	assert_eq!(

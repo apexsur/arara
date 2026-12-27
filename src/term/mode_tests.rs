@@ -6,7 +6,7 @@ use crate::{
 };
 
 fn terminal() -> Term {
-	Term::new(20, 5, Theme::from_kind(ThemeKind::Poop), "/".into())
+	Term::new(20, 5, Theme::from_kind(ThemeKind::Arara), "/".into())
 }
 
 fn send(term: &mut Term, bytes: &str) {
@@ -125,7 +125,7 @@ fn xtsave_keeps_only_the_latest_value_of_each_mode() {
 }
 
 #[test]
-fn xtsave_ignores_modes_poopterm_does_not_have() {
+fn xtsave_ignores_modes_arara_does_not_have() {
 	let mut t = terminal();
 	send(&mut t, "\x1b[?9999;31337;1s");
 	assert_eq!(t.saved_modes.len(), 1, "only ?1 is known");

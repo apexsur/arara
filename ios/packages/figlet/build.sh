@@ -1,6 +1,6 @@
 #!/bin/sh
-# Builds FIGlet (https://github.com/cmatsuoka/figlet, BSD-3-Clause) as a
-# Poopterm command library, its sources as they come, and puts its fonts
+# Builds FIGlet (https://github.com/cmatsuoka/figlet, BSD-3-Clause) as an
+# Arara command library, its sources as they come, and puts its fonts
 # in share/figlet, where the shell's FIGLET_FONTDIR points.
 #
 #   ios/packages/figlet/build.sh <iphonesimulator|iphoneos|macosx> <output>

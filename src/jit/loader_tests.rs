@@ -6,7 +6,7 @@ use super::*;
 use crate::jit::macho::tests::built;
 
 /// The test library with its entry named as a command's.
-const AS_COMMAND: &[&str] = &["-Dpoopterm_test_entry=poopterm_entry"];
+const AS_COMMAND: &[&str] = &["-Darara_test_entry=poopterm_entry"];
 
 fn call(entry: *mut c_void, value: i32) -> i32 {
 	// SAFETY: the test library's entry takes an int and returns one.

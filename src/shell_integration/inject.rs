@@ -64,22 +64,22 @@ pub(crate) fn install_scripts(dir: &Path) -> io::Result<()> {
 			include_str!("../../shell-integration/zshenv-loader.zsh").to_owned(),
 		),
 		(
-			dir.join("zsh/poopterm.zsh"),
+			dir.join("zsh/arara.zsh"),
 			include_str!("../../shell-integration/zsh.zsh").to_owned(),
 		),
-		(dir.join("fish/fish/vendor_conf.d/poopterm.fish"), fish),
+		(dir.join("fish/fish/vendor_conf.d/arara.fish"), fish),
 		(
 			dir.join("bash/rcfile.sh"),
 			include_str!("../../shell-integration/bash-loader.sh").to_owned()
 				+ include_str!("../../shell-integration/bash.sh"),
 		),
 		(
-			dir.join("nu/nushell/vendor/autoload/poopterm.nu"),
+			dir.join("nu/nushell/vendor/autoload/arara.nu"),
 			include_str!("../../shell-integration/nushell-loader.nu").to_owned()
 				+ include_str!("../../shell-integration/nushell.nu"),
 		),
 		(
-			dir.join("powershell/poopterm.ps1"),
+			dir.join("powershell/arara.ps1"),
 			include_str!("../../shell-integration/powershell.ps1").to_owned(),
 		),
 	] {
@@ -103,19 +103,19 @@ pub(crate) fn injection_env(
 		Shell::Zsh => {
 			let mut env = vec![("ZDOTDIR".to_owned(), dir.join("zsh").into_os_string())];
 			if let Some(original) = lookup("ZDOTDIR") {
-				env.push(("POOPTERM_ORIG_ZDOTDIR".to_owned(), original));
+				env.push(("ARARA_ORIG_ZDOTDIR".to_owned(), original));
 			}
 			env
 		}
-		Shell::Fish => data_dir_first(dir.join("fish"), "POOPTERM_FISH_DATA_DIR", lookup),
-		Shell::Nu => data_dir_first(dir.join("nu"), "POOPTERM_NU_DATA_DIR", lookup),
+		Shell::Fish => data_dir_first(dir.join("fish"), "ARARA_FISH_DATA_DIR", lookup),
+		Shell::Nu => data_dir_first(dir.join("nu"), "ARARA_NU_DATA_DIR", lookup),
 		Shell::Bash => vec![(
-			"POOPTERM_BASH_RCFILE".to_owned(),
+			"ARARA_BASH_RCFILE".to_owned(),
 			dir.join("bash/rcfile.sh").into_os_string(),
 		)],
 		Shell::PowerShell => vec![(
-			"POOPTERM_POWERSHELL_SCRIPT".to_owned(),
-			dir.join("powershell/poopterm.ps1").into_os_string(),
+			"ARARA_POWERSHELL_SCRIPT".to_owned(),
+			dir.join("powershell/arara.ps1").into_os_string(),
 		)],
 		Shell::Other | Shell::Cmd => Vec::new(),
 	}
@@ -151,6 +151,9 @@ pub(crate) fn prepare(shell_path: &str, setting: Option<&str>) -> Vec<(String, O
 	if matches!(shell, Shell::Other | Shell::Cmd) || install_scripts(&dir).is_err() {
 		return Vec::new();
 	}
+	// For the ssh wrapper, which reads it by either name; asked for here so
+	// that the old one gets its warning.
+	crate::variables::os("ARARA_SSH_KEEP_TERM");
 	injection_env(shell, &dir, |name| std::env::var_os(name))
 }
 
@@ -158,24 +161,20 @@ pub(crate) fn prepare(shell_path: &str, setting: Option<&str>) -> Vec<(String, O
 /// itself; other shells, and disabled integration, retain the normal -l path.
 /// PowerShell and `cmd.exe` have no login-shell flag: PowerShell reads `-l`
 /// as a command name, fails, and exits, so both start bare. PowerShell instead
-/// dot-sources the hooks named in `POOPTERM_POWERSHELL_SCRIPT` from the
+/// dot-sources the hooks named in `ARARA_POWERSHELL_SCRIPT` from the
 /// environment (never interpolated into the command) after its profile, and
 /// `-NoExit` keeps it interactive.
 pub(crate) fn shell_args(shell: Shell, env: &[(String, OsString)]) -> Vec<OsString> {
 	if shell == Shell::Bash
-		&& let Some((_, path)) = env.iter().find(|(key, _)| key == "POOPTERM_BASH_RCFILE")
+		&& let Some((_, path)) = env.iter().find(|(key, _)| key == "ARARA_BASH_RCFILE")
 	{
 		return vec!["--rcfile".into(), path.clone(), "-i".into()];
 	}
-	if shell == Shell::PowerShell
-		&& env
-			.iter()
-			.any(|(key, _)| key == "POOPTERM_POWERSHELL_SCRIPT")
-	{
+	if shell == Shell::PowerShell && env.iter().any(|(key, _)| key == "ARARA_POWERSHELL_SCRIPT") {
 		return vec![
 			"-NoExit".into(),
 			"-Command".into(),
-			". $env:POOPTERM_POWERSHELL_SCRIPT".into(),
+			". $env:ARARA_POWERSHELL_SCRIPT".into(),
 		];
 	}
 	if matches!(shell, Shell::PowerShell | Shell::Cmd) {

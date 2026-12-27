@@ -1,9 +1,9 @@
 /*
- * ncurses' configuration for Poopterm, written by hand (configure is
+ * ncurses' configuration for Arara, written by hand (configure is
  * never run): a wide-character build on Darwin, reading the terminal
  * descriptions from files (TERMINFO, which the app points at the ones it
  * carries), and the terminal calls (tcgetattr, ioctl, isatty) going to
- * Poopterm's device through the command shim included before every file.
+ * Arara's device through the command shim included before every file.
  */
 #ifndef NC_CONFIG_H
 #define NC_CONFIG_H

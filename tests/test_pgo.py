@@ -1,7 +1,7 @@
 """Profile-guided and BOLT builds: training runs, the shipped binary, the
 fallbacks on each system, and installing only what was checked.
 
-cargo, the LLVM tools and poopterm itself are played by `Machine`, inside
+cargo, the LLVM tools and arara itself are played by `Machine`, inside
 this process: no shell scripts, so the tests run on Windows too."""
 import hashlib
 import json
@@ -37,7 +37,7 @@ class Machine:
         self.base, self.host = base, host
         self.calls, self.builds, self.fail = [], [], set()
         self.bolt_version = '23.1.7'
-        self.reported = 'poopterm 26.12.4'
+        self.reported = 'arara 26.12.4'
         self.profiles = 0
         self.trained = None
         # Functions of ours that the profile does not name.
@@ -60,7 +60,7 @@ class Machine:
                 'llvm-nm': self.nm, 'llvm-bolt-heatmap': lambda *_: ''}
         if '--version' in args and name.startswith(('llvm-', 'merge-', 'perf2')):
             return f'  LLVM version {self.bolt_version if name == "llvm-bolt" else "23.1.7"}\n'
-        output = play.get(name, self.poopterm)(args, env or {})
+        output = play.get(name, self.arara)(args, env or {})
         if log:
             log.write(output)
             return ''
@@ -95,11 +95,11 @@ class Machine:
                 'writes': generate and generate.split('=', 1)[1]}
         if 'relocations' in self.fail:
             made['relocations'] = False
-        name = 'poopterm.exe' if 'windows' in self.host else 'poopterm'
+        name = 'ara.exe' if 'windows' in self.host else 'ara'
         self.write(Path(args[args.index('--target-dir') + 1]) / self.host / 'release' / name, **made)
         return ''
 
-    def poopterm(self, args, env):
+    def arara(self, args, env):
         made = json.loads(Path(args[0]).read_text())
         if '--version' in args:
             self.failing(f"start {made['kind']}")
@@ -120,7 +120,7 @@ class Machine:
         self.failing('profdata')
         if args[1] == 'show':
             functions = ''.join(f'  {file}{name}:\n    Hash: 0x1\n    Counters: 2\n' for file, name in [
-                ('', f'_RNv{self.trained}_8poopterm5print'), ('poopterm.1-cgu.0;', f'_RNv{self.trained}_8poopterm4draw'),
+                ('', f'_RNv{self.trained}_5arara5print'), ('arara.1-cgu.0;', f'_RNv{self.trained}_5arara4draw'),
                 ('', '_RNvCsstd_3std4read')])
             return f"Counters:\n{functions if '--all-functions' in args else ''}Total functions: 3\n"
         output = args.index('-o') + 1
@@ -131,8 +131,8 @@ class Machine:
         if '--size-sort' in args:
             return '00 40 T print_ascii\n'
         crate = json.loads(Path(args[-1]).read_text())['crate']
-        strange = [f'20 t _RNv{crate}_8poopterm{index}new' for index in range(self.unknown)]
-        return '\n'.join([f'00 T _RNv{crate}_8poopterm5print', f'10 t _RNv{crate}_8poopterm4draw',
+        strange = [f'20 t _RNv{crate}_5arara{index}new' for index in range(self.unknown)]
+        return '\n'.join([f'00 T _RNv{crate}_5arara5print', f'10 t _RNv{crate}_5arara4draw',
                           '                 U malloc', '30 t _RNvCsstd_3std5write', *strange]) + '\n'
 
     def strip(self, args, env):
@@ -178,9 +178,9 @@ class Machine:
 
     def sh(self, args, env):
         self.failing('install')
-        target = Path(env.get('DESTDIR', '') + env['PREFIX']) / 'bin/poopterm'
+        target = Path(env.get('DESTDIR', '') + env['PREFIX']) / 'bin/ara'
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(env['POOPTERM_BIN'], target)
+        shutil.copy(env['ARARA_BIN'], target)
         if 'install-other' in self.fail:
             self.write(target, kind='plain', other=True)
         return 'Installed\n'
@@ -197,7 +197,7 @@ class Window:
 
     def train(self, binary, env, log):
         if self.fails:
-            raise window_training.WindowError('poopterm ended with status 101')
+            raise window_training.WindowError('arara ended with status 101')
         made = json.loads(Path(binary).read_text())
         self.trained.append((made['kind'], env.get('LLVM_PROFILE_FILE')))
         log.write('window\n')
@@ -214,7 +214,7 @@ class Runner(unittest.TestCase):
         self.base = Path(temporary.name).resolve() / 'my code'
         self.root = self.base / 'repo'
         self.root.mkdir(parents=True)
-        (self.root / 'Cargo.toml').write_text('[package]\nname = "poopterm"\nversion = "26.12.4"\n')
+        (self.root / 'Cargo.toml').write_text('[package]\nname = "arara"\nversion = "26.12.4"\n')
         self.output, self.errors = [], []
         self.window = Window()
         self.use(self.host)
@@ -243,7 +243,7 @@ class Runner(unittest.TestCase):
         return [call[1:] for call in self.machine.calls if '--benchmark' in call]
 
     def shipped(self):
-        name = 'poopterm.exe' if 'windows' in self.machine.host else 'poopterm'
+        name = 'ara.exe' if 'windows' in self.machine.host else 'ara'
         return json.loads((self.root / 'target/release' / name).read_text())
 
     def manifest(self):
@@ -278,7 +278,7 @@ class Training(Runner):
         runner = self.runner()
         runner.train(2)
         runner.dist(2)
-        dist = self.root / 'target/pgo/dist/poopterm-%m-%p.profraw'
+        dist = self.root / 'target/pgo/dist/arara-%m-%p.profraw'
         self.assertEqual(self.window.trained, [('instrumented', None), ('instrumented', str(dist)), ('bolt-instrumented', None)])
         self.assertIn('window: software, gpu', self.printed())
         self.assertIn('window', (self.root / 'target/pgo/training.log').read_text())
@@ -293,7 +293,7 @@ class Training(Runner):
     def test_a_window_that_fails_costs_only_its_own_training(self):
         self.window.fails = True
         self.runner().dist(2)
-        self.assertIn('no training in a window: poopterm ended with status 101', self.warned())
+        self.assertIn('no training in a window: arara ended with status 101', self.warned())
         self.assertEqual(self.manifest()['tier'], 'pgo+bolt')
 
     def test_a_window_that_cannot_even_start_is_no_failure_either(self):
@@ -407,7 +407,7 @@ class Builds(Runner):
         self.renamed()
         runner = self.runner()
         runner.train(2)
-        with self.assertRaisesRegex(BuildError, r'knows none of the 2 poopterm functions'):
+        with self.assertRaisesRegex(BuildError, r'knows none of the 2 arara functions'):
             runner.build()
 
     def test_a_release_whose_profile_does_not_match_ships_plain_and_says_so(self):
@@ -415,7 +415,7 @@ class Builds(Runner):
         self.runner().dist(2)
         self.assertEqual(self.shipped()['kind'], 'plain')
         self.assertEqual(self.manifest()['tier'], 'release')
-        self.assertIn('knows none of the 2 poopterm functions', self.warned())
+        self.assertIn('knows none of the 2 arara functions', self.warned())
         self.assertIn('failed', self.manifest()['stages']['pgo'])
 
     def test_functions_without_training_are_no_reason_to_refuse(self):
@@ -423,7 +423,7 @@ class Builds(Runner):
         runner = self.runner()
         runner.train(2)
         runner.build()
-        self.assertIn('covers 2 of the 42 poopterm functions', self.printed())
+        self.assertIn('covers 2 of the 42 arara functions', self.printed())
 
     def test_a_build_without_symbols_is_not_searched_for_them(self):
         for host in OTHERS:
@@ -476,7 +476,7 @@ class Bolt(Runner):
         runner = self.optimized()
         bolted = runner.bolt(2)
         directory = self.root / 'target/pgo/bolt'
-        self.assertEqual(bolted, directory / 'poopterm')
+        self.assertEqual(bolted, directory / 'ara')
         first, second = (call for call in self.calls('llvm-bolt') if '-o' in call)
         self.assertEqual(first[1:], [str(runner.optimized), '-o', str(directory / 'instrumented'), '-instrument',
                                      f"-instrumentation-file={directory / 'profile'}",
@@ -648,14 +648,14 @@ class Dist(Runner):
         shutil.rmtree(self.base / 'sysroot/lib/rustlib')
         self.runner().dist(2)
         self.assertEqual((self.shipped()['kind'], self.manifest()['tier']), ('plain', 'release'))
-        self.assertIn('poopterm was not inspected: no llvm-readobj', self.warned())
+        self.assertIn('ara was not inspected: no llvm-readobj', self.warned())
         # It must still be the right version and start.
-        self.machine.reported = 'poopterm 26.12.3'
+        self.machine.reported = 'arara 26.12.3'
         with self.assertRaisesRegex(BuildError, 'not version 26.12.4'):
             self.runner().dist(2)
 
     def test_portable_beats_native_in_every_build_that_ships(self):
-        self.runner(TUNE='native', POOPTERM_PORTABLE='1').dist(2)
+        self.runner(TUNE='native', ARARA_PORTABLE='1').dist(2)
         self.assertEqual(self.manifest()['tuning'], 'portable')
         self.assertEqual(len(self.machine.builds), 2)
         for build in self.machine.builds:
@@ -687,21 +687,21 @@ class Dist(Runner):
         self.assertEqual(json.loads(runner.optimized.read_text())['profile'], 'run1+run2+run3')
 
     def test_the_binary_is_replaced_not_written_through_cargos_hard_link(self):
-        # Cargo links target/release/poopterm to its own copy, which a plain
+        # Cargo links target/release/ara to its own copy, which a plain
         # copy would overwrite too.
-        cargos = self.root / 'target/release/deps-poopterm'
+        cargos = self.root / 'target/release/deps-ara'
         self.machine.write(cargos, kind='plain')
-        os.link(cargos, self.root / 'target/release/poopterm')
+        os.link(cargos, self.root / 'target/release/ara')
         self.runner().dist(2)
         self.assertEqual(json.loads(cargos.read_text())['kind'], 'plain')
         self.assertEqual(self.shipped()['kind'], 'bolted')
-        self.assertEqual(sorted(path.name for path in cargos.parent.iterdir()), ['deps-poopterm', 'poopterm'])
+        self.assertEqual(sorted(path.name for path in cargos.parent.iterdir()), ['ara', 'deps-ara'])
 
     def test_a_binary_that_cannot_ship_fails(self):
         for step, reason in [('strip', 'still holds symbols'), ('version', 'says')]:
             with self.subTest(step):
                 self.machine.fail = {step, 'bolt'}
-                self.machine.reported = 'poopterm 26.12.3' if step == 'version' else 'poopterm 26.12.4'
+                self.machine.reported = 'arara 26.12.3' if step == 'version' else 'arara 26.12.4'
                 with self.assertRaisesRegex(BuildError, reason):
                     self.runner().dist(2)
                 self.assertFalse((self.root / 'target/pgo/manifest.json').exists())
@@ -713,7 +713,7 @@ class Dist(Runner):
         self.assertEqual(manifest['llvm'], '23.1.7')
         self.assertEqual(set(manifest['tools']), {'llvm-profdata', 'llvm-readobj', 'llvm-strip', 'llvm-size', 'llvm-nm',
                                                   'llvm-bolt', 'merge-fdata', 'perf2bolt'})
-        self.assertEqual(manifest['sha256'], pgo.sha256(self.root / 'target/release/poopterm'))
+        self.assertEqual(manifest['sha256'], pgo.sha256(self.root / 'target/release/ara'))
         for shown in ['pgo+bolt', 'native', 'stripped']:
             self.assertIn(shown, self.printed())
 
@@ -743,7 +743,7 @@ class Install(Runner):
         runner = self.installer()
         runner.dist(2)
         runner.install()
-        self.assertEqual(json.loads((self.prefix / 'bin/poopterm').read_text())['kind'], 'bolted')
+        self.assertEqual(json.loads((self.prefix / 'bin/ara').read_text())['kind'], 'bolted')
         self.assertEqual(self.calls('sh')[0][2:], ['--no-build'])
         self.assertIn('Installed and checked', self.printed())
 
@@ -752,7 +752,7 @@ class Install(Runner):
         runner = self.runner(PREFIX='/usr', DESTDIR=str(stage))
         runner.dist(2)
         runner.install()
-        self.assertTrue((stage / 'usr/bin/poopterm').exists())
+        self.assertTrue((stage / 'usr/bin/ara').exists())
 
     def test_it_refuses_without_a_finished_build(self):
         with self.assertRaisesRegex(BuildError, r'no finished build; run .*pgo\.py dist'):
@@ -762,7 +762,7 @@ class Install(Runner):
         # `make` or cargo has rebuilt target/release since.
         runner = self.installer()
         runner.dist(2)
-        self.machine.write(self.root / 'target/release/poopterm', kind='plain')
+        self.machine.write(self.root / 'target/release/ara', kind='plain')
         with self.assertRaisesRegex(BuildError, 'changed since'):
             runner.install()
         self.assertFalse(self.calls('sh'))
@@ -770,7 +770,7 @@ class Install(Runner):
     def test_it_refuses_a_binary_for_another_architecture(self):
         runner = self.installer()
         runner.dist(2)
-        release = self.root / 'target/release/poopterm'
+        release = self.root / 'target/release/ara'
         self.machine.write(release, kind='bolted', arch='aarch64')
         manifest = dict(self.manifest(), sha256=pgo.sha256(release))
         (self.root / 'target/pgo/manifest.json').write_text(json.dumps(manifest))
@@ -793,7 +793,7 @@ class Install(Runner):
 
     def test_windows_has_no_installer_and_names_the_binary(self):
         self.use('x86_64-pc-windows-msvc')
-        with self.assertRaisesRegex(BuildError, r'no installer for Windows.*poopterm\.exe'):
+        with self.assertRaisesRegex(BuildError, r'no installer for Windows.*/ara\.exe'):
             self.installer().install()
 
     @unittest.skipIf(os.name == 'nt' or (hasattr(os, 'geteuid') and os.geteuid() == 0), 'needs file permissions')
@@ -853,7 +853,7 @@ class BeforeInstalling(Runner):
 
     def test_what_it_says_is_what_gets_built(self):
         for host in [LINUX, 'aarch64-apple-darwin', 'x86_64-unknown-freebsd']:
-            for env in [{}, {'POOPTERM_PORTABLE': '0'}, {'TUNE': 'native'}, {'LLVM_BOLT': 'llvm-bolt-99'}]:
+            for env in [{}, {'ARARA_PORTABLE': '0'}, {'TUNE': 'native'}, {'LLVM_BOLT': 'llvm-bolt-99'}]:
                 with self.subTest(host=host, env=env):
                     self.use(host)
                     said = self.said(**env)
@@ -867,8 +867,8 @@ class BeforeInstalling(Runner):
         self.assertIn('for the CPU in RUSTFLAGS', self.said(RUSTFLAGS='-Ctarget-cpu=haswell'))
         self.use('aarch64-apple-darwin')
         # What the Makefile passes: a local build, tuned to the Mac it is on.
-        self.assertIn('for this CPU only', self.said(POOPTERM_PORTABLE='0'))
-        self.assertIn('for any aarch64 CPU', self.said(POOPTERM_PORTABLE='1'))
+        self.assertIn('for this CPU only', self.said(ARARA_PORTABLE='0'))
+        self.assertIn('for any aarch64 CPU', self.said(ARARA_PORTABLE='1'))
 
     def test_a_missing_or_old_bolt_is_said_before_the_build_not_after(self):
         said = self.said(LLVM_BOLT='llvm-bolt-99')
@@ -950,7 +950,7 @@ class BeforeInstalling(Runner):
             runner = self.runner(PREFIX=str(self.prefix), SUDO_USER='me')
             runner.dist(2)
             runner.install()
-        self.assertEqual(json.loads((self.prefix / 'bin/poopterm').read_text())['kind'], 'bolted')
+        self.assertEqual(json.loads((self.prefix / 'bin/ara').read_text())['kind'], 'bolted')
 
 
 class Housekeeping(Runner):
@@ -970,7 +970,7 @@ class Housekeeping(Runner):
         runner.dist(2)
         runner.clean_all()
         self.assertFalse((self.root / 'target/pgo').exists())
-        self.assertTrue((self.root / 'target/release/poopterm').exists())
+        self.assertTrue((self.root / 'target/release/ara').exists())
         # And has nothing to say the second time.
         runner.clean_all()
 
@@ -1043,12 +1043,13 @@ def have_the_real_tools():
 
 @unittest.skipUnless(have_the_real_tools(), "needs cargo and rustup's llvm-tools")
 class RealToolchain(unittest.TestCase):
-    """The runner with the real compiler, on a poopterm of a few lines: what
+    """The runner with the real compiler, on an arara of a few lines: what
     the fakes say about names, profiles and cargo is true."""
-    MAIN = """use std::hint::black_box;
+    # As in the real one: the program is the library, `arara`, and `ara` starts it.
+    LIBRARY = """use std::hint::black_box;
 #[inline(never)] fn trained(n: u64) -> u64 { (0..n).map(|x| black_box(x) % 7).sum() }
 #[inline(never)] fn untrained(n: u64) -> u64 { (0..n).map(|x| black_box(x) % 5).sum() }
-fn main() {
+pub fn main() {
     let rare = std::env::args().any(|argument| argument == "--rare");
     println!("{}", if rare { untrained(1000) } else { trained(1000) });
 }
@@ -1059,13 +1060,15 @@ fn main() {
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name).resolve()
         (self.root / 'src').mkdir()
-        (self.root / 'src/main.rs').write_text(self.MAIN)
+        (self.root / 'src/lib.rs').write_text(self.LIBRARY)
+        (self.root / 'src/main.rs').write_text('fn main() { arara::main() }\n')
         # The compiler this repository pins, and not the machine's default.
         shutil.copy(SOURCE / 'rust-toolchain.toml', self.root)
         (self.root / 'Cargo.toml').write_text(
-            '[package]\nname = "poopterm"\nversion = "1.0.0"\nedition = "2021"\n[workspace]\n'
+            '[package]\nname = "arara"\nversion = "1.0.0"\nedition = "2021"\n[workspace]\n'
+            '[[bin]]\nname = "ara"\npath = "src/main.rs"\n'
             '[profile.release]\nlto = "fat"\ncodegen-units = 1\nstrip = true\npanic = "abort"\n')
-        (self.root / 'Cargo.lock').write_text('version = 4\n\n[[package]]\nname = "poopterm"\nversion = "1.0.0"\n')
+        (self.root / 'Cargo.lock').write_text('version = 4\n\n[[package]]\nname = "arara"\nversion = "1.0.0"\n')
         self.output, self.errors = [], []
         # As `main` does: cargo builds the project of the current folder.
         self.addCleanup(os.chdir, os.getcwd())
@@ -1084,14 +1087,14 @@ fn main() {
         self.runner.build()
         self.assertTrue(self.runner.optimized.exists())
         if self.runner.target.bolt:
-            self.assertRegex('\n'.join(self.output), r'the profile covers [1-9]\d* of the [1-9]\d* poopterm functions')
+            self.assertRegex('\n'.join(self.output), r'the profile covers [1-9]\d* of the [1-9]\d* arara functions')
 
     def test_only_what_ran_is_in_the_profile(self):
         self.runner.train(1)
         self.runner.build()
         named = self.functions()
-        self.assertRegex(named, r'poopterm7trained')
-        self.assertNotRegex(named, r'poopterm9untrained')
+        self.assertRegex(named, r'arara7trained')
+        self.assertNotRegex(named, r'arara9untrained')
 
     @unittest.skipUnless(sys.platform == 'linux', 'only builds for BOLT keep the symbols this looks at')
     def test_another_cargo_setting_in_training_is_caught(self):
@@ -1121,7 +1124,7 @@ class CommandLine(Runner):
 
     def test_path_prints_the_optimized_binary(self):
         self.assertEqual(self.main('path'), 0)
-        self.assertEqual(self.output, [str(self.root / f'target/pgo/optimized/{LINUX}/release/poopterm')])
+        self.assertEqual(self.output, [str(self.root / f'target/pgo/optimized/{LINUX}/release/ara')])
 
     def test_a_failure_is_one_line_and_an_exit_status(self):
         self.assertEqual(self.main('build'), 1)
@@ -1187,11 +1190,11 @@ class Entrances(unittest.TestCase):
         return subprocess.check_output(['make', '-n', *args], cwd=SOURCE, text=True).splitlines()
 
     def test_make_checks_builds_then_installs(self):
-        env = 'POOPTERM_PORTABLE=0 TUNE= SESSIONS=0'
+        env = 'ARARA_PORTABLE=0 TUNE= SESSIONS=0'
         # pgo-install is the older name.
         for target in ['install', 'pgo-install']:
             self.assertEqual(self.make(target, 'PGO_MIB=3'), [
-                'PREFIX=/usr/local POOPTERM_PORTABLE=0 TUNE= DESTDIR= sh scripts/pgo.sh install-check',
+                'PREFIX=/usr/local ARARA_PORTABLE=0 TUNE= DESTDIR= sh scripts/pgo.sh install-check',
                 f'{env} DESTDIR= sh scripts/pgo.sh dist 3',
                 'PREFIX=/usr/local DESTDIR= sh scripts/pgo.sh install'])
 
@@ -1213,10 +1216,10 @@ class Entrances(unittest.TestCase):
             self.assertEqual(self.make(*target), ['sh scripts/build.sh --release --locked'])
 
     def test_make_passes_the_choices_on(self):
-        lines = self.make('install', 'TUNE=native', 'SESSIONS=1', 'POOPTERM_PORTABLE=1', 'DESTDIR=/s', 'PREFIX=/usr')
+        lines = self.make('install', 'TUNE=native', 'SESSIONS=1', 'ARARA_PORTABLE=1', 'DESTDIR=/s', 'PREFIX=/usr')
         # What it announces is decided by the same choices as the build.
-        self.assertIn('PREFIX=/usr POOPTERM_PORTABLE=1 TUNE=native DESTDIR=/s sh', lines[0])
-        self.assertIn('POOPTERM_PORTABLE=1 TUNE=native SESSIONS=1 DESTDIR=/s sh', lines[1])
+        self.assertIn('PREFIX=/usr ARARA_PORTABLE=1 TUNE=native DESTDIR=/s sh', lines[0])
+        self.assertIn('ARARA_PORTABLE=1 TUNE=native SESSIONS=1 DESTDIR=/s sh', lines[1])
         self.assertIn('PREFIX=/usr DESTDIR=/s', lines[2])
 
     def test_make_targets_reach_their_commands(self):

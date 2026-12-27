@@ -1,5 +1,5 @@
 /*
- * Included before every source file of a command built for Poopterm on
+ * Included before every source file of a command built for Arara on
  * iOS (`clang -include poopterm_cmd.h`). A command runs inside the app, so
  * what would end or inspect a process is routed to the shim instead:
  * `exit` and the `err` family end the command, not the app, closing a

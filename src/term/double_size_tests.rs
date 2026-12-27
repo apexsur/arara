@@ -9,7 +9,7 @@ use crate::{
 };
 
 fn terminal() -> Term {
-	Term::new(10, 4, Theme::from_kind(ThemeKind::Poop), "/".into())
+	Term::new(10, 4, Theme::from_kind(ThemeKind::Arara), "/".into())
 }
 
 fn feed(term: &mut Term, bytes: &str) {
@@ -184,14 +184,14 @@ fn wide_characters_wrap_at_the_half_too() {
 
 #[test]
 fn an_odd_width_keeps_the_lower_half() {
-	let mut t = Term::new(7, 2, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut t = Term::new(7, 2, Theme::from_kind(ThemeKind::Arara), "/".into());
 	feed(&mut t, "\x1b#6abcdef");
 	assert_eq!(text(&t), ["abc", "def"]);
 }
 
 #[test]
 fn a_one_column_screen_still_prints() {
-	let mut t = Term::new(1, 2, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut t = Term::new(1, 2, Theme::from_kind(ThemeKind::Arara), "/".into());
 	feed(&mut t, "\x1b#6ab");
 	assert_eq!(text(&t), ["a", "b"]);
 }
@@ -357,7 +357,7 @@ fn ed_1_at_the_last_column_of_a_double_line_erases_it_whole() {
 #[test]
 fn text_wraps_into_the_line_whose_half_ends_left_of_the_margin() {
 	for insert in ["", "\x1b[4h"] {
-		let mut t = Term::new(10, 1, Theme::from_kind(ThemeKind::Poop), "/".into());
+		let mut t = Term::new(10, 1, Theme::from_kind(ThemeKind::Arara), "/".into());
 		feed(&mut t, &format!("\x1b#6\x1b[?69h\x1b[7;9s{insert}abcdef"));
 		assert_eq!(text(&t), ["abcdf"], "{insert:?}");
 		assert_eq!((t.cx, t.wrap_pending), (4, true), "{insert:?}");
@@ -367,7 +367,7 @@ fn text_wraps_into_the_line_whose_half_ends_left_of_the_margin() {
 #[test]
 fn wide_text_wraps_into_the_line_whose_half_ends_left_of_the_margin() {
 	for insert in ["", "\x1b[4h"] {
-		let mut t = Term::new(10, 1, Theme::from_kind(ThemeKind::Poop), "/".into());
+		let mut t = Term::new(10, 1, Theme::from_kind(ThemeKind::Arara), "/".into());
 		feed(
 			&mut t,
 			&format!("\x1b#6\x1b[?69h\x1b[7;9s{insert}abcd\u{4f60}"),

@@ -11,7 +11,7 @@ use crate::{
 };
 
 fn terminal(cols: usize, rows: usize, input: &str) -> Term {
-	let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Arara), "/".into());
 	Parser::new().advance(&mut term, input.as_bytes());
 	term
 }
@@ -69,30 +69,30 @@ fn only_what_history_still_holds_is_saved() {
 
 #[test]
 fn file_names_carry_the_date_and_time_in_utc() {
-	assert_eq!(file_name(0), "poopterm-scrollback-19700101-000000.txt");
-	assert_eq!(file_name(86_399), "poopterm-scrollback-19700101-235959.txt");
+	assert_eq!(file_name(0), "arara-scrollback-19700101-000000.txt");
+	assert_eq!(file_name(86_399), "arara-scrollback-19700101-235959.txt");
 	// 2026-11-22 18:05:01.
 	assert_eq!(
 		file_name(1_795_370_701),
-		"poopterm-scrollback-20261122-180501.txt"
+		"arara-scrollback-20261122-180501.txt"
 	);
 	// Leap days, the 2000 one included (divisible by 400).
 	assert_eq!(
 		file_name(951_782_400),
-		"poopterm-scrollback-20000229-000000.txt"
+		"arara-scrollback-20000229-000000.txt"
 	);
 	assert_eq!(
 		file_name(1_709_164_800),
-		"poopterm-scrollback-20240229-000000.txt"
+		"arara-scrollback-20240229-000000.txt"
 	);
 	// 2100 is no leap year: the day after 28 February is 1 March.
 	assert_eq!(
 		file_name(4_107_542_400),
-		"poopterm-scrollback-21000301-000000.txt"
+		"arara-scrollback-21000301-000000.txt"
 	);
 	assert_eq!(
 		file_name(946_684_799),
-		"poopterm-scrollback-19991231-235959.txt"
+		"arara-scrollback-19991231-235959.txt"
 	);
 }
 

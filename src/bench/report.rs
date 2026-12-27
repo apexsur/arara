@@ -105,7 +105,7 @@ pub(crate) fn report(
 	let Size { cols, rows: lines } = options.size;
 	let mut table = Table {
 		title: format!(
-			"poopterm {}, {cols}x{lines}, {} KiB per workload",
+			"arara {}, {cols}x{lines}, {} KiB per workload",
 			env!("CARGO_PKG_VERSION"),
 			options.bytes >> 10
 		),
@@ -561,7 +561,7 @@ mod tests {
 		let version = env!("CARGO_PKG_VERSION");
 		assert_eq!(
 			table.title,
-			format!("poopterm {version}, 90x26, 8 KiB per workload")
+			format!("arara {version}, 90x26, 8 KiB per workload")
 		);
 		assert_eq!(table.columns, ["parse", "+render"]);
 	}

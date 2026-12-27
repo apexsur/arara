@@ -5,7 +5,7 @@ description: Use when a task seems to need a new crate, when replacing an existi
 
 # Replacing a dependency
 
-Poopterm adds no crates. The only deliberate exception is `mimalloc`.
+Arara adds no crates. The only deliberate exception is `mimalloc`.
 Features are written in-house from specifications, and existing crates are
 replaced over time (see `TODO.md`). "There is a crate for this" is never a
 reason to add it.

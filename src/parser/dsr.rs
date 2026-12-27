@@ -1,4 +1,4 @@
-//! DECDSR (`CSI ? Ps n`) reports about hardware Poopterm does not have,
+//! DECDSR (`CSI ? Ps n`) reports about hardware Arara does not have,
 //! answered as xterm answers them for a terminal without it.
 
 /// The reply to `CSI ? code ; id n`, or `None` for a code left unanswered.

@@ -57,14 +57,14 @@ class Target:
                 self.system, self.format = system, form
                 break
         else:
-            raise BuildError(f'{triple} is not a system Poopterm builds for')
+            raise BuildError(f'{triple} is not a system Arara builds for')
         # BOLT rewrites Linux ELF binaries only, and 64-bit ones.
         self.bolt = self.system == 'linux' and self.arch in ('x86_64', 'aarch64')
         # Linkers work around a bug of Cortex-A53 CPUs (erratum 843419), and
         # BOLT, which moves the code again, does not. The arm64 package is for
         # phones and boards, many of which have one.
         self.ships_bolt = self.bolt and self.arch == 'x86_64'
-        self.binary = 'poopterm.exe' if self.system == 'windows' else 'poopterm'
+        self.binary = 'ara.exe' if self.system == 'windows' else 'ara'
 
 
 def tuning(env, target, shipping):
@@ -73,7 +73,7 @@ def tuning(env, target, shipping):
     choice = env.get('TUNE', '')
     if choice not in ('', 'native', 'portable'):
         raise BuildError(f'TUNE is {choice!r}; use native or portable')
-    portable = env.get('POOPTERM_PORTABLE', '1' if shipping and not choice else '0')
+    portable = env.get('ARARA_PORTABLE', '1' if shipping and not choice else '0')
     if portable == '1':
         return 'portable'
     local = target.system == 'macos' and not env.get('CI') and not env.get('DESTDIR')

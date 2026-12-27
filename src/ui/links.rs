@@ -248,7 +248,7 @@ mod tests {
 	}
 
 	fn temp_dir(name: &str) -> PathBuf {
-		let dir = std::env::temp_dir().join(format!("poopterm-links-{}-{name}", std::process::id()));
+		let dir = std::env::temp_dir().join(format!("arara-links-{}-{name}", std::process::id()));
 		let _ = fs::remove_dir_all(&dir);
 		fs::create_dir_all(&dir).unwrap();
 		dir
@@ -657,7 +657,7 @@ mod tests {
 		assert_eq!(link_action("C:"), None);
 		assert_eq!(link_action("C:foo"), None);
 		// A drive path that does not exist is still spelled out for copying.
-		for target in [r"C:\no\such\poopterm\file.txt", "C:/no/such/file.txt"] {
+		for target in [r"C:\no\such\arara\file.txt", "C:/no/such/file.txt"] {
 			assert_eq!(
 				link_action(target),
 				Some(LinkAction::CopyPath(target.into())),

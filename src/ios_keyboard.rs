@@ -46,8 +46,7 @@ pub(crate) fn top() -> f64 {
 /// Called once, on the main thread, as the window opens.
 pub(crate) fn observe(proxy: EventLoopProxy<UserEvent>) {
 	*PROXY.lock().unwrap_or_else(|poison| poison.into_inner()) = Some(proxy);
-	let Ok(class) = objc::action_class(c"PooptermKeyboardObserver", c"keyboardChanged:", changed)
-	else {
+	let Ok(class) = objc::action_class(c"AraraKeyboardObserver", c"keyboardChanged:", changed) else {
 		return;
 	};
 	// SAFETY: the class descends from `NSObject` and `init` takes nothing.

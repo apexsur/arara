@@ -6,7 +6,7 @@
 //!   --ignored --nocapture esctest` (see `esctest_tests`).
 //! - vttest: `cargo test --release -- --ignored --nocapture vttest_pages`
 //!   walks every menu and writes each page it draws to `VTTEST_PAGES`
-//!   (`/tmp/poopterm-vttest.txt` by default), to read against vttest's own
+//!   (`/tmp/arara-vttest.txt` by default), to read against vttest's own
 //!   description of each page. `VTTEST_SKIP` lists choices to leave, by menu path or label words (`keyboard` by default)
 //!   out, comma-separated.
 use crate::{
@@ -38,7 +38,7 @@ pub(super) fn drive(
 	mut feed: impl FnMut(&mut Term, &[u8]) -> Vec<Vec<u8>>,
 	mut idle: impl FnMut(&Term) -> Option<Vec<u8>>,
 ) -> Term {
-	let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Arara), "/".into());
 	let pair = device::open(WindowSize::of(cols, rows, (10, 20))).expect("a PTY");
 	let mut input = File::from(pair.master.try_clone().expect("a second master"));
 	let mut output = File::from(pair.master);
@@ -359,7 +359,7 @@ fn a_page_that_ignores_every_quit_key_ends_the_walk() {
 #[test]
 #[ignore = "needs vttest installed"]
 fn vttest_pages() {
-	let out = std::env::var("VTTEST_PAGES").unwrap_or_else(|_| "/tmp/poopterm-vttest.txt".into());
+	let out = std::env::var("VTTEST_PAGES").unwrap_or_else(|_| "/tmp/arara-vttest.txt".into());
 	// Keyboard tests wait for keys a person presses, and no quit key the
 	// walker types leaves them; they appear in several menus.
 	let skip = std::env::var("VTTEST_SKIP").unwrap_or_else(|_| "keyboard".into());

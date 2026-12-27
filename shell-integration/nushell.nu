@@ -1,12 +1,12 @@
-# >>> poopterm shell integration >>>
-# Source this file from your config.nu to report command lines to Poopterm.
+# >>> arara shell integration >>>
+# Source this file from your config.nu to report command lines to Arara.
 # Nushell marks prompts and commands (OSC 133) and reports the working
 # directory (OSC 7) itself, as $env.config.shell_integration sets; its marks
 # leave out the command line, which this adds with OSC 633 E.
 
 # Escapes a command line for OSC 633 E: backslashes, `;` and control
 # characters become \xAB, so none of them can end the sequence early.
-def __poopterm_escape_command []: string -> string {
+def __arara_escape_command []: string -> string {
 	let digits = [0 1 2 3 4 5 6 7 8 9 a b c d e f]
 	mut text = ($in | str replace --all '\' '\\' | str replace --all ';' '\x3b')
 	for code in (0..31 | append 127) {
@@ -25,16 +25,16 @@ def --env __arara_before_command [line: string] {
 	let ours = $env.TERM? in ['xterm-arara' 'xterm-poopterm']
 	let keep = 'ARARA_SSH_KEEP_TERM' in $env or 'POOPTERM_SSH_KEEP_TERM' in $env
 	if $ours and not $keep and $line =~ '(^|[\s;|(])\^?ssh(\s|$)' {
-		$env.__POOPTERM_RESTORE_TERM = $env.TERM
+		$env.__ARARA_RESTORE_TERM = $env.TERM
 		$env.TERM = 'xterm-256color'
 	}
-	print --no-newline $"\e]633;E;($line | __poopterm_escape_command)\e\\"
+	print --no-newline $"\e]633;E;($line | __arara_escape_command)\e\\"
 }
 
 def --env __arara_before_prompt [] {
-	if '__POOPTERM_RESTORE_TERM' in $env {
-		$env.TERM = $env.__POOPTERM_RESTORE_TERM
-		hide-env __POOPTERM_RESTORE_TERM
+	if '__ARARA_RESTORE_TERM' in $env {
+		$env.TERM = $env.__ARARA_RESTORE_TERM
+		hide-env __ARARA_RESTORE_TERM
 	}
 }
 
@@ -56,4 +56,4 @@ do --env {
 		$env.config.hooks.pre_prompt = ($prompts | append {|| __arara_before_prompt })
 	}
 }
-# <<< poopterm shell integration <<<
+# <<< arara shell integration <<<

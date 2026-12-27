@@ -1,4 +1,4 @@
-//! Warnings Poopterm prints to standard error, also kept in a bounded ring
+//! Warnings Arara prints to standard error, also kept in a bounded ring
 //! for the Diagnostics page and its report. `warning!` does both.
 use std::{
 	collections::VecDeque,
@@ -81,7 +81,7 @@ fn ring() -> MutexGuard<'static, Ring> {
 /// Prints `message` to standard error and keeps it in the ring.
 pub(crate) fn warn(message: fmt::Arguments) {
 	let text = message.to_string();
-	eprintln!("poopterm: {text}");
+	eprintln!("arara: {text}");
 	let at = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH);
 	ring().push(at.unwrap_or_default(), &text);
 }
@@ -92,7 +92,7 @@ pub(crate) fn recent() -> (Vec<Warning>, usize) {
 	(ring.warnings().cloned().collect(), ring.dropped())
 }
 
-/// `eprintln!` with the `poopterm: ` prefix, also kept for Diagnostics.
+/// `eprintln!` with the `arara: ` prefix, also kept for Diagnostics.
 macro_rules! warning {
 	($($argument:tt)*) => {
 		$crate::warnings::warn(format_args!($($argument)*))

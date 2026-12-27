@@ -1,7 +1,7 @@
 #!/bin/sh
 # Whether CI should make the full builds (PGO, and BOLT on Linux): prints
 # `full=true` or `full=false`, for $GITHUB_OUTPUT. Pull requests need them
-# only when they change how Poopterm is built; every other run gets them.
+# only when they change how Arara is built; every other run gets them.
 # Expects the merge commit CI checks out, with its first parent.
 #
 #   scripts/build-changed.sh

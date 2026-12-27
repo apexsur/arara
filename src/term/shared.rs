@@ -122,7 +122,7 @@ mod tests {
 		Arc::new(SharedTerm::new(Term::new(
 			4,
 			2,
-			Theme::from_kind(ThemeKind::Poop),
+			Theme::from_kind(ThemeKind::Arara),
 			"/".into(),
 		)))
 	}

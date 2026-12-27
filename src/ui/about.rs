@@ -15,10 +15,10 @@ const NOTICE_STRIDE: usize = 26;
 /// The AGPL asks an interactive program to show its copyright, that there is
 /// no warranty, and where the license is.
 const NOTICES: [&str; 5] = [
-	"Copyright © 2026 poopware-labs and contributors",
+	"Copyright © 2026 apexsur and contributors",
 	"Licensed under the GNU AGPL, version 3 or later.",
 	"Free software with ABSOLUTELY NO WARRANTY; see LICENSE.",
-	"Source: github.com/poopware-laboratories/poopterm",
+	"Source: github.com/apexsur/arara",
 	"Built in Rust with its own renderers, font engine and parser.",
 ];
 
@@ -40,7 +40,7 @@ pub(crate) fn release_line(version: &str, codename: &str) -> String {
 	format!("Version {version} \"{codename}\"")
 }
 
-/// The page's lines top to bottom: the name, the release, what Poopterm is,
+/// The page's lines top to bottom: the name, the release, what Arara is,
 /// then the notices in small, quiet text.
 pub(crate) fn about_lines(version: &str, codename: &str) -> Vec<Line> {
 	let line = |text: &str, row, size, tone| Line {
@@ -53,7 +53,7 @@ pub(crate) fn about_lines(version: &str, codename: &str) -> Vec<Line> {
 	let tagline = release + AFTER_RELEASE;
 	let first = tagline + BEFORE_NOTICES;
 	let mut lines = vec![
-		line("poopterm", FIRST_ROW, NAME_SIZE, Tone::Strong),
+		line("arara", FIRST_ROW, NAME_SIZE, Tone::Strong),
 		line(
 			&release_line(version, codename),
 			release,

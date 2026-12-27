@@ -33,7 +33,7 @@ fn uri_path(path: &str) -> String {
 }
 
 fn terminal() -> Term {
-	Term::new(10, 4, Theme::from_kind(ThemeKind::Poop), dir("/start"))
+	Term::new(10, 4, Theme::from_kind(ThemeKind::Arara), dir("/start"))
 }
 
 fn send(term: &mut Term, bytes: &str) {

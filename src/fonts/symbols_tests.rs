@@ -312,7 +312,7 @@ fn every_file_order_gives_the_same_choice() {
 /// gives the same choice each time.
 #[test]
 fn directory_order_and_unrelated_files_do_not_change_the_choice() {
-	let base = std::env::temp_dir().join(format!("poopterm-symbols-{}", std::process::id()));
+	let base = std::env::temp_dir().join(format!("arara-symbols-{}", std::process::id()));
 	let _ = fs::remove_dir_all(&base);
 	let fonts = [
 		("Weather-Symbols.ttf", font_mapping(&[('\u{2600}', 'A')])),

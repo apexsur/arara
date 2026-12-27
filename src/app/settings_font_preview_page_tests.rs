@@ -11,7 +11,7 @@ const PAGE: (usize, usize) = (760, 640);
 const AROUND: u32 = 0x12_3456;
 
 fn theme() -> Theme {
-	Theme::from_kind(ThemeKind::Poop)
+	Theme::from_kind(ThemeKind::Arara)
 }
 
 /// The preview of the bundled font for a page `width` wide.

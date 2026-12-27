@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds XZ Utils (https://tukaani.org/xz/; xz is 0BSD, the rest of what
-# is used too) as a Poopterm command library: the xz program and liblzma,
+# is used too) as an Arara command library: the xz program and liblzma,
 # their sources as they come, with the hand-written config.h of this
 # directory, without threads.
 #

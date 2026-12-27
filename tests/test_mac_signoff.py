@@ -361,7 +361,7 @@ class CommandLine(Repository):
                                       '"run view"*) echo \'{"jobs": [{"name": "mac-checked", "conclusion": "failure", "databaseId": 5}]}\' ;;\n'
                                       'esac\n')
             (fakes / name).chmod(0o755)
-        for name in ['target/debug/poopterm', 'ios/bundle-ipa.sh']:
+        for name in ['target/debug/ara', 'ios/bundle-ipa.sh']:
             path = self.repo / name
             path.parent.mkdir(parents=True)
             path.write_text(f'#!/bin/sh\necho "{name} $*" >> "$LOG"\n')

@@ -48,7 +48,7 @@ pub(super) fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
 
 /// Printed after the program's output. Printable ASCII, so output
 /// processing passes it unchanged, and absent from every workload.
-pub(crate) const MARK: &[u8] = b"<poopterm:bench:end:7f3c>";
+pub(crate) const MARK: &[u8] = b"<arara:bench:end:7f3c>";
 
 /// `inner` up to [`MARK`], then the end, as if the file ended there. The
 /// mark itself is never passed on, nor anything after it; without one, all
@@ -257,7 +257,7 @@ mod tests {
 	fn find_agrees_with_the_obvious_search_across_vector_boundaries() {
 		let mut rng = super::super::corpus::Rng::new(274);
 		// Mostly the mark's own bytes, so near misses are everywhere.
-		let alphabet = b"<poopterm:bench:end:7f3c>x";
+		let alphabet = b"<arara:bench:end:7f3c>x";
 		for len in 0..200 {
 			for _ in 0..20 {
 				let mut haystack: Vec<u8> = (0..len)

@@ -1,15 +1,15 @@
-//! The built `poopterm` run as people and scripts run it: what each option
+//! The built `ara` run as people and scripts run it: what each option
 //! prints, where, with which exit status, and without color when piped.
 use std::process::{Command, Output};
 
-/// Runs `poopterm` with `args`, its output piped, as a script would.
-fn poopterm(args: &[&str]) -> Output {
-	Command::new(env!("CARGO_BIN_EXE_poopterm"))
+/// Runs `ara` with `args`, its output piped, as a script would.
+fn ara(args: &[&str]) -> Output {
+	Command::new(env!("CARGO_BIN_EXE_ara"))
 		.args(args)
 		.env_remove("NO_COLOR")
 		.env("TERM", "xterm-256color")
 		.output()
-		.expect("poopterm runs")
+		.expect("ara runs")
 }
 
 fn text(bytes: &[u8]) -> String {
@@ -19,10 +19,10 @@ fn text(bytes: &[u8]) -> String {
 #[test]
 fn help_goes_to_standard_output_uncolored_when_piped() {
 	for option in ["--help", "-h"] {
-		let run = poopterm(&[option]);
+		let run = ara(&[option]);
 		assert!(run.status.success(), "{option}");
 		let help = text(&run.stdout);
-		assert!(help.starts_with("Poopterm "), "{help}");
+		assert!(help.starts_with("Arara "), "{help}");
 		assert!(help.contains("\nOPTIONS\n") && help.contains("\nENVIRONMENT\n"));
 		assert!(!help.contains('\x1b'), "piped help has no color");
 		assert!(run.stderr.is_empty());
@@ -32,47 +32,47 @@ fn help_goes_to_standard_output_uncolored_when_piped() {
 #[test]
 fn version_is_the_single_line_packages_compare() {
 	for option in ["--version", "-V"] {
-		let run = poopterm(&[option]);
+		let run = ara(&[option]);
 		assert!(run.status.success());
 		assert_eq!(
 			text(&run.stdout),
-			format!("poopterm {}\n", env!("CARGO_PKG_VERSION"))
+			format!("arara {}\n", env!("CARGO_PKG_VERSION"))
 		);
 	}
 }
 
 #[test]
 fn a_mistyped_option_fails_on_standard_error_with_a_suggestion() {
-	let run = poopterm(&["--verison"]);
+	let run = ara(&["--verison"]);
 	assert_eq!(run.status.code(), Some(1));
 	assert!(run.stdout.is_empty(), "nothing on standard output");
 	assert_eq!(
 		text(&run.stderr),
 		"error: unknown option --verison\n  Did you mean --version?\n  \
-		 Run poopterm --help to see every option.\n"
+		 Run ara --help to see every option.\n"
 	);
 }
 
 #[test]
 fn an_option_like_nothing_known_only_points_at_the_help() {
-	let run = poopterm(&["--zzzzzzzz"]);
+	let run = ara(&["--zzzzzzzz"]);
 	assert_eq!(run.status.code(), Some(1));
 	assert_eq!(
 		text(&run.stderr),
-		"error: unknown option --zzzzzzzz\n  Run poopterm --help to see every option.\n"
+		"error: unknown option --zzzzzzzz\n  Run ara --help to see every option.\n"
 	);
 }
 
 #[test]
 fn shell_integration_needs_a_shell_and_names_the_choices() {
-	let run = poopterm(&["--print-shell-integration"]);
+	let run = ara(&["--print-shell-integration"]);
 	assert_eq!(run.status.code(), Some(1));
 	let error = text(&run.stderr);
 	assert!(error.starts_with(
 		"error: --print-shell-integration needs a shell: zsh, bash, fish, nu or powershell\n"
 	));
-	assert!(error.contains("poopterm --print-shell-integration zsh >> ~/.zshrc"));
-	let run = poopterm(&["--print-shell-integration", "tcsh"]);
+	assert!(error.contains("ara --print-shell-integration zsh >> ~/.zshrc"));
+	let run = ara(&["--print-shell-integration", "tcsh"]);
 	assert_eq!(run.status.code(), Some(1));
 	assert!(
 		text(&run.stderr).starts_with("error: "),
@@ -84,10 +84,10 @@ fn shell_integration_needs_a_shell_and_names_the_choices() {
 #[test]
 fn shell_integration_prints_each_shells_hooks() {
 	for shell in ["zsh", "bash", "fish", "nu"] {
-		let run = poopterm(&["--print-shell-integration", shell]);
+		let run = ara(&["--print-shell-integration", shell]);
 		assert!(run.status.success(), "{shell}");
 		assert!(
-			text(&run.stdout).contains("poopterm shell integration"),
+			text(&run.stdout).contains("arara shell integration"),
 			"{shell}"
 		);
 		assert!(run.stderr.is_empty());
@@ -96,34 +96,34 @@ fn shell_integration_prints_each_shells_hooks() {
 
 #[test]
 fn terminfo_prints_the_entry_to_compile() {
-	let run = poopterm(&["--print-terminfo"]);
+	let run = ara(&["--print-terminfo"]);
 	assert!(run.status.success());
 	let full = text(&run.stdout);
-	assert!(full.contains("xterm-poopterm|"));
+	assert!(full.contains("xterm-arara|"));
 	// The small entry, for macOS's tic, is the full one without the extras.
-	let run = poopterm(&["--print-terminfo", "small"]);
+	let run = ara(&["--print-terminfo", "small"]);
 	assert!(run.status.success());
 	let small = text(&run.stdout);
-	assert!(small.contains("xterm-poopterm|"));
+	assert!(small.contains("xterm-arara|"));
 	assert!(full.starts_with(&small) && full.len() > small.len());
 	assert!(full.contains("\tsmglr=") && !small.contains("\tsmglr="));
 }
 
 #[test]
 fn a_mistyped_benchmark_option_suggests_the_one_meant() {
-	let run = poopterm(&["--benchmark", "--no-rendr"]);
+	let run = ara(&["--benchmark", "--no-rendr"]);
 	assert_eq!(run.status.code(), Some(1));
 	assert!(run.stdout.is_empty());
 	assert_eq!(
 		text(&run.stderr),
 		"error: unknown benchmark option --no-rendr\n  Did you mean --no-render?\n  \
-		 Run poopterm --help to see every benchmark option.\n"
+		 Run ara --help to see every benchmark option.\n"
 	);
 }
 
 #[test]
 fn the_benchmark_lists_its_workloads() {
-	let run = poopterm(&["--benchmark", "--list"]);
+	let run = ara(&["--benchmark", "--list"]);
 	assert!(run.status.success());
 	let list = text(&run.stdout);
 	// The help's example names these two.
@@ -158,7 +158,7 @@ fn quick_benchmark(more: &[&str]) -> (Output, String) {
 		"40x12",
 	];
 	args.extend(more);
-	let run = poopterm(&args);
+	let run = ara(&args);
 	assert!(run.status.success(), "{}", text(&run.stderr));
 	assert!(run.stderr.is_empty());
 	let report = text(&run.stdout);
@@ -173,7 +173,7 @@ fn the_benchmark_prints_medians_with_their_spread_per_workload_and_stage() {
 	let version = env!("CARGO_PKG_VERSION");
 	assert_eq!(
 		lines[0],
-		format!("poopterm {version}, 40x12, 4 KiB per workload")
+		format!("arara {version}, 40x12, 4 KiB per workload")
 	);
 	assert_eq!(lines[1], "MB/s, median (min–max)");
 	assert_eq!(
@@ -201,7 +201,7 @@ fn the_benchmark_prints_medians_with_their_spread_per_workload_and_stage() {
 fn the_benchmark_prints_a_markdown_table_when_asked() {
 	let (_, report) = quick_benchmark(&["--repeat", "1", "--markdown"]);
 	let lines: Vec<&str> = report.lines().collect();
-	assert!(lines[0].starts_with("**poopterm ") && lines[0].ends_with("MB/s, median (min–max)"));
+	assert!(lines[0].starts_with("**arara ") && lines[0].ends_with("MB/s, median (min–max)"));
 	assert_eq!(lines[1], "");
 	assert_eq!(lines[2], "| workload | parse | +render |");
 	assert_eq!(lines[3], "|---|--:|--:|");
@@ -297,7 +297,7 @@ fn every_pty_stage_has_its_column_and_an_overall_rate() {
 
 #[test]
 fn an_unknown_stage_fails_before_measuring_anything() {
-	let run = poopterm(&["--benchmark", "--stages", "pty,gpu"]);
+	let run = ara(&["--benchmark", "--stages", "pty,gpu"]);
 	assert!(!run.status.success());
 	assert!(run.stdout.is_empty(), "{}", text(&run.stdout));
 	let error = text(&run.stderr);
@@ -349,7 +349,7 @@ fn the_overall_of_one_workload_is_its_median() {
 		"--repeat",
 		"3",
 	];
-	let run = poopterm(&args);
+	let run = ara(&args);
 	assert!(run.status.success());
 	let report = text(&run.stdout);
 	let lines: Vec<&str> = report.lines().collect();
@@ -361,7 +361,7 @@ fn the_overall_of_one_workload_is_its_median() {
 
 #[test]
 fn a_mistyped_repeat_suggests_the_option_meant() {
-	let run = poopterm(&["--benchmark", "--repet", "2"]);
+	let run = ara(&["--benchmark", "--repet", "2"]);
 	assert_eq!(run.status.code(), Some(1));
 	assert!(run.stdout.is_empty());
 	assert!(
@@ -384,7 +384,7 @@ fn repeat_needs_a_count() {
 		),
 	];
 	for (args, message) in cases {
-		let run = poopterm(args);
+		let run = ara(args);
 		assert_eq!(run.status.code(), Some(1), "{args:?}");
 		assert!(run.stdout.is_empty(), "nothing is measured: {args:?}");
 		assert_eq!(text(&run.stderr), message, "{args:?}");
@@ -393,7 +393,7 @@ fn repeat_needs_a_count() {
 
 #[test]
 fn an_unknown_workload_is_refused_before_anything_runs() {
-	let run = poopterm(&["--benchmark", "--only", "log,nope", "--kib", "1"]);
+	let run = ara(&["--benchmark", "--only", "log,nope", "--kib", "1"]);
 	assert_eq!(run.status.code(), Some(1));
 	assert!(run.stdout.is_empty());
 	assert!(
@@ -405,10 +405,10 @@ fn an_unknown_workload_is_refused_before_anything_runs() {
 
 #[test]
 fn the_corpus_writes_a_workloads_bytes_and_checks_its_name() {
-	let run = poopterm(&["--bench-corpus", "log", "--kib", "1"]);
+	let run = ara(&["--bench-corpus", "log", "--kib", "1"]);
 	assert!(run.status.success());
 	assert!(run.stdout.len() >= 1024, "{} bytes", run.stdout.len());
-	let run = poopterm(&["--bench-corpus"]);
+	let run = ara(&["--bench-corpus"]);
 	assert_eq!(run.status.code(), Some(1));
 	assert!(text(&run.stderr).starts_with("error: missing workload name"));
 }
@@ -420,7 +420,7 @@ fn the_corpus_writes_a_workloads_bytes_and_checks_its_name() {
 fn measuring_the_terminal_without_one_says_it_needs_one() {
 	for stages in [&["--terminal"][..], &["--stages", "parse,terminal-raw"]] {
 		let run = Command::new("setsid")
-			.arg(env!("CARGO_BIN_EXE_poopterm"))
+			.arg(env!("CARGO_BIN_EXE_ara"))
 			.args(["--benchmark", "--kib", "4"])
 			.args(stages)
 			.output()
@@ -433,15 +433,15 @@ fn measuring_the_terminal_without_one_says_it_needs_one() {
 	}
 }
 
-/// Runs `poopterm` with no display to open a window on.
+/// Runs `ara` with no display to open a window on.
 fn without_display(args: &[&str]) -> Output {
-	Command::new(env!("CARGO_BIN_EXE_poopterm"))
+	Command::new(env!("CARGO_BIN_EXE_ara"))
 		.args(args)
 		.env_remove("WAYLAND_DISPLAY")
 		.env_remove("WAYLAND_SOCKET")
 		.env_remove("DISPLAY")
 		.output()
-		.expect("poopterm runs")
+		.expect("ara runs")
 }
 
 #[test]
@@ -469,7 +469,7 @@ fn an_app_id_needs_a_name_and_nothing_after_it() {
 	assert_eq!(run.status.code(), Some(1));
 	assert_eq!(
 		text(&run.stderr),
-		"error: --app-id needs a name\n  For example: poopterm --app-id dropdown\n"
+		"error: --app-id needs a name\n  For example: ara --app-id dropdown\n"
 	);
 	let run = without_display(&["--app-id", "dropdown", "extra"]);
 	assert_eq!(run.status.code(), Some(1));
@@ -498,8 +498,8 @@ fn a_good_app_id_gets_as_far_as_opening_the_window() {
 
 #[test]
 fn the_help_documents_the_app_id() {
-	let help = text(&poopterm(&["--help"]).stdout);
+	let help = text(&ara(&["--help"]).stdout);
 	assert!(help.contains("      --app-id NAME"), "{help}");
 	assert!(help.contains("Wayland app id"));
-	assert!(help.contains("poopterm --app-id dropdown"));
+	assert!(help.contains("ara --app-id dropdown"));
 }

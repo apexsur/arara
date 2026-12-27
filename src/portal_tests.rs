@@ -198,7 +198,7 @@ fn the_reader_thread_falls_back_when_the_portal_cannot_say() {
 #[test]
 fn the_reader_thread_falls_back_without_a_bus() {
 	let (tx, rx) = mpsc::channel();
-	let nowhere = "unix:path=/nonexistent/poopterm/bus".to_owned();
+	let nowhere = "unix:path=/nonexistent/arara/bus".to_owned();
 	watch_button_layout(
 		Some(nowhere),
 		Duration::from_secs(5),

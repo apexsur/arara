@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds Poopterm packages: each a tar.gz of command libraries in bin/
+# Builds Arara packages: each a tar.gz of command libraries in bin/
 # (and, for ports, their license in share/doc/<name>/),
 # built from source like the bundled commands (ios/commands/build.sh), and
 # an index listing each with its version, SHA-256, size and summary, for
@@ -62,7 +62,7 @@ printf '%s\n' $downloads >"$out/downloads"
 
 wanted=${*:-}
 index="$out/index.new"
-echo "# Poopterm packages for $sdk" >"$index"
+echo "# Arara packages for $sdk" >"$index"
 # Building some packages keeps the others' entries.
 if [ -n "$wanted" ] && [ -f "$out/index" ]; then
 	grep -v '^#' "$out/index" | while read -r listed rest; do
@@ -79,7 +79,7 @@ echo "$packages" | while IFS='|' read -r name version commands summary; do
 	if [ "$commands" = port ]; then
 		"$here/$name/build.sh" "$sdk" "$work/$name/bin/$name" >/dev/null
 	else
-		POOPTERM_COMMANDS_OUT="$work/$name/bin" POOPTERM_COMMANDS_LIST="$commands" \
+		ARARA_COMMANDS_OUT="$work/$name/bin" ARARA_COMMANDS_LIST="$commands" \
 			"$root/ios/commands/build.sh" "$sdk" >/dev/null
 	fi
 	if [ "$version" = source ]; then

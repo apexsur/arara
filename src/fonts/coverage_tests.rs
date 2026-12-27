@@ -238,7 +238,7 @@ fn symbol_subtables_the_engine_reads_are_coverage() {
 fn every_character_of_one_page_gets_its_own_best_font() {
 	// 0.ttf, the smaller, has only ⏴; 1.ttf has both. ⏵ is found in
 	// 1.ttf first, and ⏴ still goes to 0.ttf, its best ranked font.
-	let dir = std::env::temp_dir().join(format!("poopterm-coverage-{}-own", std::process::id()));
+	let dir = std::env::temp_dir().join(format!("arara-coverage-{}-own", std::process::id()));
 	let _ = fs::remove_dir_all(&dir);
 	fs::create_dir_all(&dir).unwrap();
 	fs::write(dir.join("0.ttf"), font_mapping(&[('⏴', 'A')])).unwrap();
@@ -263,7 +263,7 @@ fn every_character_of_one_page_gets_its_own_best_font() {
 
 #[test]
 fn faces_with_the_same_characters_share_one_set_in_the_cache() {
-	let dir = std::env::temp_dir().join(format!("poopterm-coverage-{}-shared", std::process::id()));
+	let dir = std::env::temp_dir().join(format!("arara-coverage-{}-shared", std::process::id()));
 	let _ = fs::remove_dir_all(&dir);
 	fs::create_dir_all(&dir).unwrap();
 	for name in ["a.ttf", "b.ttf"] {

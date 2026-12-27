@@ -111,7 +111,7 @@ fn the_request_names_a_scope_for_the_shell() {
 	);
 	assert_eq!(message.member.as_deref(), Some("StartTransientUnit"));
 	let body = &message.body;
-	assert_eq!(body[0], Value::Str("app-poopterm-4242.scope".into()));
+	assert_eq!(body[0], Value::Str("app-arara-4242.scope".into()));
 	assert_eq!(body[1], Value::Str("fail".into()));
 	assert_eq!(body[3], Value::Array("(sa(sv))".into(), Vec::new()));
 	let signature: String = body.iter().map(Value::signature).collect();
@@ -130,7 +130,7 @@ fn the_scope_holds_the_shell_with_accounting_and_a_memory_limit() {
 	let collect = Some(Value::Str("inactive-or-failed".into()));
 	assert_eq!(property(&body, "CollectMode"), collect);
 	assert!(
-		matches!(property(&body, "Description"), Some(Value::Str(text)) if text.contains("oopterm"))
+		matches!(property(&body, "Description"), Some(Value::Str(text)) if text.contains("rara"))
 	);
 	assert_eq!(property(&start_scope(1, None).body, "MemoryHigh"), None);
 }
@@ -197,11 +197,11 @@ fn each_shell_reaches_systemd_in_order() {
 	pids.send((100_u64, 100)).unwrap();
 	pids.send((200_u64, 200)).unwrap();
 	let first = next_unit(&mut systemd);
-	assert_eq!(first.body[0], Value::Str("app-poopterm-100.scope".into()));
+	assert_eq!(first.body[0], Value::Str("app-arara-100.scope".into()));
 	assert_eq!(property(&first.body, "MemoryHigh"), Some(Value::U64(4096)));
 	assert_eq!(first.flags, NO_REPLY_EXPECTED | NO_AUTO_START);
 	let second = next_unit(&mut systemd);
-	assert_eq!(second.body[0], Value::Str("app-poopterm-200.scope".into()));
+	assert_eq!(second.body[0], Value::Str("app-arara-200.scope".into()));
 	// The worker ends when the terminal stops sending shells.
 	drop(pids);
 	worker.join().unwrap();
@@ -232,7 +232,7 @@ fn without_systemd_on_the_bus_the_worker_carries_on() {
 	// still deliver the first ones; what counts is that it did not stop.
 	let mut systemd = fake_systemd(&bus);
 	pids.send((3_u64, 3)).unwrap();
-	let three = Value::Str("app-poopterm-3.scope".into());
+	let three = Value::Str("app-arara-3.scope".into());
 	while next_unit(&mut systemd).body[0] != three {}
 	drop(pids);
 	worker.join().unwrap();
@@ -304,10 +304,10 @@ fn the_worker_reads_the_system_files_then_places_shells() {
 	);
 	pids.send((55_u64, 55)).unwrap();
 	let terminal = next_unit(&mut systemd);
-	let name = Value::Str("app-poopterm-terminal-77.scope".into());
+	let name = Value::Str("app-arara-terminal-77.scope".into());
 	assert_eq!(terminal.body[0], name, "the terminal first");
 	let message = next_unit(&mut systemd);
-	assert_eq!(message.body[0], Value::Str("app-poopterm-55.scope".into()));
+	assert_eq!(message.body[0], Value::Str("app-arara-55.scope".into()));
 	assert_eq!(
 		property(&message.body, "MemoryHigh"),
 		Some(Value::U64(7168))
@@ -372,7 +372,7 @@ fn a_real_user_systemd_delegates_a_scope_laid_out_per_tab() {
 	// terminal won the race.
 	let mut early = sleep();
 	place(u64::from(early.id()), early.id());
-	let scope = format!("app-poopterm-{}.scope", early.id());
+	let scope = format!("app-arara-{}.scope", early.id());
 	let leaf = format!("/tab-{}", early.id());
 	let path = format!("/proc/{}/cgroup", early.id());
 	let placed = (0..300).any(|_| {
@@ -382,10 +382,7 @@ fn a_real_user_systemd_delegates_a_scope_laid_out_per_tab() {
 	});
 	// The terminal, here the test process, sits in the `terminal` leaf of
 	// its delegated scope.
-	let terminal = format!(
-		"app-poopterm-terminal-{}.scope/terminal",
-		std::process::id()
-	);
+	let terminal = format!("app-arara-terminal-{}.scope/terminal", std::process::id());
 	let ours = moved(std::process::id(), &terminal);
 	// Started now, inside the tree: it moves into a leaf of its own.
 	let mut late = sleep();
@@ -437,7 +434,7 @@ fn the_scope_sets_exactly_these_properties() {
 	assert_eq!(names(&start_scope(9, Some(1)).body), limited);
 	// The largest process id still names a valid unit.
 	let name = start_scope(u32::MAX, None).body[0].clone();
-	assert_eq!(name, Value::Str("app-poopterm-4294967295.scope".into()));
+	assert_eq!(name, Value::Str("app-arara-4294967295.scope".into()));
 }
 
 #[test]
@@ -480,7 +477,7 @@ fn a_blank_or_indented_line_is_not_the_unified_hierarchy() {
 fn the_terminal_scope_is_delegated_to_us() {
 	let message = terminal_scope(77);
 	let body = &message.body;
-	assert_eq!(body[0], Value::Str("app-poopterm-terminal-77.scope".into()));
+	assert_eq!(body[0], Value::Str("app-arara-terminal-77.scope".into()));
 	assert_eq!(message.flags, NO_REPLY_EXPECTED | NO_AUTO_START);
 	let names: Vec<String> = properties(body).into_iter().map(|(name, _)| name).collect();
 	assert_eq!(names, ["Description", "PIDs", "CollectMode", "Delegate"]);
@@ -521,8 +518,8 @@ fn the_worker_moves_the_terminal_before_any_shell() {
 	assert_eq!(
 		names,
 		[
-			Value::Str("app-poopterm-terminal-9.scope".into()),
-			Value::Str("app-poopterm-10.scope".into())
+			Value::Str("app-arara-terminal-9.scope".into()),
+			Value::Str("app-arara-10.scope".into())
 		]
 	);
 	drop(pids);
@@ -560,7 +557,7 @@ fn the_terminal_moves_once_however_many_shells_follow() {
 		.filter(|name| name.contains("terminal"))
 		.count();
 	assert_eq!(terminal, 1, "{names:?}");
-	assert_eq!(names[4], "app-poopterm-13.scope");
+	assert_eq!(names[4], "app-arara-13.scope");
 	// Nothing else was sent: the next read times out.
 	systemd.set_timeout(Duration::from_millis(100));
 	assert!(systemd.receive().is_err());
@@ -588,7 +585,7 @@ fn a_lost_terminal_request_does_not_hold_back_the_shells() {
 	thread::sleep(Duration::from_millis(200));
 	let mut systemd = fake_systemd(&bus);
 	pids.send((2_u64, 2)).unwrap();
-	let two = Value::Str("app-poopterm-2.scope".into());
+	let two = Value::Str("app-arara-2.scope".into());
 	while next_unit(&mut systemd).body[0] != two {}
 	drop(pids);
 	worker.join().unwrap();
@@ -597,7 +594,7 @@ fn a_lost_terminal_request_does_not_hold_back_the_shells() {
 /// A delegation that never finds a cgroup: the mount does not exist.
 fn nowhere() -> Delegation {
 	Delegation {
-		mount: std::env::temp_dir().join("poopterm-cgroup-no-mount"),
+		mount: std::env::temp_dir().join("arara-cgroup-no-mount"),
 		attempts: 1,
 	}
 }
@@ -638,7 +635,7 @@ fn with_a_delegated_tree_shells_go_into_leaves_not_scopes() {
 	worker.join().unwrap();
 	assert_eq!(told.recv(), Ok(true), "told that systemd was asked");
 	let terminal = next_unit(&mut systemd);
-	let name = Value::Str("app-poopterm-terminal-9.scope".into());
+	let name = Value::Str("app-arara-terminal-9.scope".into());
 	assert_eq!(terminal.body[0], name);
 	assert_eq!(
 		std::fs::read_to_string(dir.join("tab-10/cgroup.procs")).unwrap(),
@@ -675,7 +672,7 @@ fn a_shell_the_tree_cannot_take_gets_a_scope_of_its_own() {
 	worker.join().unwrap();
 	next_unit(&mut systemd);
 	let shell = next_unit(&mut systemd);
-	assert_eq!(shell.body[0], Value::Str("app-poopterm-10.scope".into()));
+	assert_eq!(shell.body[0], Value::Str("app-arara-10.scope".into()));
 	assert_eq!(property(&shell.body, "MemoryHigh"), Some(Value::U64(4096)));
 }
 
@@ -788,7 +785,7 @@ fn the_worker_lays_out_the_scope_systemd_made_even_with_shells_in_it() {
 	};
 	let _systemd = fake_systemd(&bus);
 	// Already moved, with a shell that was forked into the scope's root.
-	let name = "app-poopterm-terminal-77.scope";
+	let name = "app-arara-terminal-77.scope";
 	let (mount, read) = fake_mount(name, "77\n12\n", "");
 	let address = bus.address.clone();
 	let pids = start(

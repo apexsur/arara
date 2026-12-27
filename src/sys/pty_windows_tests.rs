@@ -406,7 +406,7 @@ fn the_child_has_console_modes_to_read_and_set() {
 		"$src = @'\n",
 		"using System;\n",
 		"using System.Runtime.InteropServices;\n",
-		"public static class PooptermConsole {\n",
+		"public static class AraraConsole {\n",
 		"  [DllImport(\"kernel32.dll\")] static extern IntPtr GetStdHandle(int n);\n",
 		"  [DllImport(\"kernel32.dll\")] static extern bool GetConsoleMode(IntPtr h, out uint m);\n",
 		"  public static string Out() { uint m; bool ok = GetConsoleMode(GetStdHandle(-11), out m); return ok + \":\" + m; }\n",
@@ -414,7 +414,7 @@ fn the_child_has_console_modes_to_read_and_set() {
 		"}\n",
 		"'@\n",
 		"Add-Type -TypeDefinition $src\n",
-		"'OUT=' + [PooptermConsole]::Out(); 'IN=' + [PooptermConsole]::In()\n",
+		"'OUT=' + [AraraConsole]::Out(); 'IN=' + [AraraConsole]::In()\n",
 	);
 	let mut pair = open(WindowSize::of(80, 24, (0, 0))).unwrap();
 	let command = Command::new("powershell.exe")
@@ -443,7 +443,7 @@ fn the_child_has_console_modes_to_read_and_set() {
 #[test]
 fn a_program_that_does_not_exist_fails_to_start() {
 	let pair = open(WindowSize::of(80, 24, (0, 0))).unwrap();
-	let command = Command::new("poopterm-no-such-program.exe");
+	let command = Command::new("arara-no-such-program.exe");
 	let error = match spawn(&command, &pair) {
 		Ok(_) => panic!("started a program that does not exist"),
 		Err(error) => error,
@@ -454,7 +454,7 @@ fn a_program_that_does_not_exist_fails_to_start() {
 #[test]
 fn a_working_directory_that_does_not_exist_fails_to_start() {
 	let pair = open(WindowSize::of(80, 24, (0, 0))).unwrap();
-	let missing = std::env::temp_dir().join("poopterm-conpty-no-such-directory");
+	let missing = std::env::temp_dir().join("arara-conpty-no-such-directory");
 	let command = Command::new("cmd.exe").cwd(missing);
 	let error = match spawn(&command, &pair) {
 		Ok(_) => panic!("started in a directory that does not exist"),
@@ -755,8 +755,8 @@ fn a_command_environment_reaches_the_program_case_insensitively() {
 	let command = Command::new("cmd.exe")
 		.arg("/d")
 		.arg("/c")
-		.arg("echo VALUE=%PoopTerm_Test_Var% & echo HOME=%USERPROFILE%")
-		.env("PoopTerm_Test_Var", "from-the-command");
+		.arg("echo VALUE=%Arara_Test_Var% & echo HOME=%USERPROFILE%")
+		.env("Arara_Test_Var", "from-the-command");
 	let (exit, output) = run(&mut pair, &command);
 	assert_eq!(exit, Exit::Code(0));
 	// cmd looks variables up ignoring case, so the mixed-case spelling of

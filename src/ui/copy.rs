@@ -40,7 +40,7 @@ mod tests {
 	};
 
 	fn term(input: &str) -> Term {
-		let mut term = Term::new(12, 4, Theme::from_kind(ThemeKind::Poop), "/".into());
+		let mut term = Term::new(12, 4, Theme::from_kind(ThemeKind::Arara), "/".into());
 		Parser::new().advance(&mut term, input.as_bytes());
 		term
 	}

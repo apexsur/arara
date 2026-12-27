@@ -1,4 +1,4 @@
-//! DECRQM answers for modes Poopterm only keeps or never allows: ANSI and
+//! DECRQM answers for modes Arara only keeps or never allows: ANSI and
 //! DEC modes that are permanently reset, and DEC modes stored so programs
 //! read back what they set.
 use crate::{
@@ -8,7 +8,7 @@ use crate::{
 };
 
 fn terminal() -> Term {
-	Term::new(20, 5, Theme::from_kind(ThemeKind::Poop), "/".into())
+	Term::new(20, 5, Theme::from_kind(ThemeKind::Arara), "/".into())
 }
 
 /// The replies to `bytes`, in order.

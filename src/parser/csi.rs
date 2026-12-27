@@ -76,7 +76,7 @@ impl Term {
 				(b"*", 'y') => self.request_checksum(params),
 				// XTVERSION
 				(b">", 'q') => {
-					self.reply(format!("\x1bP>|poopterm {}\x1b\\", env!("CARGO_PKG_VERSION")).into_bytes())
+					self.reply(format!("\x1bP>|arara {}\x1b\\", env!("CARGO_PKG_VERSION")).into_bytes())
 				}
 				// XTSMPOINTER and XTSHIFTESCAPE. No parameter reads as 0, which
 				// the tokenizer cannot tell apart.

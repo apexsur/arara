@@ -52,11 +52,11 @@ fn the_old_directory_is_used_while_there_is_no_new_one() {
 }
 
 #[test]
-fn without_either_the_default_is_named_and_nothing_is_made() {
-	for (_, old, find) in EVERY {
+fn without_either_the_new_one_is_named_and_nothing_is_made() {
+	for (new, _, find) in EVERY {
 		let base = Scratch::new("dirs", "neither");
-		assert_eq!(find(&base), base.join(old));
-		assert_eq!(fs::read_dir(&*base).unwrap().count(), 0, "{old}");
+		assert_eq!(find(&base), base.join(new));
+		assert_eq!(fs::read_dir(&*base).unwrap().count(), 0, "{new}");
 	}
 }
 

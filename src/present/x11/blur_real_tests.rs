@@ -1,6 +1,6 @@
 //! Blur against the system's libxcb and a running X server: the property
 //! on a window of our own, read back with `GetProperty` as a compositor
-//! reads it. Skipped without `DISPLAY`, unless `POOPTERM_REQUIRE_X11` is
+//! reads it. Skipped without `DISPLAY`, unless `ARARA_REQUIRE_X11` is
 //! set, as in CI (Xvfb).
 use super::{Blur, CARDINAL, Client, Connection};
 use crate::sys::dl::Library;
@@ -112,8 +112,8 @@ fn property(extra: &Extra, blur: &Blur) -> (u32, u8, u32) {
 #[test]
 fn a_real_server_holds_the_property_as_set_and_removed() {
 	if std::env::var_os("DISPLAY").is_none() {
-		let required = std::env::var_os("POOPTERM_REQUIRE_X11").is_some();
-		assert!(!required, "POOPTERM_REQUIRE_X11 is set, but DISPLAY is not");
+		let required = std::env::var_os("ARARA_REQUIRE_X11").is_some();
+		assert!(!required, "ARARA_REQUIRE_X11 is set, but DISPLAY is not");
 		return;
 	}
 	let extra = extra();

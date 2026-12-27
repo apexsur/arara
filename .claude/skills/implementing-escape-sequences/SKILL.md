@@ -1,6 +1,6 @@
 ---
 name: implementing-escape-sequences
-description: Use when adding, fixing or changing how Poopterm handles a control sequence (CSI, ESC, OSC, DCS, APC, SGR, DEC private modes, queries and replies such as DA, DECRQM, XTVERSION), or when a program renders wrong in Poopterm.
+description: Use when adding, fixing or changing how Arara handles a control sequence (CSI, ESC, OSC, DCS, APC, SGR, DEC private modes, queries and replies such as DA, DECRQM, XTVERSION), or when a program renders wrong in Arara.
 ---
 
 # Implementing escape sequences

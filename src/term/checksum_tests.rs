@@ -9,7 +9,7 @@ use crate::{
 };
 
 fn terminal(cols: usize, rows: usize, checksums: ScreenChecksums) -> Term {
-	let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Arara), "/".into());
 	term.screen_checksums = checksums;
 	term
 }
@@ -155,14 +155,14 @@ fn a_request_split_across_reads_is_answered_once() {
 #[cfg(debug_assertions)]
 #[test]
 fn development_builds_answer_by_default() {
-	let mut term = Term::new(1, 1, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(1, 1, Theme::from_kind(ThemeKind::Arara), "/".into());
 	assert_eq!(replies(&mut term, "\x1b[1*y"), [deccksr(1, 0x20)]);
 }
 
 #[cfg(not(debug_assertions))]
 #[test]
 fn release_builds_answer_nothing_by_default() {
-	let mut term = Term::new(1, 1, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(1, 1, Theme::from_kind(ThemeKind::Arara), "/".into());
 	assert!(replies(&mut term, "\x1b[1*y").is_empty());
 }
 

@@ -263,7 +263,7 @@ impl Arena {
 		let len = pages(len);
 		if len == 0 || self.used.saturating_add(len) > self.len {
 			return Err(io::Error::other(
-				"no room left for code: restart Poopterm and enable JIT again",
+				"no room left for code: restart Arara and enable JIT again",
 			));
 		}
 		let image = match self.kind {

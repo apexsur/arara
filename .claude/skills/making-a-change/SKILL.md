@@ -1,9 +1,9 @@
 ---
 name: making-a-change
-description: Use when starting any code change, bug fix or feature in Poopterm, and again before committing, pushing or opening a pull request.
+description: Use when starting any code change, bug fix or feature in Arara, and again before committing, pushing or opening a pull request.
 ---
 
-# Making a change in Poopterm
+# Making a change in Arara
 
 AGENTS.md is the rulebook; this is the order to apply it in. Every step is
 required. Skipping one is how pull requests go red.

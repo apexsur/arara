@@ -33,7 +33,7 @@ fn nu(script: &str, env: &[(&str, &str)]) -> Option<(String, String)> {
 
 /// The command line a terminal records from `output`.
 fn recorded_command(output: &str) -> Option<String> {
-	let mut term = Term::new(20, 4, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(20, 4, Theme::from_kind(ThemeKind::Arara), "/".into());
 	Parser::new().advance(&mut term, output.as_bytes());
 	term.shell.command_line
 }
@@ -53,7 +53,7 @@ fn nushell_is_recognized_by_its_executable_name() {
 
 #[test]
 fn nushell_finds_the_hook_through_xdg_data_dirs() {
-	let dir = Path::new("/data/poopterm/shell-integration");
+	let dir = Path::new("/data/arara/shell-integration");
 	let env = injection_env(Shell::Nu, dir, |name| {
 		(name == "XDG_DATA_DIRS").then(|| OsString::from("/a/share:/b/share"))
 	});
@@ -62,11 +62,11 @@ fn nushell_finds_the_hook_through_xdg_data_dirs() {
 		[
 			(
 				"XDG_DATA_DIRS".to_owned(),
-				OsString::from("/data/poopterm/shell-integration/nu:/a/share:/b/share")
+				OsString::from("/data/arara/shell-integration/nu:/a/share:/b/share")
 			),
 			(
-				"POOPTERM_NU_DATA_DIR".to_owned(),
-				OsString::from("/data/poopterm/shell-integration/nu")
+				"ARARA_NU_DATA_DIR".to_owned(),
+				OsString::from("/data/arara/shell-integration/nu")
 			),
 		]
 	);
@@ -74,7 +74,7 @@ fn nushell_finds_the_hook_through_xdg_data_dirs() {
 	let env = injection_env(Shell::Nu, dir, |_| None);
 	assert_eq!(
 		env[0].1,
-		OsString::from("/data/poopterm/shell-integration/nu:/usr/local/share:/usr/share")
+		OsString::from("/data/arara/shell-integration/nu:/usr/local/share:/usr/share")
 	);
 	// nushell understands -l, so it starts as a login shell like the others.
 	assert_eq!(shell_args(Shell::Nu, &env), [OsString::from("-l")]);
@@ -84,7 +84,7 @@ fn nushell_finds_the_hook_through_xdg_data_dirs() {
 fn the_installed_autoload_file_is_the_loader_then_the_hooks() {
 	let scratch = Scratch::new("nu-install");
 	install_scripts(&scratch.0).unwrap();
-	let installed = scratch.0.join("nu/nushell/vendor/autoload/poopterm.nu");
+	let installed = scratch.0.join("nu/nushell/vendor/autoload/arara.nu");
 	let contents = std::fs::read_to_string(installed).unwrap();
 	assert_eq!(
 		contents,
@@ -119,7 +119,7 @@ fn command_lines_survive_escaping_byte_for_byte() {
 	];
 	for line in lines {
 		let script = "source shell-integration/nushell.nu; \
-			print --no-newline $\"\\e]633;E;($env.LINE | __poopterm_escape_command)\\e\\\\\"";
+			print --no-newline $\"\\e]633;E;($env.LINE | __arara_escape_command)\\e\\\\\"";
 		let Some((stdout, stderr)) = nu(script, &[("LINE", line)]) else {
 			return;
 		};
@@ -175,7 +175,7 @@ fn injection_loads_the_hook_and_restores_xdg_data_dirs() {
 		};
 		let env = injection_env(Shell::Nu, &scripts, lookup);
 		let probe = "print -n ([($env.config.hooks.pre_execution | length) $env.XDG_DATA_DIRS \
-			($env.POOPTERM_NU_DATA_DIR? | default unset) $env.USER_CONFIG] | str join ' '); exit";
+			($env.ARARA_NU_DATA_DIR? | default unset) $env.USER_CONFIG] | str join ' '); exit";
 		// -e runs after the startup files, which -c skips.
 		let output = shell_command("nu")
 			.args(shell_args(Shell::Nu, &env))
@@ -200,10 +200,10 @@ fn term_around(line: &str, env: &[(&str, &str)]) -> Option<String> {
 	let script = "source shell-integration/nushell.nu; \
 		__arara_before_command $env.LINE; let during = $env.TERM; \
 		let socket = $env.SSH_AUTH_SOCK; __arara_before_prompt; \
-		print -n $'($during) ($env.TERM) ($socket) ($env.__POOPTERM_RESTORE_TERM? | default cleared)'";
+		print -n $'($during) ($env.TERM) ($socket) ($env.__ARARA_RESTORE_TERM? | default cleared)'";
 	let mut vars = vec![
 		("LINE", line),
-		("TERM", "xterm-poopterm"),
+		("TERM", "xterm-arara"),
 		("SSH_AUTH_SOCK", "/run/agent.sock"),
 	];
 	vars.extend_from_slice(env);
@@ -227,7 +227,7 @@ fn command_lines_running_ssh_get_a_common_term_until_the_next_prompt() {
 	for line in lines {
 		assert_eq!(
 			term_around(line, &[]).as_deref(),
-			nu_installed().then_some("xterm-256color xterm-poopterm /run/agent.sock cleared"),
+			nu_installed().then_some("xterm-256color xterm-arara /run/agent.sock cleared"),
 			"{line:?}"
 		);
 	}
@@ -246,18 +246,18 @@ fn other_command_lines_keep_the_term() {
 	for line in lines {
 		assert_eq!(
 			term_around(line, &[]).as_deref(),
-			nu_installed().then_some("xterm-poopterm xterm-poopterm /run/agent.sock cleared"),
+			nu_installed().then_some("xterm-arara xterm-arara /run/agent.sock cleared"),
 			"{line:?}"
 		);
 	}
 }
 
 #[test]
-fn ssh_keeps_the_term_when_asked_or_when_it_is_not_poopterms() {
-	let keep = term_around("ssh host", &[("POOPTERM_SSH_KEEP_TERM", "1")]);
+fn ssh_keeps_the_term_when_asked_or_when_it_is_not_araras() {
+	let keep = term_around("ssh host", &[("ARARA_SSH_KEEP_TERM", "1")]);
 	assert_eq!(
 		keep.as_deref(),
-		nu_installed().then_some("xterm-poopterm xterm-poopterm /run/agent.sock cleared")
+		nu_installed().then_some("xterm-arara xterm-arara /run/agent.sock cleared")
 	);
 	// Inside tmux or another terminal TERM is theirs, and stays after the
 	// prompt too.
@@ -270,13 +270,10 @@ fn ssh_keeps_the_term_when_asked_or_when_it_is_not_poopterms() {
 
 #[test]
 fn a_prompt_without_ssh_before_it_leaves_the_term_alone() {
-	let script = "source shell-integration/nushell.nu; $env.TERM = 'xterm-poopterm'; \
-		__arara_before_prompt; print -n $'($env.TERM) ($env.__POOPTERM_RESTORE_TERM? | default none)'";
+	let script = "source shell-integration/nushell.nu; $env.TERM = 'xterm-arara'; \
+		__arara_before_prompt; print -n $'($env.TERM) ($env.__ARARA_RESTORE_TERM? | default none)'";
 	let Some((stdout, stderr)) = nu(script, &[]) else {
 		return;
 	};
-	assert_eq!(
-		(stdout.as_str(), stderr.as_str()),
-		("xterm-poopterm none", "")
-	);
+	assert_eq!((stdout.as_str(), stderr.as_str()), ("xterm-arara none", ""));
 }

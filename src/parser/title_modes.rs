@@ -108,7 +108,7 @@ mod tests {
 
 	#[test]
 	fn each_feature_turns_on_and_off_alone() {
-		let mut t = Term::new(10, 2, Theme::from_kind(ThemeKind::Poop), "/".into());
+		let mut t = Term::new(10, 2, Theme::from_kind(ThemeKind::Arara), "/".into());
 		assert_eq!(t.title_modes, 0b1100, "UTF-8 set and query");
 		for feature in 0..4u8 {
 			Parser::new().advance(&mut t, format!("\x1b[>{feature}t").as_bytes());

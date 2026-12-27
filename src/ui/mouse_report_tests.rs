@@ -13,7 +13,7 @@ use crate::{
 
 /// A terminal of `cols` by `rows` that has been sent `bytes`.
 fn terminal(cols: usize, rows: usize, bytes: &[u8]) -> Term {
-	let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Arara), "/".into());
 	crate::parser::Parser::new().advance(&mut term, bytes);
 	term
 }
@@ -43,7 +43,7 @@ fn sent(bytes: &str) -> Report {
 #[test]
 fn the_report_is_built_while_the_caller_holds_the_terminal_lock() {
 	// Building the pixel report once locked the terminal a second time on
-	// the UI thread, freezing Poopterm on the first pointer motion over a
+	// the UI thread, freezing Arara on the first pointer motion over a
 	// program that tracks the mouse in pixels (?1016).
 	let shared = SharedTerm::new(terminal(10, 3, b"\x1b[?1003h\x1b[?1016h"));
 	let term = shared.lock();

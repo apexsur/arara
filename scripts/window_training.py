@@ -1,4 +1,4 @@
-# Trains a build by using it: Poopterm in a real window on a private X
+# Trains a build by using it: Arara in a real window on a private X
 # server (Xvfb), typed into, scrolled and clicked, drawing in software and on
 # Mesa's software GPU. It never touches the desktop it runs on: the display,
 # the home directory and the configuration are its own.
@@ -16,7 +16,7 @@ import tempfile
 import time
 from pathlib import Path
 
-# What the terminal shows, from `poopterm --bench-corpus`.
+# What the terminal shows, from `ara --bench-corpus`.
 WORKLOADS = ['compiler', 'source', 'unicode', 'cjk', 'emoji', 'tui', 'editor', 'truecolor', 'shell', 'sixel', 'kitty-png']
 SCREEN = '1280x800x24'
 DRIVERS = ['/usr/share/vulkan/icd.d', '/usr/local/share/vulkan/icd.d', '/etc/vulkan/icd.d']
@@ -135,7 +135,7 @@ def surroundings(env, home, display, renderer, driver):
     kept = {name: env[name] for name in KEPT if name in env}
     # An address without a bus: no notifications, no cgroups of the user's.
     return dict(kept, HOME=str(home), XDG_RUNTIME_DIR=str(home / 'run'), DISPLAY=display, SHELL=str(home / 'shell'),
-                LANG='C.UTF-8', POOPTERM_CONFIG=str(home / 'config.toml'), POOPTERM_RENDERER=renderer,
+                LANG='C.UTF-8', ARARA_CONFIG=str(home / 'config.toml'), ARARA_RENDERER=renderer,
                 DBUS_SESSION_BUS_ADDRESS=f"unix:path={home / 'no-bus'}", **{'VK_DRIVER_FILES': driver} if driver else {})
 
 
@@ -153,7 +153,7 @@ def prepare(home, binary, env):
 def wait_for(ready, process, deadline):
     while not ready.exists():
         if process.poll() is not None:
-            raise WindowError(f'poopterm ended with status {process.returncode} before its shell was ready')
+            raise WindowError(f'arara ended with status {process.returncode} before its shell was ready')
         if time.monotonic() > deadline:
             raise WindowError('the shell in the window never got ready')
         time.sleep(0.05)
@@ -162,7 +162,7 @@ def wait_for(ready, process, deadline):
 # Uses `binary` in a window until its shell ends, as a user would end it.
 def session(binary, renderer, env, log, driver=None, connect=Display, timeout=300):
     binary, deadline = Path(binary).resolve(), time.monotonic() + timeout
-    with tempfile.TemporaryDirectory(prefix='poopterm-training-', ignore_cleanup_errors=True) as folder:
+    with tempfile.TemporaryDirectory(prefix='arara-training-', ignore_cleanup_errors=True) as folder:
         home, (reading, writing) = Path(folder), os.pipe()
         server = subprocess.Popen(['Xvfb', '-displayfd', str(writing), '-screen', '0', SCREEN, '-nolisten', 'tcp'],
                                   pass_fds=[writing], stdout=log, stderr=log, env=env)
@@ -181,11 +181,11 @@ def session(binary, renderer, env, log, driver=None, connect=Display, timeout=30
             display.focus()
             play(display, [('wait', 0.3), *steps(), ('wait', 0.3), ('key', 'Control_L+d')])
             if status := window.wait(max(1, deadline - time.monotonic())):
-                raise WindowError(f'poopterm ended with status {status}')
+                raise WindowError(f'arara ended with status {status}')
         except subprocess.TimeoutExpired:
-            raise WindowError('poopterm did not end with its shell') from None
+            raise WindowError('arara did not end with its shell') from None
         except subprocess.CalledProcessError as error:
-            raise WindowError(f'poopterm --bench-corpus ended with status {error.returncode}') from None
+            raise WindowError(f'ara --bench-corpus ended with status {error.returncode}') from None
         finally:
             for process in filter(None, (window, server)):
                 process.terminate()

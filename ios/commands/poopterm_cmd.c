@@ -1,5 +1,5 @@
 /*
- * Linked into every command library: the entry Poopterm calls. It points
+ * Linked into every command library: the entry Arara calls. It points
  * the standard descriptors at the tab's device for the command's run,
  * resets the state commands assume a fresh process has (getopt, stdio),
  * and turns `exit` into a return.

@@ -57,7 +57,7 @@ fn an_empty_query_matches_every_command_in_order() {
 const EVERY: [&str; 28] = [
 	"New tab",
 	"Settings",
-	"About poopterm",
+	"About arara",
 	"Cycle theme",
 	"Copy last command output",
 	"Close tab",
@@ -191,10 +191,8 @@ fn commands_match_anywhere_in_their_name_ignoring_case() {
 		]
 	);
 	assert_eq!(palette_matches("SETT"), ["Settings"]);
-	assert_eq!(
-		palette_matches("t p"),
-		["About poopterm", "Next prompt", "Next pane"]
-	);
+	assert_eq!(palette_matches("T ARA"), ["About arara"]);
+	assert_eq!(palette_matches("t p"), ["Next prompt", "Next pane"]);
 	assert_eq!(palette_matches("zzz"), Vec::<&str>::new());
 }
 
@@ -202,15 +200,15 @@ fn commands_match_anywhere_in_their_name_ignoring_case() {
 fn matching_lowers_the_case_of_letters_beyond_ascii_too() {
 	// No command holds these, but lowering must not panic or match wrongly.
 	assert!(palette_matches("ÉCRAN").is_empty());
-	assert_eq!(palette_matches("ABOUT POOPTERM"), ["About poopterm"]);
+	assert_eq!(palette_matches("ABOUT ARARA"), ["About arara"]);
 }
 
 #[test]
 fn the_search_box_floats_at_the_top_right_below_the_tabs() {
-	let popover = search("poop", 8, 0);
+	let popover = search("arara", 8, 0);
 	assert_eq!(popover.rect, (608, 52, 380, 50));
 	assert_eq!(popover.field.rect, (616, 60, 242, 34));
-	assert_eq!(popover.field.text, "poop");
+	assert_eq!(popover.field.text, "arara");
 	assert_eq!(popover.field.placeholder, "Find");
 	assert!(popover.rows.is_empty() && popover.note.is_none());
 }
@@ -563,7 +561,7 @@ fn commands_with_a_shortcut_name_its_action() {
 		Some(ShortcutAction::CycleTheme)
 	);
 	assert_eq!(command_action("Close tab"), Some(ShortcutAction::CloseTab));
-	for command in ["About poopterm", "Rename active tab", "nonsense", ""] {
+	for command in ["About arara", "Rename active tab", "nonsense", ""] {
 		assert_eq!(command_action(command), None, "{command:?}");
 	}
 }

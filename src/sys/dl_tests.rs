@@ -13,7 +13,7 @@ const LIBC: &CStr = c"/usr/lib/libSystem.B.dylib";
 fn the_c_library_has_its_functions_and_not_made_up_ones() {
 	let libc = Library::open(LIBC).unwrap();
 	assert!(libc.symbol(c"getpid").is_some());
-	assert!(libc.symbol(c"poopterm_no_such_function").is_none());
+	assert!(libc.symbol(c"arara_no_such_function").is_none());
 }
 
 #[test]
@@ -34,10 +34,10 @@ fn closing_one_handle_leaves_another_to_the_same_library_open() {
 
 #[test]
 fn each_failure_reports_its_own_library_not_an_earlier_one() {
-	let Err(first) = Library::open(c"libpoopterm-first-missing.so.1") else {
+	let Err(first) = Library::open(c"libarara-first-missing.so.1") else {
 		panic!("opened a library that does not exist");
 	};
-	let Err(second) = Library::open(c"libpoopterm-second-missing.so.1") else {
+	let Err(second) = Library::open(c"libarara-second-missing.so.1") else {
 		panic!("opened a library that does not exist");
 	};
 	assert!(first.contains("first-missing"), "{first}");
@@ -58,6 +58,6 @@ fn a_file_that_is_not_a_library_is_an_error_naming_it() {
 #[test]
 fn an_error_already_read_is_not_reported_again() {
 	// `dlerror` hands each message out once; the next read finds none.
-	assert!(Library::open(c"libpoopterm-read-once.so.1").is_err());
+	assert!(Library::open(c"libarara-read-once.so.1").is_err());
 	assert_eq!(last_error(), "unknown error");
 }

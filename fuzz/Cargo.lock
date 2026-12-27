@@ -67,6 +67,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "arara"
+version = "26.12.5"
+dependencies = [
+ "image",
+ "libc",
+ "mimalloc",
+ "miniz_oxide 0.9.1",
+ "objc2 0.6.5",
+ "rfd",
+ "softbuffer",
+ "vte",
+ "winit",
+]
+
+[[package]]
+name = "arara-fuzz"
+version = "0.0.0"
+dependencies = [
+ "arara",
+ "libfuzzer-sys",
+]
+
+[[package]]
 name = "arbitrary"
 version = "1.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1206,29 +1229,6 @@ name = "pollster"
 version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7e9b9cf600136f5b976fbc5727d58c26e1ecab8ee23088d44ef1c7af793550ab"
-
-[[package]]
-name = "poopterm"
-version = "26.12.2"
-dependencies = [
- "image",
- "libc",
- "mimalloc",
- "miniz_oxide 0.9.1",
- "objc2 0.6.5",
- "rfd",
- "softbuffer",
- "vte",
- "winit",
-]
-
-[[package]]
-name = "poopterm-fuzz"
-version = "0.0.0"
-dependencies = [
- "libfuzzer-sys",
- "poopterm",
-]
 
 [[package]]
 name = "proc-macro-crate"

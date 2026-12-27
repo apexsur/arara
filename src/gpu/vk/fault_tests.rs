@@ -150,7 +150,7 @@ fn faulty(lacking: bool, faults: Faults) -> Driver {
 
 /// A device on `driver`, with the optional extensions it offers.
 fn device(driver: Driver) -> Rc<Device> {
-	let instance = Rc::new(install(driver).create_instance(c"poopterm").unwrap());
+	let instance = Rc::new(install(driver).create_instance(c"arara").unwrap());
 	let physical = instance.physical_devices().unwrap()[0];
 	let offered = instance.device_extensions(physical).unwrap();
 	let optional = Optional::found(&offered, None);
@@ -247,7 +247,7 @@ fn a_device_without_the_extension_is_never_asked() {
 #[test]
 fn a_device_the_variable_turns_it_off_for_is_never_asked() {
 	let driver = faulty(false, sample());
-	let instance = Rc::new(install(driver).create_instance(c"poopterm").unwrap());
+	let instance = Rc::new(install(driver).create_instance(c"arara").unwrap());
 	let physical = instance.physical_devices().unwrap()[0];
 	let offered = instance.device_extensions(physical).unwrap();
 	let optional = Optional::found(&offered, Some("memory_budget, device_fault"));
@@ -613,7 +613,7 @@ fn a_device_offering_the_extension_without_its_feature_is_made_without_both() {
 fn an_offscreen_device_has_no_fault_to_read() {
 	let instance = Rc::new(
 		install(faulty(false, sample()))
-			.create_instance(c"poopterm")
+			.create_instance(c"arara")
 			.unwrap(),
 	);
 	let physical = instance.physical_devices().unwrap()[0];

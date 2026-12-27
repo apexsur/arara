@@ -148,7 +148,7 @@ fn an_image_not_made_for_sampling_gets_no_set() {
 #[test]
 fn a_real_device_makes_and_writes_a_texture_set() {
 	let Some(entry) = entry() else { return };
-	let instance = Rc::new(entry.create_instance(c"poopterm tests").expect("instance"));
+	let instance = Rc::new(entry.create_instance(c"arara tests").expect("instance"));
 	let device = Rc::new(offscreen(instance).expect("device"));
 	let pipeline = Rc::new(QuadPipeline::new(&device, Format::Bgra).expect("pipeline"));
 	let image = Image::new(&device, Format::Bgra, [2, 2, 1], TEXTURE).expect("image");

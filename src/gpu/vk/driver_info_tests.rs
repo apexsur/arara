@@ -108,7 +108,7 @@ fn one_gpu() -> Device {
 fn the_driver_names_itself_through_the_properties_chain() {
 	let mut driver = with_devices(&[one_gpu()]);
 	driver.driver_info = Some(("Intel open-source Mesa driver", "Mesa 26.2.1"));
-	let instance = install(driver).create_instance(c"poopterm").unwrap();
+	let instance = install(driver).create_instance(c"arara").unwrap();
 	let handles = instance.physical_devices().unwrap();
 	assert_eq!(instance.driver(handles[0]).as_deref(), Some("Mesa 26.2.1"));
 	drop(instance);
@@ -118,7 +118,7 @@ fn the_driver_names_itself_through_the_properties_chain() {
 #[test]
 fn a_driver_saying_nothing_has_no_facts() {
 	let instance = install(with_devices(&[one_gpu()]))
-		.create_instance(c"poopterm")
+		.create_instance(c"arara")
 		.unwrap();
 	let handles = instance.physical_devices().unwrap();
 	assert_eq!(instance.driver(handles[0]), None);
@@ -131,7 +131,7 @@ fn a_loader_without_properties2_still_makes_an_instance_without_facts() {
 	let mut driver = with_devices(&[one_gpu()]);
 	driver.lacks.push(c"vkGetPhysicalDeviceProperties2");
 	driver.driver_info = Some(("radv", "Mesa 26.2.1"));
-	let instance = install(driver).create_instance(c"poopterm").unwrap();
+	let instance = install(driver).create_instance(c"arara").unwrap();
 	let handles = instance.physical_devices().unwrap();
 	assert!(instance.describe(handles[0]).is_ok());
 	assert_eq!(instance.driver(handles[0]), None);

@@ -50,8 +50,8 @@ fi
 if [[ $ipa == no ]]; then
   ios/bundle-ipa.sh
   mkdir -p dist
-  app="dist/Poopterm-${version}.ipa"
-  cp target/ios/Poopterm.ipa "$app"
+  app="dist/Arara-${version}.ipa"
+  cp target/ios/Arara.ipa "$app"
   gh release upload "v${version}" "$app" --clobber
 fi
 gh release edit "v${version}" --draft=false

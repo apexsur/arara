@@ -1,6 +1,6 @@
 # Feature proposal
 
-What Poopterm could add next, ranked by what users gain for the work. The
+What Arara could add next, ranked by what users gain for the work. The
 first group is built on the local `local/maximized` branch for trying out;
 nothing here is pushed yet.
 

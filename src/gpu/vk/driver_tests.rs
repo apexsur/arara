@@ -678,14 +678,14 @@ fn instances_ask_for_the_newest_version_used_and_enable_nothing_yet() {
 	];
 	for (loader, asked) in cases {
 		let entry = install(Driver::offering(loader));
-		let instance = entry.create_instance(c"poopterm").expect("instance");
+		let instance = entry.create_instance(c"arara").expect("instance");
 		assert_eq!(instance.api_version(), asked);
 		drop(instance);
 		let driver = finish();
 		let created = Created {
 			handle: RawInstance(0x1010 as _),
-			application: "poopterm".into(),
-			engine: "poopterm".into(),
+			application: "arara".into(),
+			engine: "arara".into(),
 			api: asked,
 			layers: 0,
 			extensions: Vec::new(),
@@ -707,7 +707,7 @@ fn a_loader_older_than_1_3_creates_nothing() {
 			..Driver::default()
 		});
 		assert_eq!(
-			entry.create_instance(c"poopterm").err(),
+			entry.create_instance(c"arara").err(),
 			Some(Error::TooOld(reported))
 		);
 		let driver = finish();
@@ -733,7 +733,7 @@ fn failing_global_calls_are_errors_with_their_codes() {
 		driver.fails.push((name, code));
 		let entry = install(driver);
 		assert_eq!(
-			entry.create_instance(c"poopterm").err(),
+			entry.create_instance(c"arara").err(),
 			Some(Error::Failed(code))
 		);
 		let driver = finish();
@@ -754,7 +754,7 @@ fn failing_global_calls_are_errors_with_their_codes() {
 #[test]
 fn global_functions_are_looked_up_without_an_instance_and_the_rest_with_it() {
 	let entry = install(Driver::offering(api_version(1, 4)));
-	let instance = entry.create_instance(c"poopterm").expect("instance");
+	let instance = entry.create_instance(c"arara").expect("instance");
 	let driver = with(std::mem::take);
 	let handle = driver.live[0];
 	let expected = [
@@ -788,7 +788,7 @@ fn a_function_the_loader_lacks_is_missing_and_the_instance_is_not_kept() {
 	// Without vkCreateInstance there is nothing to destroy.
 	let mut driver = Driver::offering(api_version(1, 3));
 	driver.lacks.push(c"vkCreateInstance");
-	let error = install(driver).create_instance(c"poopterm").err();
+	let error = install(driver).create_instance(c"arara").err();
 	assert_eq!(error, Some(Error::Missing(c"vkCreateInstance")));
 	assert!(finish().created.is_empty());
 	// Without any of the instance's other functions, the new instance is
@@ -806,7 +806,7 @@ fn a_function_the_loader_lacks_is_missing_and_the_instance_is_not_kept() {
 	for name in functions {
 		let mut driver = Driver::offering(api_version(1, 3));
 		driver.lacks.push(name);
-		let error = install(driver).create_instance(c"poopterm").err();
+		let error = install(driver).create_instance(c"arara").err();
 		assert_eq!(error, Some(Error::Missing(name)));
 		let driver = finish();
 		assert_eq!(
@@ -819,7 +819,7 @@ fn a_function_the_loader_lacks_is_missing_and_the_instance_is_not_kept() {
 	// error says why.
 	let mut driver = Driver::offering(api_version(1, 3));
 	driver.lacks.push(c"vkDestroyInstance");
-	let error = install(driver).create_instance(c"poopterm").err();
+	let error = install(driver).create_instance(c"arara").err();
 	assert_eq!(error, Some(Error::Missing(c"vkDestroyInstance")));
 	let driver = finish();
 	assert_eq!((driver.live.len(), driver.destroyed.len()), (1, 0));
@@ -858,7 +858,7 @@ fn physical_devices_are_listed_in_the_drivers_order() {
 	for listed in [vec![], devices[..1].to_vec(), devices.clone()] {
 		let mut driver = Driver::offering(api_version(1, 3));
 		driver.devices = listed.clone();
-		let instance = install(driver).create_instance(c"poopterm").unwrap();
+		let instance = install(driver).create_instance(c"arara").unwrap();
 		assert_eq!(instance.physical_devices(), Ok(listed));
 		drop(instance);
 		finish();
@@ -866,7 +866,7 @@ fn physical_devices_are_listed_in_the_drivers_order() {
 	let mut driver = Driver::offering(api_version(1, 3));
 	driver.devices = devices;
 	driver.fails.push((c"vkEnumeratePhysicalDevices", -3));
-	let instance = install(driver).create_instance(c"poopterm").unwrap();
+	let instance = install(driver).create_instance(c"arara").unwrap();
 	assert_eq!(instance.physical_devices(), Err(Error::Failed(-3)));
 	drop(instance);
 	finish();
@@ -879,7 +879,7 @@ fn a_device_list_that_grows_while_it_is_read_is_read_again() {
 	let mut driver = Driver::offering(api_version(1, 3));
 	driver.devices = vec![RawPhysicalDevice(0x40 as _)];
 	driver.grown = vec![RawPhysicalDevice(0x40 as _), RawPhysicalDevice(0x50 as _)];
-	let instance = install(driver).create_instance(c"poopterm").unwrap();
+	let instance = install(driver).create_instance(c"arara").unwrap();
 	let expected = with(|driver| driver.grown.clone());
 	assert_eq!(instance.physical_devices(), Ok(expected));
 	assert_eq!(
@@ -901,7 +901,7 @@ fn functions_are_looked_up_once_per_instance_not_per_call() {
 		swapchain: true,
 	};
 	let instance = install(with_devices(&[device]))
-		.create_instance(c"poopterm")
+		.create_instance(c"arara")
 		.unwrap();
 	let lookups = with(|driver| driver.lookups.len());
 	for _ in 0..3 {
@@ -919,7 +919,7 @@ fn the_fake_driver_reports_broken_rules() {
 	// Each case breaks one rule the fake checks; were it blind to them,
 	// the tests above would prove nothing.
 	with(|driver| *driver = Driver::offering(api_version(1, 3)));
-	let name = c"poopterm";
+	let name = c"arara";
 	let application = |api_version| ApplicationInfo {
 		s_type: STRUCTURE_TYPE_APPLICATION_INFO,
 		next: ptr::null(),
@@ -1049,7 +1049,7 @@ fn devices_are_described_as_the_driver_reports_them() {
 		},
 	];
 	let instance = install(with_devices(&devices))
-		.create_instance(c"poopterm")
+		.create_instance(c"arara")
 		.unwrap();
 	let handles = instance.physical_devices().unwrap();
 	assert_eq!(handles.len(), 3);
@@ -1073,7 +1073,7 @@ fn a_device_whose_extensions_cannot_be_listed_is_an_error() {
 	driver
 		.fails
 		.push((c"vkEnumerateDeviceExtensionProperties", -1));
-	let instance = install(driver).create_instance(c"poopterm").unwrap();
+	let instance = install(driver).create_instance(c"arara").unwrap();
 	let handle = instance.physical_devices().unwrap()[0];
 	assert_eq!(instance.describe(handle), Err(Error::Failed(-1)));
 	drop(instance);
@@ -1083,7 +1083,7 @@ fn a_device_whose_extensions_cannot_be_listed_is_an_error() {
 #[test]
 fn the_fake_driver_reports_devices_it_never_listed() {
 	let instance = install(with_devices(&[]))
-		.create_instance(c"poopterm")
+		.create_instance(c"arara")
 		.unwrap();
 	let unlisted = RawPhysicalDevice(0x900 as _);
 	assert!(instance.describe(unlisted).is_err());
@@ -1124,7 +1124,7 @@ fn every_kind_and_any_name_comes_through_as_the_driver_wrote_it() {
 		})
 		.collect();
 	let instance = install(with_devices(&devices))
-		.create_instance(c"poopterm")
+		.create_instance(c"arara")
 		.unwrap();
 	let handles = instance.physical_devices().unwrap();
 	let described: Vec<_> = handles

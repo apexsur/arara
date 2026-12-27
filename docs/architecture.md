@@ -1,6 +1,6 @@
 # Architecture
 
-Poopterm is one process with a UI thread plus three threads per tab (PTY
+Arara is one process with a UI thread plus three threads per tab (PTY
 reader, parser, PTY writer). The grid is drawn on the GPU where Vulkan can
 draw in the window, and everything else on the CPU, shown through our own
 `wl_shm` presenter on Wayland and our own X11 presenter (MIT-SHM, else
@@ -104,7 +104,7 @@ deadlock, so debug builds track held locks and panic instead.
 
 ## Tokenizing (`src/vt`)
 
-`vt::Parser` is Poopterm's own escape-sequence tokenizer: the DEC/ECMA-48
+`vt::Parser` is Arara's own escape-sequence tokenizer: the DEC/ECMA-48
 state machine, written from the specifications, with SIMD scans
 (`vt/simd.rs`, `u8x32`) that find where bulk work ends. It calls a
 `vt::Handler`:
@@ -204,12 +204,12 @@ and erasing, inserting and deleting erase the blocks they would cut.
   a kernel before 5.7 or a sandbox that refuses `clone3` forks the shell
   and the worker moves it into its leaf afterwards. Without systemd it
   uses the terminal's own cgroup when that is delegated and holds no other
-  process; a shell no leaf can take gets an `app-poopterm-<pid>.scope` of
+  process; a shell no leaf can take gets an `app-arara-<pid>.scope` of
   its own. Without the unified cgroup2 hierarchy, nothing changes.
 
   ```mermaid
   flowchart TD
-  	scope["app-poopterm-terminal-&lt;pid&gt;.scope<br/>Delegate=yes, controllers: cpu memory pids"]
+  	scope["app-arara-terminal-&lt;pid&gt;.scope<br/>Delegate=yes, controllers: cpu memory pids"]
   	scope --> terminal["terminal<br/>cpu.weight = 400<br/>(UI, reader, parser threads)"]
   	scope --> tab1["tab-&lt;id&gt;<br/>memory.high = 7/8 RAM<br/>cpu.weight = 100"]
   	scope --> tab2["tab-&lt;id&gt;<br/>…"]
@@ -341,7 +341,7 @@ and position, and placeholder slices row by row.
   flowchart LR
   	c([character]) --> cache{glyph cache}
   	cache -- hit --> done([glyph])
-  	cache -- miss --> primary["primary font<br/>POOPTERM_FONT, font_path,<br/>font_family or bundled"]
+  	cache -- miss --> primary["primary font<br/>ARARA_FONT, font_path,<br/>font_family or bundled"]
   	primary -- missing --> bundled["bundled DejaVu Sans Mono<br/>(when the primary is custom)"]
   	bundled -- missing --> symbols["up to 8 installed Nerd Font,<br/>Symbol and Awesome fonts"]
   	symbols -- missing --> system["installed fonts that map it,<br/>ranked: monospace, regular, small"]
@@ -439,7 +439,7 @@ pages the next power of two holding a glyph larger than one, within the
 device's limits and 256 MiB) and is drawn again. A frame the GPU still
 cannot draw (glyphs no atlas it can make holds, images with no room left
 for even a texel) is refused, and the renderer forgets the
-textures it made. `render::backend::preference` lets `POOPTERM_RENDERER`
+textures it made. `render::backend::preference` lets `ARARA_RENDERER`
 override the configured renderer for one run.
 
 `app::gpu::Gpu` puts the main window on it (`app::renderer::Renderer::Gpu`).
@@ -488,7 +488,7 @@ All encoders are pure functions with unit tests:
 - `mapped.rs`: read-only mappings of whole files. Font files are mapped
   instead of read onto the heap (`fonts::data`), so they cost shared,
   evictable page cache, and only the pages in use are resident.
-- `terminfo.rs`: the bundled `xterm-poopterm` entry, and choosing `TERM`
+- `terminfo.rs`: the bundled `xterm-arara` entry, and choosing `TERM`
   for spawned shells by whether that entry is installed.
 - `platform.rs`: per-platform window tweaks, such as window opacity (macOS
   fades the whole window; Linux and the BSDs mark the window transparent and
@@ -498,7 +498,7 @@ All encoders are pure functions with unit tests:
   colors (only on a terminal, and never under `NO_COLOR`); errors suggest
   the option meant. Tests check that every option the help lists is
   accepted, and every one accepted is listed.
-- `bench/`: `poopterm --benchmark` and `--bench-corpus`: the workloads,
+- `bench/`: `ara --benchmark` and `--bench-corpus`: the workloads,
   timed headless, through a real PTY (`pty`, `pipeline`) and, with
   `--terminal`, in the terminal the benchmark runs in (`terminal`,
   `replies`, `memory`).
@@ -508,7 +508,7 @@ All encoders are pure functions with unit tests:
 `src/main.rs` is a two-line binary that forwards to `cli_main`. The split
 exists so the emulation core can be a library for the `fuzz/` crate, a
 separate workspace whose `cargo-fuzz` targets drive the hidden
-`poopterm::fuzzing` facade (`src/fuzzing.rs`). The facade compiles only with
+`arara::fuzzing` facade (`src/fuzzing.rs`). The facade compiles only with
 the `fuzzing` feature, so the shipped binary, its dependencies and
 pull-request CI do not carry the fuzz targets or their vte oracle; `cargo
 test` runs their seed corpus ([testing.md](testing.md#fuzzing)).

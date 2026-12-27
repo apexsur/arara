@@ -134,7 +134,7 @@ impl Term {
 			bright: Some(self.bright),
 			cursor: self.theme_cursor,
 			selection: self.theme_selection,
-			..Theme::from_kind(ThemeKind::Poop)
+			..Theme::from_kind(ThemeKind::Arara)
 		}
 	}
 

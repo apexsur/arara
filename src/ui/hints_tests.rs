@@ -149,7 +149,7 @@ fn targets_know_their_row_and_columns() {
 #[test]
 fn wide_characters_keep_their_own_columns() {
 	// A frame skips the second cell of a wide character, so columns jump.
-	let mut term = Term::new(20, 2, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(20, 2, Theme::from_kind(ThemeKind::Arara), "/".into());
 	crate::parser::Parser::new().advance(&mut term, "漢字 /a/b".as_bytes());
 	let mut frame = Frame::default();
 	term.snapshot(&mut frame);
@@ -322,8 +322,8 @@ fn compiler_errors_give_the_place_with_its_line_and_column() {
 #[test]
 fn listings_and_status_give_their_paths() {
 	assert_eq!(
-		found("-rw-r--r--  1 me  staff  1234 Nov 21 10:00 ./target/debug/poopterm"),
-		["./target/debug/poopterm"],
+		found("-rw-r--r--  1 me  staff  1234 Nov 21 10:00 ./target/debug/ara"),
+		["./target/debug/ara"],
 		"permissions, sizes and times are not targets"
 	);
 	assert_eq!(found("\tmodified:   src/app/mod.rs"), ["src/app/mod.rs"]);

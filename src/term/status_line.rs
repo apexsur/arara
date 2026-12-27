@@ -1,6 +1,6 @@
 //! The DEC host-writable status line (VT320 and up): one row of text a
 //! program writes, kept apart from the main display. DECSSDT picks its
-//! type and DECSASD sends output to it; Poopterm shows the text in its own
+//! type and DECSASD sends output to it; Arara shows the text in its own
 //! status bar.
 
 /// One column of the line.

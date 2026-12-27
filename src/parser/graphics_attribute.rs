@@ -4,7 +4,7 @@
 use super::params::ParamList;
 use crate::term::Term;
 
-/// Sixel color registers Poopterm keeps.
+/// Sixel color registers Arara keeps.
 const COLOR_REGISTERS: u16 = 256;
 /// The largest Sixel side the decoder accepts.
 const MAX_SIDE: u16 = 4096;

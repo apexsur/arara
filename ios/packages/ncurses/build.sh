@@ -1,7 +1,7 @@
 #!/bin/sh
-# Builds ncurses 6.5 (MIT license) as a static library for Poopterm's
+# Builds ncurses 6.5 (MIT license) as a static library for Arara's
 # command libraries: compiled with the command shim, so its calls to
-# tcgetattr, tcsetattr, ioctl and isatty go to Poopterm's terminal device
+# tcgetattr, tcsetattr, ioctl and isatty go to Arara's terminal device
 # (the system libncurses calls the kernel itself, which an iPhone app's
 # pipes cannot answer). Programs link this one instead.
 #

@@ -18,7 +18,7 @@ fn ps0_after(between: &str) -> Option<String> {
 	}
 	let script = format!(
 		"source shell-integration/bash.sh; set -o history; history -s old; \
-		 __poopterm_prompt_command >/dev/null; {between}; printf '%s' \"${{PS0@P}}\""
+		 __arara_prompt_command >/dev/null; {between}; printf '%s' \"${{PS0@P}}\""
 	);
 	let output = shell_command("bash")
 		.args(["--norc", "-c", &script])

@@ -88,8 +88,7 @@ fn here_jit_is_not_needed() {
 #[cfg(target_arch = "aarch64")]
 #[test]
 fn open_uses_dyld_first_and_our_loader_when_forced() {
-	let Some(path) = crate::jit::macho::tests::built(&["-Dpoopterm_test_entry=poopterm_entry"])
-	else {
+	let Some(path) = crate::jit::macho::tests::built(&["-Darara_test_entry=poopterm_entry"]) else {
 		return;
 	};
 	assert!(matches!(open(&path, false), Ok(Opened::Dyld(_))));
@@ -111,7 +110,7 @@ fn open_uses_dyld_first_and_our_loader_when_forced() {
 
 #[test]
 fn the_messages_say_to_launch_from_stikdebug_and_choose_its_script() {
-	assert!(NEEDS_JIT.contains("launch Poopterm from StikDebug"));
+	assert!(NEEDS_JIT.contains("launch Arara from StikDebug"));
 	assert!(NEEDS_SCRIPT.contains("universal script"));
 	assert!(NEEDS_SCRIPT.contains("jit enable"));
 }

@@ -113,7 +113,7 @@ def prepare(root, today, messages):
     package = tomllib.loads(manifest)['package']
     old = package['version']
     new = next_version(old, today)
-    metadata = package['metadata']['poopterm']
+    metadata = package['metadata']['arara']
     codename = metadata['codename']
     if old.rsplit('.', 1)[0] != new.rsplit('.', 1)[0]:
         previous = codename
@@ -133,11 +133,14 @@ def prepare(root, today, messages):
     manifest, count = re.subn(r'(?m)^codename\s*=.*$', f'codename = "{codename}"', manifest, count=1)
     if count != 1:
         raise ValueError('codename was not found')
+    # package-deb.sh replaces the `poopterm` packages from before this version.
+    if 'first-version' not in metadata:
+        manifest = manifest.replace(f'codename = "{codename}"', f'codename = "{codename}"\nfirst-version = "{new}"', 1)
     lock = (root / 'Cargo.lock').read_text()
-    lock, count = re.subn(r'(\[\[package\]\]\nname = "poopterm"\nversion = )"' + re.escape(old) + r'"',
+    lock, count = re.subn(r'(\[\[package\]\]\nname = "arara"\nversion = )"' + re.escape(old) + r'"',
                           lambda m: f'{m[1]}"{new}"', lock)
     if count != 1:
-        raise ValueError('exactly one poopterm lockfile entry is required')
+        raise ValueError('exactly one arara lockfile entry is required')
     changelog = (root / 'CHANGELOG.md').read_text()
     heading, _, history = changelog.partition('\n')
     entry = f'## {new} "{codename}" — {today.isoformat()}\n\n{notes(messages)}\n'
@@ -148,7 +151,7 @@ def prepare(root, today, messages):
 
 
 def update_formula(root, version):
-    path = root / 'Formula/poopterm.rb'
+    path = root / 'Formula/arara.rb'
     formula = path.read_text()
     formula, tags = re.subn(r'tag: "v[^"]+"', f'tag: "v{version}"', formula)
     formula, versions = re.subn(r'(?m)^  version "[^"]+"', f'  version "{version}"', formula)
@@ -168,14 +171,15 @@ def update_pkgbuild(root, version):
 
 def release_state(releases, version):
     """(state, deb, rpm, ipa, arm64 deb, armhf deb) of `version` in a GitHub release listing:
-    state is none, draft or published, then whether each of its assets is attached."""
+    state is none, draft or published, then whether each of its assets is attached.
+    The first Debian package counts only with the transitional one for its old name."""
     release = next((r for r in releases if r['tag_name'] == f'v{version}'), None)
     names = [asset['name'] for asset in release['assets']] if release else []
     state = 'none' if release is None else 'draft' if release['draft'] else 'published'
-    return (state, f'poopterm_{version}-1_amd64.deb' in names,
-            any(name.startswith(f'poopterm-{version}-1.') for name in names),
-            f'Poopterm-{version}.ipa' in names, f'poopterm_{version}-1_arm64.deb' in names,
-            f'poopterm_{version}-1_armhf.deb' in names)
+    return (state, {f'arara_{version}-1_amd64.deb', f'poopterm_{version}-1_all.deb'} <= set(names),
+            any(name.startswith(f'arara-{version}-1.') for name in names),
+            f'Arara-{version}.ipa' in names, f'arara_{version}-1_arm64.deb' in names,
+            f'arara_{version}-1_armhf.deb' in names)
 
 
 if __name__ == '__main__':

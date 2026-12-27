@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds bzip2 1.0.8 (BSD-style license) as Poopterm command libraries:
+# Builds bzip2 1.0.8 (BSD-style license) as Arara command libraries:
 # its sources as they come. bzip2 reads its own name to decide whether to
 # compress or decompress, so bunzip2 and bzcat are copies of the same
 # library, found under those names.

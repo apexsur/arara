@@ -18,7 +18,7 @@ impl ApplicationHandler<UserEvent> for App {
 		// pr-check: window glue: the outputs the real event loop knows
 		self.sense_outputs(event_loop.available_monitors());
 		// pr-check: end window glue
-		let attrs = crate::platform::identify(Window::default_attributes()).with_title("💩 poopterm");
+		let attrs = crate::platform::identify(Window::default_attributes()).with_title("arara");
 		// Where opacity is drawn per pixel, the window takes alpha from the
 		// start, so opacity changes apply at once.
 		let attrs = attrs.with_transparent(crate::render::translucency::PER_PIXEL);

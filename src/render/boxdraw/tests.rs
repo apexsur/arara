@@ -235,7 +235,7 @@ fn grid_pixels(input: &str) -> Vec<u32> {
 		term::{Frame, Term},
 		theme::{Theme, ThemeKind},
 	};
-	let mut term = Term::new(3, 2, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(3, 2, Theme::from_kind(ThemeKind::Arara), "/".into());
 	Parser::new().advance(
 		&mut term,
 		format!("\x1b[38;2;255;255;255m\x1b[48;2;0;0;0m\x1b[2J\x1b[H{input}").as_bytes(),

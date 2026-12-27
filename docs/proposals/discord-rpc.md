@@ -1,7 +1,7 @@
 # Proposal: Discord Rich Presence
 
-Show what Poopterm is doing on the user's Discord profile, such as
-**Poopterm**, *running vim*, *in ~/project*, through Vesktop (or another
+Show what Arara is doing on the user's Discord profile, such as
+**Arara**, *running vim*, *in ~/project*, through Vesktop (or another
 arRPC-based client) or the official Discord client. The user needs no bot
 token and no application ID. Nothing is shown until they turn it on, and
 then only the fields they choose.
@@ -9,7 +9,7 @@ then only the fields they choose.
 The short version: Discord's local RPC socket is the only supported way for
 a program to set a user's activity, and every client tested here requires a
 **registered application ID** in the handshake. "No application ID" can
-therefore only mean that the user never has to supply one. Poopterm ships
+therefore only mean that the user never has to supply one. Arara ships
 its own public ID, the way every game with Rich Presence does. Section 1
 shows why no transport works without one.
 
@@ -90,15 +90,15 @@ credential. A bot **token** is a different thing and is never needed.
 |---|---|
 | Any or fake client ID over IPC | Rejected at the handshake (observed above). The official client also rejects unknown IDs **[assumed]**. |
 | Passing a name and image URLs directly, without an application | The local RPC's activity takes its title from the application. arRPC adds nothing documented for this. |
-| A Vencord/Equicord plugin (CustomRPC-style) that Poopterm feeds over a local socket | The user would have to build their client mod with a third-party plugin. CustomRPC's own guide still asks for an application ID. Setting activity from inside a modified client is client modification, a less defensible ToS position than the official RPC. It also works on neither the official client nor stock Vesktop. |
+| A Vencord/Equicord plugin (CustomRPC-style) that Arara feeds over a local socket | The user would have to build their client mod with a third-party plugin. CustomRPC's own guide still asks for an application ID. Setting activity from inside a modified client is client modification, a less defensible ToS position than the official RPC. It also works on neither the official client nor stock Vesktop. |
 | arRPC's bridge WebSocket (1337) | It flows from arRPC to a web client, not from producers. Vesktop does not expose it (observed). |
 | Discord's gateway or REST API with the user's token | That is a self-bot. Never (see Risks). |
 
 ### The design: our own IPC client and a project application ID
 
 - **One application, owned by the project.** A maintainer registers
-  "Poopterm" in Discord's Developer Portal once, uploads the logo as the
-  art asset `poopterm`, and creates **no bot user**. Its public ID is a
+  "Arara" in Discord's Developer Portal once, uploads the logo as the
+  art asset `arara`, and creates **no bot user**. Its public ID is a
   constant in the source. Users register nothing.
 - **Our own client, no new crates** (AGENTS.md). A module `src/discord/`
   beside `src/dbus`:
@@ -118,7 +118,7 @@ credential. A bot **token** is a different thing and is never needed.
     `PONG`, and reconnects with backoff. It uses no `unsafe` and does not
     touch the UI thread. The app sends it the latest activity over a
     channel, and only the newest one is kept.
-  - Unix only (Linux, the BSDs, macOS), the platforms Poopterm runs on.
+  - Unix only (Linux, the BSDs, macOS), the platforms Arara runs on.
     The Windows named pipe is out of scope.
 - **Updates are coalesced.** The worker sends at most one update per 15
   seconds, the limit commonly given for `SET_ACTIVITY` **[assumed]**, and
@@ -135,8 +135,8 @@ Off by default, with each field opt-in. The activity describes the
 
 | Field | Source | Default | Notes |
 |---|---|---|---|
-| Title | The application's name: "Poopterm" | shown when on | Discord shows it as "Playing Poopterm" **[assumed]**; "Using" cannot be chosen through the local RPC. |
-| Large image | Art asset `poopterm` | shown when on | |
+| Title | The application's name: "Arara" | shown when on | Discord shows it as "Playing Arara" **[assumed]**; "Using" cannot be chosen through the local RPC. |
+| Large image | Art asset `arara` | shown when on | |
 | `details`: "running vim" | Foreground job (`tcgetpgrp`, `src/pty/running.rs`), name only | off | Never arguments: `vim secret.txt` shows as `vim`. Optional allow-list: other programs show as "a program". The shell itself shows as nothing (idle). |
 | `state`: "in ~/project" | Working directory from OSC 7 (`src/shell_integration`), home shortened to `~` (as `ui::status_bar::cwd_label`) | off | `name` shows only the last component ("in project"); `path` shows the home-relative path. Remote directories (an OSC 7 host that is not this machine) are never shown. |
 | Elapsed time | `timestamps.start` when the window opened | off | |
@@ -153,10 +153,10 @@ Rules:
   limit]**, and control characters are removed.
 - **Pause shortcut.** A `ShortcutAction::ToggleDiscordPresence` (unbound by
   default, assignable in Settings) clears the
-  presence at once and keeps it clear until pressed again or Poopterm
+  presence at once and keeps it clear until pressed again or Arara
   restarts. The status bar shows a small indicator while presence is live,
   so users see when they are sharing.
-- **Optional:** clear while no Poopterm window has focus
+- **Optional:** clear while no Arara window has focus
   (`discord_hide_when_unfocused`).
 
 ## 3. Configuration
@@ -171,7 +171,7 @@ discord_programs = []              # if non-empty, only these names are shown; o
 discord_show_directory = "off"     # "off" | "name" | "path" (home-relative)
 discord_show_elapsed = false
 discord_hide_when_unfocused = false
-discord_client_id = ""             # empty = Poopterm's own application; set to use your own name and art
+discord_client_id = ""             # empty = Arara's own application; set to use your own name and art
 ```
 
 Settings gets a "Discord" section with the same switches and a line
@@ -191,7 +191,7 @@ The same search order applies everywhere (section 1): `XDG_RUNTIME_DIR`,
 | Linux | Discord, Snap | `$XDG_RUNTIME_DIR/snap.discord/discord-ipc-N` | **[assumed]** |
 | FreeBSD, OpenBSD, NetBSD | No official client; Vesktop or arRPC where packaged | Same search order | **[assumed]**. Untested. |
 
-If Poopterm itself runs in a Flatpak, it needs
+If Arara itself runs in a Flatpak, it needs
 `--filesystem=xdg-run/discord-ipc-*` (or the Flatpak Vesktop paths)
 **[assumed]**.
 
@@ -216,7 +216,7 @@ feature off, no thread starts and nothing is touched.
 
 - **Discord's Terms and self-bots.** Self-bots automate a *user account*
   through its token on Discord's gateway or API. This design does neither.
-  Poopterm never sees, stores or asks for a token, makes no network
+  Arara never sees, stores or asks for a token, makes no network
   connections to Discord, and only talks to the local socket the client
   offers to third-party programs, with a registered application's public
   ID, exactly as games do. It reads nothing from the account (no messages,
@@ -246,7 +246,7 @@ feature off, no thread starts and nothing is touched.
    Linux), Equibop and the official client. Record which fields show, the
    activity types accepted, the clear behavior, the rate limit and the
    field length limits. Update this document's **[assumed]** marks.
-2. **Register the Poopterm application** (maintainers), upload the art
+2. **Register the Arara application** (maintainers), upload the art
    asset, and put the ID in the source.
 3. `src/discord/frame.rs`, `json.rs`, `locate.rs`: pure, with tests,
    including frames split across reads and oversized lengths.

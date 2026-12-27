@@ -11,5 +11,5 @@ fuzz_target!(|data: &[u8]| {
 	if data.len() > MAX_INPUT {
 		return;
 	}
-	poopterm::fuzzing::dispatch_matches(data);
+	arara::fuzzing::dispatch_matches(data);
 });

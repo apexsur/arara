@@ -157,7 +157,7 @@ fn a_gnu_header_has_no_name_prefix() {
 
 #[test]
 fn what_the_systems_tar_writes_reads_back() {
-	let dir = std::env::temp_dir().join(format!("poopterm-tar-{}", std::process::id()));
+	let dir = std::env::temp_dir().join(format!("arara-tar-{}", std::process::id()));
 	let _ = std::fs::remove_dir_all(&dir);
 	let deep = format!("share/{}", "n".repeat(120));
 	std::fs::create_dir_all(dir.join("bin")).unwrap();

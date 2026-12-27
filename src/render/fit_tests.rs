@@ -33,7 +33,7 @@ const BG: u32 = 0x000000;
 /// Draws one row of 10×20 cells with a 32px font, so every glyph's ink is
 /// wider than its cell, and returns the ink in each column of pixels.
 fn ink_per_column(input: &str) -> Vec<u32> {
-	let mut term = Term::new(4, 1, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(4, 1, Theme::from_kind(ThemeKind::Arara), "/".into());
 	Parser::new().advance(
 		&mut term,
 		format!("\x1b[38;2;255;255;255m\x1b[48;2;0;0;0m{input}").as_bytes(),

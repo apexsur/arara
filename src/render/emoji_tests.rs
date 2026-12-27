@@ -34,7 +34,7 @@ fn emoji_font(side: u8) -> Font {
 
 /// Draws `input` in four 10×20 cells, white on black, and returns the pixels.
 fn render(input: &str, side: u8) -> Vec<u32> {
-	let mut term = Term::new(4, 1, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(4, 1, Theme::from_kind(ThemeKind::Arara), "/".into());
 	let input = format!("\x1b[38;2;255;255;255m\x1b[48;2;0;0;0m{input}");
 	Parser::new().advance(&mut term, input.as_bytes());
 	let mut frame = Frame::default();

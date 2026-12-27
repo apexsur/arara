@@ -1,6 +1,6 @@
 ---
 name: checking-rendering-changes
-description: Use when changing anything Poopterm draws (src/render, src/app/canvas*, draw*, themes, fonts, cursor, tabs, settings UI, images) or row damage and partial redraws, before claiming the change looks right.
+description: Use when changing anything Arara draws (src/render, src/app/canvas*, draw*, themes, fonts, cursor, tabs, settings UI, images) or row damage and partial redraws, before claiming the change looks right.
 ---
 
 # Checking rendering changes
@@ -24,7 +24,7 @@ Drawing decisions belong in pure functions (`render::damage`, layout in
    characters, box drawing, and whatever you changed. Then it sleeps.
 2. A throwaway config, so your settings and sessions stay untouched:
    ```sh
-   POOPTERM_CONFIG=/tmp/cfg/config.toml SHELL=/tmp/fake-shell.sh target/release/poopterm
+   ARARA_CONFIG=/tmp/cfg/config.toml SHELL=/tmp/fake-shell.sh target/release/ara
    ```
 3. On X11: `import -window <id> before.png`, the same for the new build,
    then `compare -metric AE before.png after.png diff.png`. Zero differing
@@ -39,7 +39,7 @@ PNG, then remove the test.
 ## 3. Partial against full redraws
 
 Make the fake shell print in steps (scrolling, cursor moves, clears), and
-screenshot the same build with and without `POOPTERM_FULL_REDRAW=1`. Any
+screenshot the same build with and without `ARARA_FULL_REDRAW=1`. Any
 difference is a damage-tracking bug.
 
 ## Also

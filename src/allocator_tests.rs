@@ -31,7 +31,7 @@ fn resident_kib() -> usize {
 #[ignore = "run by freed_rows_leave_the_process_only_with_eager_purging"]
 #[cfg(target_os = "linux")]
 fn hold_after_free() {
-	if std::env::var_os("POOPTERM_TEST_PURGE").is_some() {
+	if std::env::var_os("ARARA_TEST_PURGE").is_some() {
 		purge_eagerly();
 	}
 	let start = resident_kib();
@@ -55,7 +55,7 @@ fn held_kib(eager: bool) -> usize {
 	]);
 	command.env_remove("MIMALLOC_PURGE_DELAY");
 	if eager {
-		command.env("POOPTERM_TEST_PURGE", "1");
+		command.env("ARARA_TEST_PURGE", "1");
 	}
 	let output = command.output().unwrap();
 	let stdout = String::from_utf8_lossy(&output.stdout);
@@ -109,7 +109,7 @@ fn anon_huge_kib() -> usize {
 #[ignore = "run by huge_pages_are_off_for_the_terminal_and_its_allocator"]
 #[cfg(target_os = "linux")]
 fn report_huge_pages() {
-	if std::env::var_os("POOPTERM_TEST_NO_THP").is_some() {
+	if std::env::var_os("ARARA_TEST_NO_THP").is_some() {
 		no_huge_pages();
 	}
 	// Pages made huge before the call stay so: count only the new ones.
@@ -133,9 +133,9 @@ fn huge_pages_report(off: bool) -> String {
 		"--nocapture",
 	]);
 	command.env_remove("MIMALLOC_ALLOW_THP");
-	command.env_remove("POOPTERM_TEST_NO_THP");
+	command.env_remove("ARARA_TEST_NO_THP");
 	if off {
-		command.env("POOPTERM_TEST_NO_THP", "1");
+		command.env("ARARA_TEST_NO_THP", "1");
 	}
 	let output = command.output().unwrap();
 	let stdout = String::from_utf8_lossy(&output.stdout);

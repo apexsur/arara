@@ -26,7 +26,7 @@ fn call(address: usize, argument: usize) -> usize {
 #[test]
 fn the_code_signing_flags_and_version_are_read() {
 	assert_ne!(code_signing_flags(), 0, "every Apple process has some");
-	assert!(!debugged() || std::env::var_os("POOPTERM_UNDER_DEBUGGER").is_some());
+	assert!(!debugged() || std::env::var_os("ARARA_UNDER_DEBUGGER").is_some());
 	let version = os_version().unwrap();
 	let major: u32 = version.split('.').next().unwrap().parse().unwrap();
 	assert!(major >= 11, "{version}");

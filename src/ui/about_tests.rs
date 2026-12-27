@@ -28,7 +28,7 @@ fn the_release_line_names_the_version_and_the_codename() {
 #[test]
 fn the_page_opens_with_the_name_then_the_release_then_what_it_is() {
 	let lines = lines();
-	assert_eq!(lines[0].text, "poopterm");
+	assert_eq!(lines[0].text, "arara");
 	assert_eq!(lines[1].text, "Version 26.10.8 \"Giga Fly\"");
 	assert_eq!(
 		lines[2].text,
@@ -58,7 +58,7 @@ fn only_the_name_and_what_it_is_are_drawn_in_full_strength() {
 	assert_eq!(
 		strong,
 		[
-			"poopterm",
+			"arara",
 			"A small, native terminal emulator written in Rust."
 		]
 	);
@@ -107,15 +107,12 @@ fn it_shows_the_notices_the_agpl_asks_of_interactive_programs() {
 	assert!(text.contains("Copyright © 2026"), "{text}");
 	assert!(text.contains("NO WARRANTY"), "{text}");
 	assert!(text.contains("LICENSE"), "{text}");
-	assert!(
-		text.contains("github.com/poopware-laboratories/poopterm"),
-		"{text}"
-	);
+	assert!(text.contains("github.com/apexsur/arara"), "{text}");
 }
 
 #[test]
 fn it_describes_the_project_as_it_is_built_today() {
-	// The old line named winit and softbuffer, though Poopterm now draws
+	// The old line named winit and softbuffer, though Arara now draws
 	// with its own renderers.
 	let text = text(&lines());
 	assert!(!text.contains("softbuffer"));

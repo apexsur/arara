@@ -34,7 +34,7 @@ fn draw(
 	key: DrawKey,
 	rows: Option<&[bool]>,
 ) {
-	let bg = Theme::from_kind(ThemeKind::Poop).bg;
+	let bg = Theme::from_kind(ThemeKind::Arara).bg;
 	let width = frame.cols * 10;
 	let height = frame.rows * 20;
 	let mut painter = Painter::new(pixels, width, height);
@@ -83,7 +83,7 @@ fn update(canvas: &mut Canvas, fonts: &mut FontSet, frame: &mut Frame, key: Draw
 
 #[test]
 fn highlight_damage_and_scrolling_match_a_full_redraw_pixel_for_pixel() {
-	let mut term = Term::new(12, 5, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(12, 5, Theme::from_kind(ThemeKind::Arara), "/".into());
 	let mut parser = Parser::new();
 	let mut fonts = fonts();
 	let mut canvas = Canvas::new();
@@ -130,7 +130,7 @@ fn image(control: &str, width: usize, height: usize) -> String {
 
 #[test]
 fn images_match_a_full_redraw_pixel_for_pixel() {
-	let mut term = Term::new(12, 6, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(12, 6, Theme::from_kind(ThemeKind::Arara), "/".into());
 	let mut parser = Parser::new();
 	let mut fonts = fonts();
 	let mut canvas = Canvas::new();
@@ -174,7 +174,7 @@ fn images_match_a_full_redraw_pixel_for_pixel() {
 fn emoji_joined_across_cells_match_a_full_redraw_pixel_for_pixel() {
 	// The first cell draws the glyph of both: a change to the second cell
 	// must draw the first again, and a broken pair must draw both alone.
-	let mut term = Term::new(6, 3, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(6, 3, Theme::from_kind(ThemeKind::Arara), "/".into());
 	let mut parser = Parser::new();
 	let joining = crate::render::cell_joins::tests::draw::joining_font();
 	let mut fonts = FontSet::new(
@@ -212,7 +212,7 @@ fn emoji_joined_across_cells_match_a_full_redraw_pixel_for_pixel() {
 fn emoji_sequences_arriving_in_pieces_match_a_full_redraw_pixel_for_pixel() {
 	// Each read leaves a cluster unfinished: the cell must be drawn again
 	// when the rest of its sequence attaches to it.
-	let mut term = Term::new(6, 3, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(6, 3, Theme::from_kind(ThemeKind::Arara), "/".into());
 	let mut parser = Parser::new();
 	let emoji = crate::render::glyphs::clusters::tests::emoji_font();
 	let mut fonts = FontSet::new(
@@ -253,7 +253,7 @@ fn emoji_sequences_arriving_in_pieces_match_a_full_redraw_pixel_for_pixel() {
 fn negative_z_images_cover_backgrounds_unless_far_below_and_never_text() {
 	let mut fonts = fonts();
 	let mut pixel = |control: &str, text: &str| {
-		let mut term = Term::new(4, 2, Theme::from_kind(ThemeKind::Poop), "/".into());
+		let mut term = Term::new(4, 2, Theme::from_kind(ThemeKind::Arara), "/".into());
 		let opaque = vec![255u8; 10 * 20 * 3];
 		let payload = String::from_utf8(crate::bench::images::base64(&opaque)).unwrap();
 		let input = format!(
@@ -266,7 +266,7 @@ fn negative_z_images_cover_backgrounds_unless_far_below_and_never_text() {
 		draw(&mut pixels, &mut fonts, &frame, KEY, None);
 		pixels
 	};
-	let blue = Theme::from_kind(ThemeKind::Poop).palette[4];
+	let blue = Theme::from_kind(ThemeKind::Arara).palette[4];
 	// A blank cell with a blue background: the image is over it at z=-1 and
 	// under it below INT32_MIN/2.
 	assert_eq!(pixel("z=-1", " ")[0], 0xffffff);
@@ -285,7 +285,7 @@ fn negative_z_images_cover_backgrounds_unless_far_below_and_never_text() {
 
 #[test]
 fn placeholders_show_the_image_fitted_and_centered_in_their_cells() {
-	let mut term = Term::new(4, 2, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(4, 2, Theme::from_kind(ThemeKind::Arara), "/".into());
 	// A 40×20 image, red on the left and blue on the right, fitted into 2×2
 	// cells (20×40 pixels): 20×10, centered vertically at y = 15.
 	let pixels: Vec<u8> = (0..40 * 20)
@@ -305,7 +305,7 @@ fn placeholders_show_the_image_fitted_and_centered_in_their_cells() {
 	Parser::new().advance(&mut term, input.as_bytes());
 	let mut frame = Frame::default();
 	term.snapshot(&mut frame);
-	let bg = Theme::from_kind(ThemeKind::Poop).bg;
+	let bg = Theme::from_kind(ThemeKind::Arara).bg;
 	let mut pixels = vec![0; 4 * 10 * 2 * 20];
 	draw(&mut pixels, &mut fonts(), &frame, KEY, None);
 	let at = |x: usize, y: usize| pixels[y * 40 + x];
@@ -341,7 +341,7 @@ fn placeholders_show_only_the_source_rectangle_of_their_placement() {
 
 #[test]
 fn placeholders_keep_their_image_in_reverse_video() {
-	let theme = Theme::from_kind(ThemeKind::Poop);
+	let theme = Theme::from_kind(ThemeKind::Arara);
 	// Fitted into 2×2 cells the image is 20×10, with ten rows free above it.
 	let shown = format!(
 		"{}\x1b_Ga=p,U=1,i=1,c=2,r=2,q=2\x1b\\\x1b[31m\u{10EEEE}\u{10EEEE}\r\n\u{10EEEE}\u{30d}\u{10EEEE}",
@@ -357,7 +357,7 @@ fn placeholders_keep_their_image_in_reverse_video() {
 
 #[test]
 fn placeholders_naming_another_placement_redraw_partially_as_a_full_redraw_would() {
-	let mut term = Term::new(6, 3, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(6, 3, Theme::from_kind(ThemeKind::Arara), "/".into());
 	let mut parser = Parser::new();
 	let mut fonts = fonts();
 	let mut canvas = Canvas::new();
@@ -388,7 +388,7 @@ fn placeholders_naming_another_placement_redraw_partially_as_a_full_redraw_would
 
 #[test]
 fn program_cursor_and_selection_colors_are_drawn_and_redraw_the_grid() {
-	let mut term = Term::new(4, 2, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(4, 2, Theme::from_kind(ThemeKind::Arara), "/".into());
 	let mut parser = Parser::new();
 	let mut fonts = fonts();
 	let mut canvas = Canvas::new();
@@ -425,11 +425,11 @@ fn program_cursor_and_selection_colors_are_drawn_and_redraw_the_grid() {
 
 #[test]
 fn reverse_screen_paints_blanks_in_the_foreground_and_redraws_fully() {
-	let mut term = Term::new(4, 2, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(4, 2, Theme::from_kind(ThemeKind::Arara), "/".into());
 	let mut parser = Parser::new();
 	let mut fonts = fonts();
 	let mut canvas = Canvas::new();
-	let theme = Theme::from_kind(ThemeKind::Poop);
+	let theme = Theme::from_kind(ThemeKind::Arara);
 	for (input, corner) in [
 		("ab\x1b[?25l", theme.bg),
 		("\x1b[?5h", theme.fg),
@@ -450,7 +450,7 @@ fn reverse_screen_paints_blanks_in_the_foreground_and_redraws_fully() {
 #[test]
 #[ignore = "rendering benchmark; run explicitly in release mode"]
 fn highlight_rendering_throughput() {
-	let mut term = Term::new(100, 30, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(100, 30, Theme::from_kind(ThemeKind::Arara), "/".into());
 	Parser::new().advance(&mut term, "hello 猫 e\u{301}\r\n".repeat(30).as_bytes());
 	let mut frame = Frame::default();
 	term.snapshot(&mut frame);
@@ -499,7 +499,7 @@ mod block_selection {
 	/// The selection background is drawn exactly in the cells `selected`
 	/// says, on a 6x4 grid of 10x20 cells with an empty theme background.
 	fn assert_highlight(key: DrawKey, selected: impl Fn(usize, usize) -> bool) {
-		let term = Term::new(6, 4, Theme::from_kind(ThemeKind::Poop), "/".into());
+		let term = Term::new(6, 4, Theme::from_kind(ThemeKind::Arara), "/".into());
 		let mut frame = Frame::default();
 		term.snapshot(&mut frame);
 		let mut pixels = vec![0; 6 * 10 * 4 * 20];
@@ -533,7 +533,7 @@ mod block_selection {
 
 	#[test]
 	fn switching_between_block_and_linear_redraws_like_a_full_frame() {
-		let mut term = Term::new(8, 4, Theme::from_kind(ThemeKind::Poop), "/".into());
+		let mut term = Term::new(8, 4, Theme::from_kind(ThemeKind::Arara), "/".into());
 		Parser::new().advance(&mut term, b"one two\r\nthree\r\nfour five\r\nsix");
 		let mut fonts = fonts();
 		let mut canvas = Canvas::new();
@@ -557,7 +557,7 @@ mod block_selection {
 
 #[test]
 fn concealing_and_revealing_text_matches_a_full_redraw_pixel_for_pixel() {
-	let mut term = Term::new(6, 2, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(6, 2, Theme::from_kind(ThemeKind::Arara), "/".into());
 	let mut parser = Parser::new();
 	let mut fonts = fonts();
 	let mut canvas = Canvas::new();
@@ -586,7 +586,7 @@ fn concealing_and_revealing_text_matches_a_full_redraw_pixel_for_pixel() {
 
 #[test]
 fn a_blinking_cursor_redraws_partially_as_a_full_redraw_would() {
-	let mut term = Term::new(6, 2, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(6, 2, Theme::from_kind(ThemeKind::Arara), "/".into());
 	Parser::new().advance(&mut term, b"\x1b[1 qab\r\ncd");
 	let mut fonts = fonts();
 	let mut canvas = Canvas::new();
@@ -611,7 +611,7 @@ fn a_blinking_cursor_redraws_partially_as_a_full_redraw_would() {
 
 /// The frame after `input`, drawn whole into a fresh buffer.
 fn drawn(cols: usize, rows: usize, input: &str) -> (Frame, Vec<u32>) {
-	let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(cols, rows, Theme::from_kind(ThemeKind::Arara), "/".into());
 	Parser::new().advance(&mut term, input.as_bytes());
 	let mut frame = Frame::default();
 	term.snapshot(&mut frame);
@@ -623,13 +623,13 @@ fn drawn(cols: usize, rows: usize, input: &str) -> (Frame, Vec<u32>) {
 /// Whether any pixel of the box `x`, `y`, `w` by `h` differs from the
 /// default background, in a buffer `width` pixels wide.
 fn inked(pixels: &[u32], width: usize, (x, y, w, h): (usize, usize, usize, usize)) -> bool {
-	let bg = Theme::from_kind(ThemeKind::Poop).bg;
+	let bg = Theme::from_kind(ThemeKind::Arara).bg;
 	(y..y + h).any(|row| pixels[row * width + x..][..w].iter().any(|&px| px != bg))
 }
 
 #[test]
 fn double_size_rows_redraw_partially_as_a_full_redraw_would() {
-	let mut term = Term::new(8, 4, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(8, 4, Theme::from_kind(ThemeKind::Arara), "/".into());
 	let mut parser = Parser::new();
 	let mut fonts = fonts();
 	let mut canvas = Canvas::new();
@@ -654,7 +654,7 @@ fn double_size_rows_redraw_partially_as_a_full_redraw_would() {
 
 #[test]
 fn soft_character_sets_redraw_partially_as_a_full_redraw_would() {
-	let mut term = Term::new(8, 4, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(8, 4, Theme::from_kind(ThemeKind::Arara), "/".into());
 	let mut parser = Parser::new();
 	let mut fonts = fonts();
 	let mut canvas = Canvas::new();
@@ -708,7 +708,7 @@ fn a_double_width_glyph_is_centered_in_its_wide_cell() {
 	let (_, pixels) = drawn(8, 1, "\x1b#6I");
 	let width = 80;
 	let columns: Vec<usize> = (0..20)
-		.filter(|&x| (0..20).any(|y| pixels[y * width + x] != Theme::from_kind(ThemeKind::Poop).bg))
+		.filter(|&x| (0..20).any(|y| pixels[y * width + x] != Theme::from_kind(ThemeKind::Arara).bg))
 		.collect();
 	let (first, last) = (columns[0], *columns.last().unwrap());
 	assert!(
@@ -759,7 +759,7 @@ fn the_cursor_past_a_double_rows_half_shows_at_its_end() {
 
 #[test]
 fn a_selection_on_a_double_row_covers_both_cells_of_each_character() {
-	let mut term = Term::new(8, 1, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut term = Term::new(8, 1, Theme::from_kind(ThemeKind::Arara), "/".into());
 	Parser::new().advance(&mut term, b"\x1b[?25l\x1b#6abc");
 	let mut frame = Frame::default();
 	term.snapshot(&mut frame);
@@ -826,7 +826,7 @@ fn the_halves_of_a_decdhl_pair_line_up_into_one_glyph() {
 	// hold the two sides of one cut: their ink starts and ends together.
 	let (_, pixels) = drawn(8, 2, "\x1b[?25l\x1b#3H\r\n\x1b#4H");
 	let width = 80;
-	let bg = Theme::from_kind(ThemeKind::Poop).bg;
+	let bg = Theme::from_kind(ThemeKind::Arara).bg;
 	let ink = |y: usize| -> Vec<usize> { (0..20).filter(|&x| pixels[y * width + x] != bg).collect() };
 	let (above, below) = (ink(19), ink(20));
 	assert!(!above.is_empty() && !below.is_empty());

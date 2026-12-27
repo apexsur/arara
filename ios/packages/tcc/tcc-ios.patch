@@ -6,7 +6,7 @@ diff --color -ruN orig/libtcc.c src/libtcc.c
  ST_FUNC int tcc_add_support(TCCState *s1, const char *filename)
  {
 +#ifdef POOPTERM_RUNTIME_SOURCES
-+    /* Poopterm: the helper objects and libtcc1.a are made by running the
++    /* Arara: the helper objects and libtcc1.a are made by running the
 +     * tcc just built, which the app never does at build time. Their C
 +     * sources (lib/ of the app's tcc folder) are compiled with the program
 +     * instead, each time: a few hundred lines. */
@@ -36,7 +36,7 @@ diff --color -ruN orig/tccrun.c src/tccrun.c
  #endif
  
 +#ifdef POOPTERM_JIT
-+/* Poopterm: where the app has a region a debugger made executable, code
++/* Arara: where the app has a region a debugger made executable, code
 + * runs there and is written through a writable view of the same pages, a
 + * whole address apart (the app, poopterm_jit_dual; nothing is given back). */
 +extern int poopterm_jit_dual(unsigned long size, void **exec, void **mirror);

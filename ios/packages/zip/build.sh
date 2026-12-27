@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds Info-ZIP's Zip 3.0 (Info-ZIP license) as a Poopterm command
+# Builds Info-ZIP's Zip 3.0 (Info-ZIP license) as an Arara command
 # library, its sources as they come, with the flags of its macOS build.
 #
 #   ios/packages/zip/build.sh <iphonesimulator|iphoneos|macosx> <output>/bin/zip

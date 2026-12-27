@@ -1,5 +1,5 @@
 /*
- * Poopterm's tcc: the stock command line (tcc.c, with its main renamed
+ * Arara's tcc: the stock command line (tcc.c, with its main renamed
  * tcc_main), started with its library directory set from $TCCDIR, the
  * folder the app carries its headers in (include/, with tcc's own
  * stdarg.h and tccdefs.h beside ours).

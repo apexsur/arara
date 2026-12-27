@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds lolcat (https://github.com/jaseg/lolcat, WTFPL) as a Poopterm
+# Builds lolcat (https://github.com/jaseg/lolcat, WTFPL) as an Arara
 # command library, its source as it comes.
 #
 #   ios/packages/lolcat/build.sh <iphonesimulator|iphoneos|macosx> <output>

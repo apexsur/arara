@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds Vim (https://www.vim.org, the Vim license) as a Poopterm command
+# Builds Vim (https://www.vim.org, the Vim license) as an Arara command
 # library: its sources as they come, with the hand-written config.h,
 # osdef.h and pathdef.c of this directory (what its configure script
 # would generate), over our own ncurses, and the runtime files its syntax

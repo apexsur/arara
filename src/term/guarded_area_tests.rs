@@ -7,7 +7,7 @@ use crate::{
 };
 
 fn terminal() -> Term {
-	Term::new(5, 3, Theme::from_kind(ThemeKind::Poop), "/".into())
+	Term::new(5, 3, Theme::from_kind(ThemeKind::Arara), "/".into())
 }
 
 fn feed(term: &mut Term, bytes: &str) {
@@ -228,7 +228,7 @@ fn unguarded_cells_lose_their_marks_and_links() {
 
 #[test]
 fn several_guarded_runs_on_one_line() {
-	let mut t = Term::new(9, 1, Theme::from_kind(ThemeKind::Poop), "/".into());
+	let mut t = Term::new(9, 1, Theme::from_kind(ThemeKind::Arara), "/".into());
 	feed(&mut t, "a\x1bVbc\x1bWd\x1bVe\x1bWfg\x1bVh\x1bWi\x1b[2K");
 	assert_eq!(screen(&t), [" bc e  h "]);
 }

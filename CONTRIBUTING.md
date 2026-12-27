@@ -1,6 +1,6 @@
-# Contributing to Poopterm
+# Contributing to Arara
 
-Thanks for helping. Poopterm is a small terminal emulator with big
+Thanks for helping. Arara is a small terminal emulator with big
 ambitions for speed and correctness, so contributions are held to a few
 firm rules. The full, authoritative rules live in [`AGENTS.md`](AGENTS.md),
 shared by human contributors and coding agents alike; this page is the
@@ -63,7 +63,7 @@ targets (`aarch64-apple-darwin`, `x86_64-unknown-freebsd`); see
   gain are dropped.
 - **Check rendering changes with your eyes.** Unit tests cannot see pixels.
   Compare screenshots before and after, and partial redraws against
-  `POOPTERM_FULL_REDRAW=1`, as described in
+  `ARARA_FULL_REDRAW=1`, as described in
   [`docs/testing.md`](docs/testing.md#visual-checks).
 - **No new dependencies.** Features are written in-house from the
   specifications, clean room: never read or copy another implementation's
@@ -174,15 +174,15 @@ is their word.
 
 ## Reporting bugs
 
-[Open an issue](https://github.com/poopware-laboratories/poopterm/issues/new/choose)
+[Open an issue](https://github.com/apexsur/arara/issues/new/choose)
 and pick the form that fits: bug report, rendering problem, terminal
 compatibility, performance problem, accessibility problem or feature
 request. Each form asks for
-what that kind of report needs: your Poopterm version (Settings → About, or
-`poopterm --version`), OS, display server and shell; steps to reproduce;
+what that kind of report needs: your Arara version (Settings → About, or
+`ara --version`), OS, display server and shell; steps to reproduce;
 for rendering and escape-sequence bugs, the exact bytes that trigger it (for
 example captured with `script`) and a screenshot; for performance, numbers.
-Questions go to [Discussions](https://github.com/poopware-laboratories/poopterm/discussions).
+Questions go to [Discussions](https://github.com/apexsur/arara/discussions).
 
 ## License
 

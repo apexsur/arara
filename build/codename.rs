@@ -1,9 +1,9 @@
 //! Reads the release codename from `Cargo.toml`. Shared by `build.rs`, and
 //! compiled into the test build so its tests run with `cargo test`.
 
-/// The `codename` in `[package.metadata.poopterm]`, if any.
+/// The `codename` in `[package.metadata.arara]`, if any.
 pub(crate) fn package_codename(manifest: &str) -> Option<&str> {
-	let metadata = manifest.split_once("[package.metadata.poopterm]")?.1;
+	let metadata = manifest.split_once("[package.metadata.arara]")?.1;
 	let section = metadata
 		.split_once("\n[")
 		.map_or(metadata, |(section, _)| section);
@@ -17,15 +17,14 @@ mod tests {
 	use super::package_codename;
 
 	#[test]
-	fn reads_the_codename_from_the_poopterm_metadata_section() {
-		let manifest = "[package.metadata.poopterm]\ncodename = \"Giga Fly\"\n\n[dependencies]\n";
+	fn reads_the_codename_from_the_arara_metadata_section() {
+		let manifest = "[package.metadata.arara]\ncodename = \"Giga Fly\"\n\n[dependencies]\n";
 		assert_eq!(package_codename(manifest), Some("Giga Fly"));
 	}
 
 	#[test]
 	fn does_not_read_a_codename_from_another_section() {
-		let manifest =
-			"[package.metadata.poopterm]\nname = \"poopterm\"\n\n[other]\ncodename = \"wrong\"\n";
+		let manifest = "[package.metadata.arara]\nname = \"arara\"\n\n[other]\ncodename = \"wrong\"\n";
 		assert_eq!(package_codename(manifest), None);
 	}
 

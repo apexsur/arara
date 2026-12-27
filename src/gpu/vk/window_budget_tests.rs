@@ -102,7 +102,7 @@ fn a_heap_without_a_budget_is_not_held_to_one() {
 #[test]
 fn the_free_memory_of_a_heap_is_its_budget_less_its_usage() {
 	let entry = install(budgeted(true, 900 * KB, 300 * KB));
-	let instance = entry.create_instance(c"poopterm").unwrap();
+	let instance = entry.create_instance(c"arara").unwrap();
 	let physical = instance.physical_devices().unwrap()[0];
 	assert_eq!(instance.heap_free(physical, 0), Some(600 * KB));
 	assert_eq!(instance.heap_free(physical, 3), None);
@@ -114,7 +114,7 @@ fn the_free_memory_of_a_heap_is_its_budget_less_its_usage() {
 fn the_fake_driver_refuses_a_budget_the_device_does_not_offer() {
 	// Were it blind to it, the tests above would prove nothing.
 	let entry = install(budgeted(false, 900 * KB, 300 * KB));
-	let instance = entry.create_instance(c"poopterm").unwrap();
+	let instance = entry.create_instance(c"arara").unwrap();
 	let physical = instance.physical_devices().unwrap()[0];
 	instance.heap_free(physical, 0);
 	let invalid = with(|driver| std::mem::take(&mut driver.invalid));

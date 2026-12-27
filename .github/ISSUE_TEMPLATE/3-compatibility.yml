@@ -1,22 +1,22 @@
 name: Terminal compatibility
-description: A program misbehaves in Poopterm, or an escape sequence, key or protocol is missing or wrong.
+description: A program misbehaves in Arara, or an escape sequence, key or protocol is missing or wrong.
 labels: [compatibility, needs triage]
 body:
   - type: markdown
     attributes:
       value: |
-        Poopterm implements escape sequences from their specifications (xterm ctlseqs, ECMA-48, kitty, iTerm2, OSC 133 and others). Tell us what the program sends or expects, and what the specification or other terminals do.
+        Arara implements escape sequences from their specifications (xterm ctlseqs, ECMA-48, kitty, iTerm2, OSC 133 and others). Tell us what the program sends or expects, and what the specification or other terminals do.
 
-        Please describe behavior; do not paste source code from other terminal emulators, since Poopterm is written clean room from the specifications.
+        Please describe behavior; do not paste source code from other terminal emulators, since Arara is written clean room from the specifications.
 
   - type: checkboxes
     id: checks
     attributes:
       label: Before you report
       options:
-        - label: I searched the [existing issues](https://github.com/poopware-laboratories/poopterm/issues?q=is%3Aissue+label%3Acompatibility) and this is not a duplicate.
+        - label: I searched the [existing issues](https://github.com/apexsur/arara/issues?q=is%3Aissue+label%3Acompatibility) and this is not a duplicate.
           required: true
-        - label: I can reproduce this on the [latest release](https://github.com/poopware-laboratories/poopterm/releases/latest) or on `main`.
+        - label: I can reproduce this on the [latest release](https://github.com/apexsur/arara/releases/latest) or on `main`.
           required: true
 
   - type: dropdown
@@ -78,24 +78,24 @@ body:
     id: actual
     attributes:
       label: Actual behavior
-      description: What Poopterm does instead. Screenshots welcome.
+      description: What Arara does instead. Screenshots welcome.
     validations:
       required: true
 
   - type: input
     id: term
     attributes:
-      label: TERM inside Poopterm
-      description: Output of `echo $TERM` in Poopterm, and inside tmux or screen if you use them.
-      placeholder: xterm-poopterm
+      label: TERM inside Arara
+      description: Output of `echo $TERM` in Arara, and inside tmux or screen if you use them.
+      placeholder: xterm-arara
     validations:
       required: true
 
   - type: dropdown
     id: terminfo
     attributes:
-      label: Is the xterm-poopterm terminfo entry installed system-wide?
-      description: "`infocmp xterm-poopterm` succeeds if it is. Without it, shells get `TERM=xterm-256color`."
+      label: Is the xterm-arara terminfo entry installed system-wide?
+      description: "`infocmp xterm-arara` succeeds if it is. Without it, shells get `TERM=xterm-256color`."
       options:
         - "Yes"
         - "No"
@@ -106,9 +106,9 @@ body:
   - type: input
     id: version
     attributes:
-      label: Poopterm version
-      description: Settings → About, or the output of `poopterm --version`; the commit if you built from source.
-      placeholder: poopterm 26.10.19
+      label: Arara version
+      description: Settings → About, or the output of `ara --version`; the commit if you built from source.
+      placeholder: arara 26.10.19
     validations:
       required: true
 
