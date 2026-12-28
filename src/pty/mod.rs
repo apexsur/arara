@@ -173,15 +173,21 @@ impl Session {
 		let _ = self.size.set(&self.master, grid, cell);
 	}
 
-	/// The name of the program that has the terminal, when it is not the
-	/// shell: closing the session would end it.
+	/// The program that has the terminal, when it is not the shell: closing
+	/// the session would end it, and a new tab should start in its directory.
+	pub(crate) fn job(&self) -> Option<running::Job> {
+		let (standing, name) = (crate::sys::job::standing, crate::sys::process::name);
+		running::job(self.pid(), self.job_group(), standing, name)
+	}
+
+	/// That program's name.
 	pub(crate) fn running_program(&self) -> Option<String> {
-		running::running_program(self.pid(), self.job_group(), crate::sys::process::name)
+		self.job().map(|job| job.name)
 	}
 
 	/// The process group that has the terminal: the shell's own at a prompt,
-	/// else the job's, whose directory a new tab should start in.
-	pub(crate) fn job_group(&self) -> Option<i32> {
+	/// else the job's.
+	fn job_group(&self) -> Option<i32> {
 		device::foreground(&self.master).ok()
 	}
 

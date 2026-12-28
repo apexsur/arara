@@ -40,6 +40,7 @@ mod handler;
 mod hints;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod job_cwd;
+mod job_poll;
 mod keyboard;
 mod mouse;
 mod mouse_tabs;
@@ -106,6 +107,7 @@ mod settings_pen_tests;
 mod settings_phone_tests;
 #[cfg(test)]
 mod settings_places_tests;
+mod settings_processes;
 #[cfg(test)]
 mod settings_record_tests;
 #[cfg(test)]
@@ -294,8 +296,8 @@ pub(crate) struct App {
 	/// The blinking cursor's clock, and when it next shows or hides.
 	cursor_blink: crate::ui::cursor_blink::CursorBlink,
 	blink_deadline: Option<std::time::Instant>,
-	/// When the foreground jobs were last asked for their names.
-	job_poll: std::time::Instant,
+	/// When to ask the tabs what runs in them.
+	job_poll: job_poll::JobPoll,
 	/// How the main window draws, for the Diagnostics page: set when the
 	/// window opens, and when the GPU gives it up.
 	drawing: crate::ui::diagnostics::Drawing,
@@ -665,7 +667,7 @@ pub(crate) fn run() -> Result<(), Box<dyn Error>> {
 		drawing: crate::ui::diagnostics::Drawing::Gpu,
 		pacer: frame_pacer::FramePacer::new(std::time::Duration::from_micros(16_667)),
 		cursor_blink: crate::ui::cursor_blink::CursorBlink::new(std::time::Instant::now()),
-		job_poll: std::time::Instant::now(),
+		job_poll: job_poll::JobPoll::new(std::time::Instant::now()),
 		blink_deadline: None,
 		frame: Frame::default(),
 		pane_frames: Vec::new(),

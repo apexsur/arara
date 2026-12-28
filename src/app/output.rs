@@ -30,6 +30,7 @@ impl App {
 			return;
 		};
 		session.acknowledge_output();
+		self.job_poll.stir(Instant::now());
 		let unseen = !is_active || !self.focused;
 		let (
 			clipboard,

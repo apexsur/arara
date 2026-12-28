@@ -25,16 +25,16 @@ mod tests;
 /// has the terminal, the shell's own at a prompt, whichever can be read.
 pub(super) fn session_cwd(session: &Session) -> Option<PathBuf> {
 	let shell = session.pid()?;
-	remembered(shell, session.job_group(), cwd_of)
+	remembered(shell, session.job().map(|job| job.pid), cwd_of)
 }
 
-/// The directory of the process (group leader) `pid`.
+/// The directory of process `pid`.
 #[cfg(target_os = "linux")]
 fn cwd_of(pid: u32) -> Option<PathBuf> {
 	std::fs::read_link(format!("/proc/{pid}/cwd")).ok()
 }
 
-/// The directory of the process (group leader) `pid`, through `lsof`; the
+/// The directory of process `pid`, through `lsof`; the
 /// macOS API for it needs a `proc_pidinfo` call we do not make yet.
 #[cfg(target_os = "macos")]
 fn cwd_of(pid: u32) -> Option<PathBuf> {

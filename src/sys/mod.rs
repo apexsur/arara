@@ -21,6 +21,7 @@ pub(crate) mod exits;
 pub(crate) mod fd;
 #[cfg(target_vendor = "apple")]
 pub(crate) mod jit;
+pub(crate) mod job;
 #[cfg(windows)]
 pub(crate) mod known_folder;
 #[cfg_attr(
@@ -30,6 +31,7 @@ pub(crate) mod known_folder;
 #[cfg(unix)]
 pub(crate) mod mem;
 pub(crate) mod process;
+pub(crate) mod process_tree;
 #[cfg(unix)]
 pub(crate) mod pty;
 #[cfg(windows)]

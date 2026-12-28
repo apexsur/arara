@@ -2,8 +2,12 @@
 //! and backend, the cgroup each sits in, and whether systemd delegated the
 //! tree. The page's model formats it.
 use super::App;
-use crate::ui::diagnostics_processes::{
-	Backend, Cgroup, Delegation, Facts, Processes, processes as build,
+use crate::{
+	sys::{
+		process,
+		process_tree::{self, Process},
+	},
+	ui::diagnostics_processes::{Backend, Cgroup, Delegation, Facts, Processes, processes as build},
 };
 
 /// Every shell in the app, focused pane or not, in tab order.
@@ -20,9 +24,27 @@ pub(super) fn processes(app: &App) -> Processes {
 				Backend::Pty
 			},
 			cgroup: session.pid().and_then(cgroup),
+			job: session.job().map(|job| (job.pid, job.name)),
+			below: below(session.id, session.pid()),
 		})
 		.collect();
 	build(facts, delegation())
+}
+
+/// What runs below the shell `pid` of tab `tab`, with what each is called.
+fn below(tab: u64, pid: Option<u32>) -> Vec<(Process, Option<String>)> {
+	let Some(pid) = pid else {
+		return Vec::new();
+	};
+	#[cfg(target_os = "linux")]
+	let members = crate::cgroup::usage::members(tab, pid);
+	#[cfg(not(target_os = "linux"))]
+	let (_, members) = (tab, Vec::new());
+	let programs = process_tree::below(pid as i32, &members).into_iter();
+	programs
+		.map(|program| (process::name(program.pid), program))
+		.map(|(name, program)| (program, name))
+		.collect()
 }
 
 /// The terminal's fonts, as the page names them.
@@ -58,3 +80,7 @@ fn cgroup(pid: u32) -> Option<Cgroup> {
 fn cgroup(_pid: u32) -> Option<Cgroup> {
 	None
 }
+
+#[cfg(test)]
+#[path = "diagnostics_data_tests.rs"]
+mod tests;
