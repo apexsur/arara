@@ -88,8 +88,9 @@ pub(super) struct Driver {
 	pub live_memory: Vec<RawMemory>,
 	/// Which memory each buffer is bound to.
 	pub bound: Vec<(RawBuffer, RawMemory)>,
-	/// The bytes behind each mapped allocation.
-	pub mapped: Vec<(RawMemory, Box<[u8]>)>,
+	/// The bytes behind each mapped allocation. Not in a `Box`, which must
+	/// not move while the renderer holds a pointer into it.
+	pub mapped: Vec<(RawMemory, Vec<u8>)>,
 	/// The memory types images may use, as for buffers.
 	pub image_bits: Option<u32>,
 	pub images: Vec<MadeImage>,

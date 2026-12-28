@@ -1,7 +1,7 @@
 //! Tests of the feature chain: how it is linked, which features the
 //! renderer turns on, and which missing one a device is refused for.
 use super::{
-	features::{Features, Flag, NEEDED},
+	features::{Features, Flag, NEEDED, OneFeature},
 	types::*,
 };
 use std::ptr;
@@ -12,10 +12,14 @@ fn every_flag() -> impl Iterator<Item = Flag> {
 }
 
 #[test]
-fn the_chain_links_the_1_2_then_the_1_3_features_and_survives_a_move() {
-	let features = Features::none();
-	let moved = [features];
-	let features = &moved[0];
+fn the_chain_links_the_1_2_then_the_1_3_features_where_they_are_now() {
+	let mut features = Features::none();
+	assert!(features.head.next.is_null() && features.v12.next.is_null());
+	// Linked once, moved, and linked again.
+	features.chain();
+	let mut moved = [features];
+	let features = &mut moved[0];
+	assert!(ptr::eq(features.chain(), &features.head));
 	assert_eq!(
 		features.head.s_type,
 		STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2
@@ -61,11 +65,54 @@ fn the_renderer_turns_on_dynamic_rendering_synchronization2_and_timeline_semapho
 		(1, 1, 1)
 	);
 	assert!(needed.head.features.iter().all(|&flag| flag == 0));
-	assert!(ptr::eq(needed.head.next.cast(), &needed.v12));
+}
+
+/// Turns on every flag of a chain through its links alone, as a driver does,
+/// and returns the types it met.
+fn fill(first: *mut PhysicalDeviceFeatures2) -> Vec<i32> {
+	let mut types = Vec::new();
+	let mut next: *mut OneFeature = first.cast();
+	while !next.is_null() {
+		// SAFETY: every structure starts with its type.
+		let s_type = unsafe { (*next).s_type };
+		// SAFETY: the next one follows the type.
+		let following = unsafe { (*next).next };
+		types.push(s_type);
+		let flags = match s_type {
+			STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2 => 55,
+			51 => 47,
+			53 => 15,
+			_ => 1,
+		};
+		// SAFETY: the flags follow the two, that many in each type.
+		let first = unsafe { &raw mut (*next).enabled };
+		// SAFETY: as above, and nothing else uses the structure meanwhile.
+		unsafe { std::slice::from_raw_parts_mut(first, flags) }.fill(1);
+		next = following.cast();
+	}
+	types
+}
+
+#[test]
+fn what_a_driver_writes_through_the_links_is_read_back() {
+	// Under Miri this also checks that the links may be written through:
+	// those into a `Box` that had moved since were not.
+	let mut features = Features::none_with(&[7, 9]);
+	assert_eq!(features.missing(), Some("dynamicRendering"));
+	assert_eq!(
+		fill(features.chain()),
+		[STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2, 51, 53, 7, 9]
+	);
+	assert_eq!(features.missing(), None);
+	assert!(every_flag().all(|flag| features.get(flag)));
+	assert!(features.extra.iter().all(|link| link.enabled == 1));
+	assert!(features.head.features.iter().all(|&flag| flag == 1));
+	// The second flag of an extension's structure is not the driver's here.
+	assert!(features.extra.iter().all(|link| link.unused == 0));
 }
 
 /// Features with every flag on but `off`.
-fn all_but(off: &[Flag]) -> Box<Features> {
+fn all_but(off: &[Flag]) -> Features {
 	let mut features = Features::none();
 	features.v12.flags = [1; 47];
 	features.v13.flags = [1; 15];
@@ -108,17 +155,15 @@ fn any_nonzero_vk_bool32_counts_as_true() {
 }
 
 #[test]
-fn one_flag_structures_follow_the_1_3_features_in_order_and_survive_a_move() {
-	use super::features::OneFeature;
+fn one_flag_structures_follow_the_1_3_features_in_order() {
 	use std::mem::{offset_of, size_of};
 	// `VkPhysicalDevicePresentModeFifoLatestReadyFeaturesKHR` and its like.
 	assert_eq!(size_of::<OneFeature>(), 24);
 	assert_eq!(offset_of!(OneFeature, enabled), 16);
 	// Room for a second flag, as `VkPhysicalDeviceFaultFeaturesEXT` has.
 	assert_eq!(offset_of!(OneFeature, unused), 20);
-	let features = Features::none_with(&[7, 9, 11]);
-	let moved = [features];
-	let features = &moved[0];
+	let mut features = Features::none_with(&[7, 9, 11]);
+	features.chain();
 	let types: Vec<_> = features.extra.iter().map(|link| link.s_type).collect();
 	assert_eq!(types, [7, 9, 11]);
 	assert!(ptr::eq(features.v13.next.cast(), &features.extra[0]));
@@ -131,7 +176,8 @@ fn one_flag_structures_follow_the_1_3_features_in_order_and_survive_a_move() {
 
 #[test]
 fn needed_turns_on_the_one_flag_structures_it_is_given_and_no_others() {
-	let needed = Features::needed(&[1_000_361_000]);
+	let mut needed = Features::needed(&[1_000_361_000]);
+	needed.chain();
 	assert_eq!(needed.extra.len(), 1);
 	assert_eq!(
 		(needed.extra[0].s_type, needed.extra[0].enabled),
@@ -140,7 +186,8 @@ fn needed_turns_on_the_one_flag_structures_it_is_given_and_no_others() {
 	assert!(ptr::eq(needed.v13.next.cast(), &needed.extra[0]));
 	assert!(needed.extra[0].next.is_null());
 	// Without any, the chain ends at the 1.3 features as before.
-	let plain = Features::needed(&[]);
+	let mut plain = Features::needed(&[]);
+	plain.chain();
 	assert!(plain.extra.is_empty() && plain.v13.next.is_null());
 	assert!(Features::none().extra.is_empty());
 }

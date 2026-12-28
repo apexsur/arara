@@ -783,8 +783,8 @@ fn the_fake_driver_reports_broken_device_rules() {
 	// or an unknown structure is invalid.
 	let mut enabled = super::features::Features::none();
 	enabled.v13.flags[12] = 1;
-	let head = (&enabled.head as *const PhysicalDeviceFeatures2).cast();
-	let (code, invalid) = create(&device_info(&good, head), physical[0]);
+	let info = device_info(&good, enabled.chain().cast());
+	let (code, invalid) = create(&info, physical[0]);
 	assert_eq!((code, invalid), (-8, one("a feature the device lacks")));
 	enabled.v13.flags[12] = 0;
 	let queue = DeviceQueueCreateInfo {
@@ -792,12 +792,12 @@ fn the_fake_driver_reports_broken_device_rules() {
 		..good
 	};
 	assert_eq!(
-		create(&device_info(&queue, head), physical[1]).1,
+		create(&device_info(&queue, enabled.chain().cast()), physical[1]).1,
 		one("1.3 features on 0x402000")
 	);
 	enabled.v12.s_type = 7;
 	assert_eq!(
-		create(&device_info(&good, head), physical[0]).1,
+		create(&device_info(&good, enabled.chain().cast()), physical[0]).1,
 		one("unknown 7")
 	);
 	// Destroying a device twice, and a queue never asked for.

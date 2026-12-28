@@ -31,31 +31,32 @@ pub(crate) struct OneFeature {
 	pub unused: u32,
 }
 
-/// `VkPhysicalDeviceFeatures2` chained to the 1.2 and 1.3 features, then to
-/// the optional extensions'; boxed, so the links stay valid when it moves.
+/// `VkPhysicalDeviceFeatures2`, the 1.2 and 1.3 features and the optional
+/// extensions'. [`Self::chain`] links them for a call: links made any earlier
+/// would dangle once this moves, and even in a `Box`, whose moves promise the
+/// compiler that nothing else points into it.
 pub(crate) struct Features {
 	pub head: PhysicalDeviceFeatures2,
 	pub v12: Vulkan12Features,
 	pub v13: Vulkan13Features,
-	/// Never grown once linked, so its items stay put.
 	pub extra: Vec<OneFeature>,
 }
 
 impl Features {
 	/// Every feature off, for the driver to fill in.
-	pub(crate) fn none() -> Box<Self> {
+	pub(crate) fn none() -> Self {
 		Self::none_with(&[])
 	}
 
 	/// Every feature off, with the one-flag structures of types `extra`.
-	pub(crate) fn none_with(extra: &[i32]) -> Box<Self> {
+	pub(crate) fn none_with(extra: &[i32]) -> Self {
 		let extra = extra.iter().map(|&s_type| OneFeature {
 			s_type,
 			next: ptr::null_mut(),
 			enabled: 0,
 			unused: 0,
 		});
-		let mut features = Box::new(Self {
+		Self {
 			head: PhysicalDeviceFeatures2 {
 				s_type: STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2,
 				next: ptr::null_mut(),
@@ -72,21 +73,27 @@ impl Features {
 				flags: [0; 15],
 			},
 			extra: extra.collect(),
-		});
+		}
+	}
+
+	/// Links the structures where they are now and returns the first, for a
+	/// Vulkan call to read or fill in. The links hold until this is used
+	/// again or moved.
+	pub(crate) fn chain(&mut self) -> *mut PhysicalDeviceFeatures2 {
 		let mut next: *mut c_void = ptr::null_mut();
-		for link in features.extra.iter_mut().rev() {
+		for link in self.extra.iter_mut().rev() {
 			link.next = next;
 			next = (&raw mut *link).cast();
 		}
-		features.v13.next = next;
-		features.v12.next = (&raw mut features.v13).cast();
-		features.head.next = (&raw mut features.v12).cast();
-		features
+		self.v13.next = next;
+		self.v12.next = (&raw mut self.v13).cast();
+		self.head.next = (&raw mut self.v12).cast();
+		&raw mut self.head
 	}
 
 	/// Only the features the renderer needs on, and those of types
 	/// `extra`.
-	pub(crate) fn needed(extra: &[i32]) -> Box<Self> {
+	pub(crate) fn needed(extra: &[i32]) -> Self {
 		let mut features = Self::none_with(extra);
 		for (flag, _) in NEEDED {
 			*features.flag(flag) = 1;
