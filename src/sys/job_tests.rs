@@ -141,7 +141,11 @@ fn a_job_three_shells_deep_is_found() {
 #[test]
 fn a_program_that_ended_stands_for_nothing_even_before_it_is_waited_for() {
 	use super::group_of;
-	let mut child = std::process::Command::new("/bin/true").spawn().unwrap();
+	// Not /bin/true, which a Nix sandbox does not have.
+	let mut child = std::process::Command::new("/bin/sh")
+		.args(["-c", ":"])
+		.spawn()
+		.unwrap();
 	let pid = child.id() as i32;
 	let start = Instant::now();
 	while group_of(pid).is_some() && start.elapsed() < Duration::from_secs(5) {
