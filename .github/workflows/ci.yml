@@ -593,7 +593,9 @@ jobs:
       # dist falls back when BOLT or PGO fails; a release must not find out.
       - name: Check the full build kept every optimization
         if: steps.changed.outputs.full == 'true'
-        run: python3 scripts/pgo.py describe | grep 'profile-guided optimization and BOLT'
+        run: |
+          python3 scripts/pgo.py describe | grep 'profile-guided optimization and BOLT'
+          grep '"std": "rebuilt"' target/pgo/manifest.json
 
       # For fedora-package, which packages it as releases do.
       - name: Hand the binary to the Fedora job
@@ -641,7 +643,9 @@ jobs:
       # No BOLT here: it would undo the linker's fix for Cortex-A53 CPUs.
       - name: Check the full arm64 build kept every optimization
         if: steps.changed.outputs.full == 'true'
-        run: python3 scripts/pgo.py describe | grep 'with profile-guided optimization'
+        run: |
+          python3 scripts/pgo.py describe | grep 'with profile-guided optimization'
+          grep '"std": "rebuilt"' target/pgo/manifest.json
 
       # For trying out a pull request's package; releases build their own.
       - name: Upload arm64 Debian package

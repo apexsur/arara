@@ -83,6 +83,8 @@ class Runner:
         self.env = dict(os.environ if env is None else env)
         self.tools = llvm_tools.Tools(self.env, run)
         self.target = self.tools.target
+        # Set where the profiled builds compile the standard library too.
+        self.std = self.tools.profiler()
         self.pgo = self.root / 'target/pgo'
         # What `train` and `use` add to; `dist` has a directory of its own.
         self.profiles = self.pgo / 'profiles'
@@ -101,7 +103,7 @@ class Runner:
 
     # Builds
 
-    def cargo(self, kind, *flags, shipping=False, symbols=False):
+    def cargo(self, kind, *flags, shipping=False, symbols=False, std=False):
         """Builds for the host by name, so the flags reach arara and its
         dependencies but not build scripts, in a directory of the kind's own."""
         level = llvm_tools.tuning(self.env, self.target, shipping)
@@ -111,13 +113,19 @@ class Runner:
         if symbols:
             env['CARGO_PROFILE_RELEASE_STRIP'] = 'false'
         self.run(['cargo', 'build', '--release', '--locked', '--target', self.target.triple,
-                  '--target-dir', self.pgo / kind], env=env)
+                  *['-Zbuild-std=std,panic_abort'] * bool(std), '--target-dir', self.pgo / kind], env=env)
         return self.built(kind)
 
     def instrument(self, shipping=False):
         self.profiles.mkdir(parents=True, exist_ok=True)
-        return self.cargo('instrumented', f'-Cprofile-generate={self.profiles}', shipping=shipping,
-                          symbols=self.target.bolt)
+        # rustc adds the profiling runtime as a crate, built with the standard
+        # library Rust ships: beside our own that makes two of `core`. So the
+        # linker gets it instead, and libc once more after it: GNU ld, arm64's
+        # linker, does not go back for what the runtime calls.
+        runtime = ['-Zno-profiler-runtime', f'-Clink-arg={self.std}', '-Clink-arg=-lc',
+                   '-Clink-arg=-Wl,-u,__llvm_profile_runtime'] if self.std else []
+        return self.cargo('instrumented', f'-Cprofile-generate={self.profiles}', *runtime, shipping=shipping,
+                          symbols=self.target.bolt, std=self.std)
 
     def plain(self, shipping=False):
         return self.cargo('plain', shipping=shipping)
@@ -129,7 +137,7 @@ class Runner:
         of the hash in every symbol, and a profile finds functions by symbol."""
         relocations = ['-Clink-arg=-Wl,--emit-relocs'] if self.target.bolt else []
         binary = self.cargo('optimized', *relocations, f'-Cprofile-use={profile}', shipping=shipping,
-                            symbols=self.target.bolt)
+                            symbols=self.target.bolt, std=self.std)
         if self.target.bolt:
             self.check_profile(binary, profile)
         return binary
@@ -341,12 +349,14 @@ class Runner:
     def record(self, tier, stages):
         manifest = {
             'target': self.target.triple, 'version': self.version(), 'tier': tier, 'stages': stages,
+            'std': 'rebuilt' if self.std and tier != 'release' else 'as Rust ships it',
             'tuning': self.tuned(),
             'rustc': self.tools.rustc, 'llvm': self.tools.llvm, 'tools': self.tools.versions(),
             'size': self.release.stat().st_size, 'sha256': sha256(self.release)}
         self.manifest.write_text(json.dumps(manifest, indent=2) + '\n')
         stripped = 'debug info in the .pdb' if self.target.system == 'windows' else 'stripped'
         self.out(f"pgo: {self.release}\n  build   {tier} (PGO {stages['pgo']}; BOLT {stages['bolt']})\n"
+                 f"  std     {manifest['std']}\n"
                  f"  tuning  {manifest['tuning']}, {self.target.triple}\n  size    {manifest['size']} bytes, {stripped}")
 
     def shipped(self):
@@ -380,6 +390,8 @@ class Runner:
         self.out(f"pgo: {self.target.triple}: {'LTO and PGO' if without_bolt else 'LTO, PGO and BOLT'}, for {cpu}")
         if without_bolt:
             self.out(f'pgo: without BOLT: {without_bolt}')
+        if self.target.compiles_std and not self.std:
+            self.out(f'pgo: with the standard library {llvm_tools.SHIPPED_STD}')
         self.out('pgo: this builds Arara twice and trains it in between, which takes minutes')
 
     def check_install(self):

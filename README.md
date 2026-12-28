@@ -296,8 +296,10 @@ built-in benchmark (about 5% faster than a plain release build, 13% on
 interactive output) and, with Xvfb and libXtst installed on Linux or FreeBSD,
 in a real window on a hidden display. `make pgo-use` trains further on your
 own sessions, `make bolt` adds BOLT on Linux (about 3% more), and
-`make install` does all of it and installs what releases ship. They need Python 3.10 and `rustup component add
-llvm-tools`; `make doctor` shows what is missing. On Windows, run
+`make install` does all of it and installs what releases ship. They need Python
+3.10 and `rustup component add llvm-tools rust-src` (`rust-src` lets Linux builds
+compile Rust's standard library with the profile too; the rest works without
+it). `make doctor` shows what is missing. On Windows, run
 `python scripts/pgo.py dist`. See
 [profile-guided optimization](docs/performance.md#profile-guided-optimization).
 

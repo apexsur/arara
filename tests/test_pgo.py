@@ -564,6 +564,77 @@ class Bolt(Runner):
             self.optimized().bolt(2, lbr=True)
 
 
+class StandardLibrary(Runner):
+    """Rust ships its standard library compiled without our profile. With its
+    source at hand, the profiled builds on Linux compile it again."""
+    REBUILD = '-Zbuild-std=std,panic_abort'
+
+    def source(self, host=LINUX):
+        """What `rustup component add rust-src` brings, and the runtime every
+        toolchain has."""
+        self.use(host)
+        rustlib = self.base / 'sysroot/lib/rustlib'
+        self.program(rustlib / 'src/rust/library/Cargo.lock')
+        self.runtime = rustlib / host / 'lib/libprofiler_builtins-0a42.rlib'
+        self.program(self.runtime)
+
+    def rebuilt(self):
+        return [self.REBUILD in build['args'] for build in self.machine.builds]
+
+    def test_both_profiled_builds_compile_it_and_the_plain_one_does_not(self):
+        # The plain build is what ships when a profiled one fails.
+        self.source()
+        runner = self.runner()
+        runner.dist(2)
+        runner.plain()
+        self.assertEqual(self.rebuilt(), [True, True, False])
+        self.assertEqual(self.manifest()['std'], 'rebuilt')
+        self.assertEqual(self.errors, [])
+
+    def test_the_trained_build_links_the_toolchains_own_profiling_runtime(self):
+        # rustc would add it as a crate, which brings a second `core`.
+        self.source()
+        self.runner().dist(2)
+        trained, optimized = (build['flags'] for build in self.machine.builds)
+        # Then libc again, for GNU ld: the runtime calls `atexit`, which glibc
+        # links statically.
+        self.assertEqual(trained[-4:], ['-Zno-profiler-runtime', f'-Clink-arg={self.runtime}', '-Clink-arg=-lc',
+                                        '-Clink-arg=-Wl,-u,__llvm_profile_runtime'])
+        self.assertFalse([flag for flag in optimized if 'profiler' in flag or '__llvm_profile' in flag])
+
+    def test_arm64_linux_compiles_it_too(self):
+        self.source('aarch64-unknown-linux-gnu')
+        self.runner().dist(2)
+        self.assertEqual(self.rebuilt(), [True, True])
+
+    def test_without_its_source_or_the_runtime_the_shipped_one_is_used(self):
+        for lost in ['src/rust/library/Cargo.lock', f'{LINUX}/lib/libprofiler_builtins-0a42.rlib']:
+            with self.subTest(lost):
+                self.source()
+                (self.base / 'sysroot/lib/rustlib' / lost).unlink()
+                self.runner().dist(2)
+                self.assertEqual(self.rebuilt(), [False, False])
+                self.assertFalse([flag for build in self.machine.builds for flag in build['flags'] if 'profiler' in flag])
+                self.assertEqual((self.manifest()['tier'], self.manifest()['std']), ('pgo+bolt', 'as Rust ships it'))
+                self.assertEqual(self.errors, [])
+
+    def test_other_systems_use_the_shipped_one_even_with_its_source(self):
+        for host in [*OTHERS, 'x86_64-unknown-linux-musl']:
+            with self.subTest(host):
+                self.source(host)
+                self.runner().dist(2)
+                self.assertEqual(self.rebuilt(), [False, False])
+                self.assertEqual(self.manifest()['std'], 'as Rust ships it')
+
+    def test_one_that_does_not_compile_ships_a_plain_build_with_the_shipped_one(self):
+        self.source()
+        self.machine.fail = {'instrumented'}
+        self.runner().dist(2)
+        self.assertEqual(self.rebuilt(), [True, False])
+        self.assertEqual((self.shipped()['kind'], self.manifest()['std']), ('plain', 'as Rust ships it'))
+        self.assertIn('PGO failed', self.warned())
+
+
 class Dist(Runner):
     def test_linux_ships_the_bolted_pgo_build(self):
         self.runner().dist(3)
@@ -882,6 +953,22 @@ class BeforeInstalling(Runner):
         with self.assertRaisesRegex(BuildError, r'rustup component add llvm-tools.*scripts/install\.sh'):
             self.said()
 
+    def test_a_shipped_standard_library_is_said_where_releases_compile_it(self):
+        # What releases ship is what `make install` promises.
+        hint = 'the standard library as Rust ships it.*rustup component add rust-src'
+        for host in [LINUX, 'aarch64-unknown-linux-gnu']:
+            self.use(host)
+            self.assertRegex(self.said(), hint)
+        for host in ['x86_64-unknown-linux-musl', 'aarch64-apple-darwin', 'x86_64-unknown-freebsd']:
+            self.use(host)
+            self.assertNotIn('rust-src', self.said(), host)
+
+    def test_with_its_source_the_standard_library_needs_no_word(self):
+        rustlib = self.base / 'sysroot/lib/rustlib'
+        self.program(rustlib / 'src/rust/library/Cargo.lock')
+        self.program(rustlib / LINUX / 'lib/libprofiler_builtins-0a42.rlib')
+        self.assertNotIn('rust-src', self.said())
+
     def test_a_missing_part_of_bolt_counts_as_missing(self):
         # Debian's packages install llvm-bolt and merge-fdata with a version.
         said = self.said(MERGE_FDATA='merge-fdata-99')
@@ -1077,6 +1164,8 @@ pub fn main() {
         window.lacks = 'not in this test'
         env = {name: value for name, value in os.environ.items() if not name.startswith(('CARGO_', 'RUSTFLAGS'))}
         self.runner = pgo.Runner(self.root, env, llvm_tools.run, self.output.append, self.errors.append, window)
+        # Compiling the standard library takes a while; one test does it.
+        self.profiler, self.runner.std = self.runner.std, None
 
     def functions(self, *flags):
         profile = next(self.runner.pgo.glob('merged-*.profdata'))
@@ -1095,6 +1184,22 @@ pub fn main() {
         named = self.functions()
         self.assertRegex(named, r'arara7trained')
         self.assertNotRegex(named, r'arara9untrained')
+
+    def test_the_standard_library_is_in_the_profile_too(self):
+        if not self.profiler:
+            self.skipTest("needs rustup's rust-src, on 64-bit Linux")
+        # GNU ld takes from an archive only what is still missing when it
+        # comes to it, so the order counts; rustc's own lld, the default on
+        # x86-64 but not on arm64, does not mind.
+        if shutil.which('ld.bfd'):
+            self.runner.env['RUSTFLAGS'] = '-Clink-arg=-fuse-ld=bfd'
+        self.runner.std = self.profiler
+        self.runner.train(1)
+        self.runner.build()
+        # The one Rust ships has no counters: only what is inlined into our
+        # own functions would have a profile.
+        self.assertRegex(self.functions(), r'(?m)^  _R\w*3std2rt\w*:$')
+        self.assertEqual(self.runner.run([self.runner.optimized]).strip(), str(sum(x % 7 for x in range(1000))))
 
     @unittest.skipUnless(sys.platform == 'linux', 'only builds for BOLT keep the symbols this looks at')
     def test_another_cargo_setting_in_training_is_caught(self):
