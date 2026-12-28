@@ -457,8 +457,10 @@ the program in the terminal, as always.
 again if it is in front already. It has no chord until you record one on
 **Settings → Shortcuts → Summon Arara**: click it and press the chord, or
 **Backspace** to have none. In the file: `shortcut_summon = "alt+space"`.
-Arara has to be running. If another app has the chord, Settings says so. The
-chord needs no extra permission from macOS.
+Arara has to be running, so with a chord set, closing its window only puts it
+away: what runs in its tabs goes on, and closing the last tab leaves a new one
+to be summoned. **Cmd+Q** quits. If another app has the chord, Settings says
+so. The chord needs no extra permission from macOS.
 
 Pasting files copied in Finder, Dolphin or GNOME Files inserts their full
 paths, each quoted as a shell argument, just as dropping them does. In the

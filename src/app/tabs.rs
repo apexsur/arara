@@ -162,6 +162,10 @@ impl App {
 		if index >= self.sessions.len() {
 			return;
 		}
+		#[cfg(target_os = "macos")]
+		if self.sessions.len() == 1 {
+			self.replace_last_tab(event_loop);
+		}
 		let session = self.sessions.remove(index);
 		self.end_session(session);
 		for other in self.splits.remove(index).into_others() {
