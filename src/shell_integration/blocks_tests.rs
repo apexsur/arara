@@ -120,7 +120,9 @@ fn rows_below_the_cursor_hold_no_blocks() {
 	let shell = shell(&marks);
 	assert_eq!(shell.blocks(5).len(), 2);
 	assert_eq!(shell.blocks(4).len(), 1);
-	assert_eq!(shell.blocks(0).len(), 1);
+	assert_eq!(shell.blocks(1).len(), 1);
+	assert_eq!(shell.blocks(1)[0].end, Some(1), "written over from there");
+	assert_eq!(shell.blocks(0), [], "the prompt is where it was");
 }
 
 #[test]

@@ -396,3 +396,33 @@ fn a_stamp_changes_with_anything_drawn() {
 		assert_ne!(other.stamp(), base.stamp(), "{index}");
 	}
 }
+
+#[test]
+fn no_two_words_share_a_place_after_the_prompt_moved_up() {
+	use crate::shell_integration::ShellIntegration;
+	// `cd` at the top, another command below, Ctrl+L, then one more.
+	let mut shell = ShellIntegration::default();
+	for (letter, row) in [
+		("A", 100),
+		("C", 101),
+		("D", 101),
+		("A", 101),
+		("C", 102),
+		("D", 104),
+		("A", 104),
+		("C", 101),
+		("D", 106),
+		("A", 106),
+	] {
+		let params: [&[u8]; 3] = [b"133", letter.as_bytes(), b"cmdline_url=ls"];
+		shell.record(&params, row, 0, std::time::Instant::now());
+	}
+	let laid = lay(&shell.blocks(106), place());
+	assert_eq!(labels(&laid).len(), 3, "{:?}", labels(&laid));
+	for (at, word) in laid.words.iter().enumerate() {
+		for other in &laid.words[at + 1..] {
+			let apart = other.rect.0 + other.rect.2 <= word.rect.0;
+			assert!(word.row != other.row || apart, "{word:?} {other:?}");
+		}
+	}
+}
