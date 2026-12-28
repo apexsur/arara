@@ -35,7 +35,9 @@ ALLOWED = [
 
     ('ios/*', r'labs\.poopterm\.(?:ios|command)', BUNDLE),
     ('Formula/arara.rb', r'labs\.poopterm\.app', BUNDLE),
+    ('src/mac_install.rs', r'labs\.poopterm\.app', BUNDLE),
     ('tests/test_formula.py', r'labs\.poopterm\.app', TESTS),
+    ('tests/mac_app.rs', r'labs\.poopterm\.app', TESTS),
     ('src/jit/tests.rs', r'labs\.poopterm', TESTS),
 
     ('src/variables.rs', r'POOPTERM_', READ),
