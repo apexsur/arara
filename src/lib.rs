@@ -158,6 +158,9 @@ mod warnings_property_tests;
 #[cfg(test)]
 mod warnings_tests;
 mod width;
+#[cfg(test)]
+#[path = "../build/windows_resources.rs"]
+mod windows_resources;
 
 #[cfg(any(test, feature = "fuzzing"))]
 #[doc(hidden)]

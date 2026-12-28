@@ -258,6 +258,9 @@ pub(crate) struct App {
 	/// The registered chord that summons Arara, given back when dropped.
 	#[cfg(target_os = "macos")]
 	summon: Option<crate::mac_hotkey::HotKey>,
+	/// When the last tab closed and another took its place.
+	#[cfg(target_os = "macos")]
+	tab_replaced: Option<std::time::Instant>,
 	cursor_pos: (f64, f64),
 	/// The finger being followed, on touch screens.
 	touches: crate::input::touch::Touches,
@@ -283,6 +286,8 @@ pub(crate) struct App {
 	hovered_link: Option<String>,
 	/// The command blocks drawn over the grid.
 	blocks: crate::ui::blocks::Blocks,
+	/// The block, by its prompt's row, whose output was just copied.
+	copied_block: Option<usize>,
 	/// The pointer shape last set on the window.
 	pointer_icon: winit::window::CursorIcon,
 	/// Whether typing hid the pointer (XTSMPOINTER).
@@ -632,6 +637,8 @@ pub(crate) fn run() -> Result<(), Box<dyn Error>> {
 		settings_mods: Modifiers::default(),
 		#[cfg(target_os = "macos")]
 		summon: None,
+		#[cfg(target_os = "macos")]
+		tab_replaced: None,
 		shortcuts: Shortcuts::load(),
 		cursor_pos: (0.0, 0.0),
 		touches: Default::default(),
@@ -654,6 +661,7 @@ pub(crate) fn run() -> Result<(), Box<dyn Error>> {
 		notifications: notifications::Notifications::default(),
 		hovered_link: None,
 		blocks: Default::default(),
+		copied_block: None,
 		pointer_icon: winit::window::CursorIcon::Default,
 		pointer_hiding: Default::default(),
 		drawing: crate::ui::diagnostics::Drawing::Gpu,

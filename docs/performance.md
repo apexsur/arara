@@ -158,7 +158,7 @@ make pgo-use         # dogfood the instrumented terminal; closing it adds a prof
 make pgo-build       # rebuild from every profile collected so far
 make bolt            # Linux: profile the PGO build and lay it out with BOLT
 make pgo-compare     # release vs PGO vs BOLT, same benchmark
-make install         # build what releases ship and install it system-wide
+make install         # the same build as releases, for this CPU, installed system-wide
 make pgo-clean       # forget the profiles
 make pgo-clean-all   # forget the PGO and BOLT builds too
 make doctor          # the LLVM tools found and their versions; changes nothing
@@ -205,11 +205,13 @@ notes say so for the x86-64 packages. The armhf package is a plain,
 cross-compiled release build.
 
 `dist` trains from scratch each time; `SESSIONS=1` adds what `make pgo-use`
-saved. `make install` (once `make pgo-install`, which still works) builds and
-installs the same binary. It first says what this system gets, and stops if
-the tools or the destination are missing or if `sudo` would make root build
-in your checkout; afterwards it compares what it installed with what it built. `TUNE=native` tunes it for this CPU and `TUNE=portable`
-for any; the default is native on macOS and portable elsewhere.
+saved. `make install` (once `make pgo-install`, which still works) makes and
+installs that build for this CPU alone; `TUNE=portable` makes it for any, the
+default in CI and with `DESTDIR`, for packages. It first says what this system
+gets, and stops if the tools or the destination are missing or if `sudo` would
+make root build in your checkout; afterwards it compares what it installed
+with what it built. `dist` run by itself, as the releases run it, is portable
+unless `TUNE=native` is set.
 
 PGO needs rustup's `llvm-tools` component (`rustup component add
 llvm-tools`); nothing installs it for you. It works on Linux, macOS, FreeBSD
@@ -722,8 +724,8 @@ so try it with a static binary there.
 
 ## Local macOS CPU builds (26.10.132)
 
-`make`, `make install` and local PGO builds use `-Ctarget-cpu=native` on
-macOS. Rustc detects the processor and tunes dependencies as well as the
+`make` and local PGO builds use `-Ctarget-cpu=native` on macOS, and so does
+`make install` on every system. Rustc detects the processor and tunes dependencies as well as the
 terminal. CI, cross compilation, staged packages and `pgo.py dist` default
 to portable architecture builds; `ARARA_PORTABLE=1` opts out locally.
 Explicit `target-cpu` flags take precedence. This is a source-build policy,

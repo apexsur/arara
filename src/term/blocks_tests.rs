@@ -175,6 +175,63 @@ fn clearing_the_screen_leaves_only_what_is_run_after_it() {
 	assert!(!names.contains(&Some("one".to_owned())), "{names:?}");
 }
 
+/// Ctrl+L: the shell clears the screen and draws its prompt again at the top,
+/// without marking it.
+const CTRL_L: &str = "\x1b[H\x1b[2J$ ";
+
+#[test]
+fn ctrl_l_leaves_no_older_command_on_the_row_of_the_new_one() {
+	let mut session = Session::new(10);
+	session.prompt();
+	session.run("cd src", 0, 0);
+	session.run("one", 2, 0);
+	session.feed(CTRL_L);
+	assert_eq!(session.blocks(), [], "nothing of theirs shows any more");
+	session.run("three", 2, 0);
+	assert_eq!(session.commands(), named(&["three"]));
+	assert_eq!(session.output(&session.blocks()[0]), "three 1\nthree 2");
+}
+
+#[test]
+fn ctrl_l_twice_and_between_commands_keeps_blocks_apart() {
+	let mut session = Session::new(10);
+	session.prompt();
+	for line in ["one", "two", "three"] {
+		session.run(line, 1, 0);
+		session.feed(CTRL_L);
+		session.feed(CTRL_L);
+		session.run("next", 1, 0);
+		assert_eq!(session.commands(), named(&["next"]), "after {line}");
+	}
+}
+
+#[test]
+fn a_clear_cuts_off_the_output_that_was_on_the_screen() {
+	// Twelve lines on five rows: the first ones are in the history, and stay.
+	for by_key in [true, false] {
+		let mut session = Session::new(5);
+		session.prompt();
+		session.run("long", 12, 0);
+		if by_key {
+			session.feed(CTRL_L);
+		} else {
+			session.start("clear");
+			session.feed("\x1b[H\x1b[2J\x1b]133;D;0\x07");
+			session.prompt();
+		}
+		let kept = session.blocks()[0].clone();
+		assert_eq!(kept.command.as_deref(), Some("long"));
+		assert!(!session.output(&kept).contains('$'), "by key: {by_key}");
+		session.run("next", 1, 0);
+		let blocks = session.blocks();
+		assert_eq!(session.commands(), named(&["long", "next"]));
+		assert_eq!(blocks[0].end, Some(blocks[1].prompt), "by key: {by_key}");
+		let output = session.output(&blocks[0]);
+		assert!(output.starts_with("long 1\nlong 2"), "{output}");
+		assert!(!output.contains("next"), "{output}");
+	}
+}
+
 #[test]
 fn a_full_screen_program_hides_the_blocks_and_changes_none() {
 	let mut session = Session::new(8);

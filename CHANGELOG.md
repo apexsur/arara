@@ -1,5 +1,38 @@
 # Changelog
 
+## 26.12.10 "Frosty Firefly" — 2026-12-28
+
+### Fixed
+
+- Keep block labels apart after Ctrl+L (#541) (ui).
+- Keep Arara there to be summoned when closed (#542) (app).
+- Make Use again work in zsh, and show what was copied (#543) (shell).
+
+## 26.12.9 "Frosty Firefly" — 2026-12-28
+
+### Breaking changes
+
+- Open in Harpia, with a Theme page and a summoning shortcut (#528) (ui). the flat style and the theme name `poop` are gone, and both open in Harpia. On macOS the default shortcuts use Cmd instead of Ctrl.
+
+### Added
+
+- Keep the Mac app in the Dock across upgrades (#532) (install).
+
+### Fixed
+
+- Ask for a Mac again when main got none (#527) (ci).
+- Link the Vulkan feature structures where they are (#531) (gpu).
+
+### Performance
+
+- Compile the standard library with the profile (#530) (release).
+
+### Maintenance
+
+- Move to nightly-2026-12-27 (#529) (toolchain).
+- Check the tests for undefined behavior and races every week (#534).
+- Run rustc's front end on eight threads (#533) (dev).
+
 ## 26.12.8 "Frosty Firefly" — 2026-12-27
 
 ### Fixed

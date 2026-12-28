@@ -243,6 +243,8 @@ mod window_ops_tests;
 mod xterm_modes_tests;
 #[cfg(test)]
 mod xterm_reports_tests;
+#[cfg(all(test, unix))]
+mod zsh_prompt_tests;
 
 use crate::theme::Theme;
 pub(crate) use charset::{Charset, Charsets};

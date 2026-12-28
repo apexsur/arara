@@ -1,7 +1,7 @@
 # Maintainer: apexsur <apexsur@users.noreply.github.com>
 # Builds the tagged release from source; each release bumps pkgver.
 pkgname=arara
-pkgver=26.12.8
+pkgver=26.12.10
 pkgrel=1
 pkgdesc='Fast software-rendered terminal emulator'
 arch=('x86_64' 'aarch64')

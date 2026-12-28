@@ -67,6 +67,8 @@ pub(crate) struct Place {
 	pub scale: usize,
 }
 
+/// What the word that copies says once it did.
+const COPIED: &str = "Copied";
 /// Between two words, in points.
 const GAP: usize = 16;
 /// The narrowest margin, in points, a rail or a mark is drawn in.
@@ -207,6 +209,14 @@ impl Blocks {
 		let mut hasher = DefaultHasher::new();
 		self.hash(&mut hasher);
 		hasher.finish()
+	}
+
+	/// Has the word that copied the output of the block at `prompt` say so
+	/// for as long as the pointer stays on it; whether it is.
+	pub(crate) fn say_copied(&mut self, prompt: usize) -> bool {
+		let copy = Some((Action::Copy, prompt));
+		let word = (self.words.iter_mut()).find(|word| word.hovered && word.action == copy);
+		word.map(|word| word.text = COPIED.to_owned()).is_some()
 	}
 
 	/// What a press at `point` does, and on which block.

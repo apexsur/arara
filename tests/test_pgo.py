@@ -777,6 +777,16 @@ class Dist(Runner):
                     self.runner().dist(2)
                 self.assertFalse((self.root / 'target/pgo/manifest.json').exists())
 
+    def test_every_build_of_an_install_is_for_this_cpu_and_none_of_a_package(self):
+        for stage, tuning in [('', 'native'), ('/tmp/stage', 'portable')]:
+            with self.subTest(stage=stage):
+                self.machine.builds.clear()
+                self.runner(ARARA_PORTABLE='0', TUNE='', DESTDIR=stage).dist(2)
+                self.assertEqual(self.manifest()['tuning'], tuning)
+                self.assertEqual(len(self.machine.builds), 2)
+                for build in self.machine.builds:
+                    self.assertEqual('-Ctarget-cpu=native' in build['flags'], tuning == 'native')
+
     def test_the_manifest_says_what_was_built_with_what(self):
         self.runner(TUNE='native').dist(2)
         manifest = self.manifest()
@@ -940,6 +950,16 @@ class BeforeInstalling(Runner):
         # What the Makefile passes: a local build, tuned to the Mac it is on.
         self.assertIn('for this CPU only', self.said(ARARA_PORTABLE='0'))
         self.assertIn('for any aarch64 CPU', self.said(ARARA_PORTABLE='1'))
+
+    def test_an_install_is_for_this_cpu_and_a_package_for_any(self):
+        install = {'ARARA_PORTABLE': '0', 'TUNE': '', 'DESTDIR': ''}
+        for host, arch in [(LINUX, 'x86_64'), ('aarch64-unknown-linux-gnu', 'aarch64'),
+                           ('x86_64-unknown-freebsd', 'x86_64')]:
+            with self.subTest(host=host):
+                self.use(host)
+                self.assertIn('for this CPU only', self.said(**install))
+                stage = {**install, 'DESTDIR': str(self.base / 'stage')}
+                self.assertIn(f'for any {arch} CPU', self.said(**stage))
 
     def test_a_missing_or_old_bolt_is_said_before_the_build_not_after(self):
         said = self.said(LLVM_BOLT='llvm-bolt-99')
