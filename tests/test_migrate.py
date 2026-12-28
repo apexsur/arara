@@ -12,6 +12,10 @@ SCRIPT = ROOT / 'scripts/install.sh'
 SIZES = ['16x16', '32x32', '48x48', '64x64', '128x128', '256x256', '512x512']
 DATA = ['applications/poopterm.desktop', 'icons/hicolor/scalable/apps/poopterm.svg',
         *[f'icons/hicolor/{size}/apps/poopterm.png' for size in SIZES]]
+# Everything the script and make call: the host's other programs, an `ara` or
+# `poopterm` of its own above all, must not be found.
+TOOLS = ['sh', 'make', 'cat', 'chmod', 'cp', 'dirname', 'find', 'grep', 'head', 'install', 'mkdir', 'mktemp', 'rm',
+         'sed', 'sort', 'tr']
 ENTRIES = ['x/xterm-poopterm', 'p/poopterm', '78/xterm-poopterm', '70/poopterm']
 
 
@@ -29,6 +33,9 @@ class Host(unittest.TestCase):
         for directory in [self.home, self.prefix / 'bin', self.tools]:
             directory.mkdir(parents=True)
         self.write(self.prefix / 'bin/ara')
+        (self.prefix / 'bin/ara').chmod(0o755)
+        for name in TOOLS:
+            (self.tools / name).symlink_to(shutil.which(name))
         for name in ['pgrep', 'pacman', 'dpkg', 'rpm', 'infocmp']:
             self.tool(name, 'exit 1')
         for name in ['update-desktop-database', 'gtk-update-icon-cache']:
@@ -36,6 +43,8 @@ class Host(unittest.TestCase):
         self.tool('uname', 'echo Linux')
 
     def tool(self, name, script):
+        # Not through a link, into the host's.
+        (self.tools / name).unlink(missing_ok=True)
         (self.tools / name).write_text(f'#!/bin/sh\n{script}\n')
         (self.tools / name).chmod(0o755)
 
@@ -50,7 +59,7 @@ class Host(unittest.TestCase):
                       if (path.is_symlink() or not path.is_dir()) and self.tools not in path.parents)
 
     def script(self, *args, status=0, **env):
-        environment = {'PATH': f"{self.tools}:{os.environ['PATH']}", 'HOME': str(self.home), 'TERM': 'xterm-arara',
+        environment = {'PATH': str(self.tools), 'HOME': str(self.home), 'TERM': 'xterm-arara',
                        'PREFIX': str(self.prefix), 'ARARA_BIN': str(self.prefix / 'bin/ara'), **env}
         result = subprocess.run(['sh', str(SCRIPT), *args], env=environment, capture_output=True, text=True,
                                 check=False, stdin=subprocess.DEVNULL)
@@ -142,19 +151,18 @@ class Migrate(Host):
     def test_the_old_one_stays_until_the_new_one_is_installed(self):
         (self.prefix / 'bin/ara').unlink()
         self.write(self.prefix / 'bin/poopterm')
-        # The host may have an `ara`: only what the script calls is found.
-        for name in ['sh', 'sed', 'grep', 'sort', 'head', 'find', 'dirname', 'rm']:
-            (self.tools / name).symlink_to(shutil.which(name))
-        self.assertIn('make install', self.migrate(status=1, PATH=str(self.tools)))
+        self.assertIn('make install', self.migrate(status=1))
+        # Nor is a file by that name enough, if it does not run.
+        self.write(self.prefix / 'bin/ara')
+        self.assertIn('make install', self.migrate(status=1))
         self.assertTrue((self.prefix / 'bin/poopterm').exists())
         # A package's, in /usr/bin, is as good; so is one not on the path.
         self.tool('ara', 'exit 1')
-        self.migrate(PATH=str(self.tools))
+        self.migrate()
         self.assertFalse((self.prefix / 'bin/poopterm').exists())
         (self.tools / 'ara').unlink()
-        self.write(self.prefix / 'bin/ara')
         (self.prefix / 'bin/ara').chmod(0o755)
-        self.migrate(PATH=str(self.tools))
+        self.migrate()
 
     def test_a_desktop_that_cannot_be_told_stops_nothing(self):
         for name in ['update-desktop-database', 'gtk-update-icon-cache']:
@@ -269,13 +277,14 @@ class Migrate(Host):
         self.write(stage / 'usr/share/terminfo/p/poopterm', stage / 'usr/local/share/terminfo/p/poopterm',
                    stage / 'usr/local/bin/ara', stage / 'usr/local/bin/poopterm', self.home / '.local/bin/poopterm',
                    self.home / '.cache/poopterm/db', self.home / '.cache/arara/db')
+        (stage / 'usr/local/bin/ara').chmod(0o755)
         self.migrate(DESTDIR=str(stage), PREFIX='/usr/local')
         self.assertEqual(self.files(stage), ['usr/local/bin/ara'])
         self.assertEqual(len(self.files(self.home)), 3)
 
     def test_make_runs_it(self):
         self.write(self.prefix / 'bin/poopterm')
-        environment = {'PATH': f"{self.tools}:{os.environ['PATH']}", 'HOME': str(self.home), 'TERM': 'xterm-arara'}
+        environment = {'PATH': str(self.tools), 'HOME': str(self.home), 'TERM': 'xterm-arara'}
         subprocess.run(['make', '-C', str(ROOT), 'migrate', f'PREFIX={self.prefix}'], env=environment,
                        capture_output=True, check=True)
         self.assertEqual(self.files(self.prefix), ['bin/ara'])
@@ -349,13 +358,15 @@ class Install(Host):
     @unittest.skipUnless(shutil.which('tic') and shutil.which('infocmp'), 'needs ncurses')
     def test_the_real_tic_takes_the_entry_without_the_old_names(self):
         (self.tools / 'tic').unlink()
-        self.install()
+        (self.tools / 'tic').symlink_to(shutil.which('tic'))
+        output = self.install()
         self.assertEqual(self.names(), ['arara', 'xterm-arara'])
         real = shutil.which('infocmp')
         entry = subprocess.run([real, '-x', '-1', '-A', str(self.prefix / 'share/terminfo'), 'xterm-arara'],
                                capture_output=True, text=True, check=True).stdout
         self.assertIn('xterm-arara|arara|Arara terminal emulator,', entry)
-        self.assertIn('smglr=', entry)
+        # macOS's refuses the full entry.
+        self.assertEqual('smglr=' in entry, 'small terminfo entry' not in output)
 
 
 if __name__ == '__main__':
