@@ -55,6 +55,15 @@ impl Block {
 	}
 }
 
+/// Leaves of `blocks` what is above absolute `row`: from there on, something
+/// else was written over them.
+fn cut(blocks: &mut Vec<Block>, row: usize) {
+	blocks.retain(|block| block.prompt < row);
+	for block in blocks {
+		block.end = block.end.map(|end| end.min(row));
+	}
+}
+
 impl ShellIntegration {
 	/// The commands on or above absolute row `cursor`, oldest first. A
 	/// screen cleared under older ones leaves out those it wrote over.
@@ -65,7 +74,7 @@ impl ShellIntegration {
 			if marker.phase == Phase::Prompt {
 				let waits = |block: &Block| block.output.is_none();
 				blocks.pop_if(|last| waits(last));
-				blocks.retain(|block| block.prompt < row);
+				cut(&mut blocks, row);
 				blocks.push(Block::at(row));
 				continue;
 			}
@@ -75,13 +84,17 @@ impl ShellIntegration {
 			match marker.phase {
 				Phase::Command if block.output.is_none() => block.input = row.max(block.prompt),
 				Phase::Output if block.output.is_none() => {
+					block.output = Some((row, marker.col));
+					block.command.clone_from(&marker.command);
 					// The prompt was drawn again higher up (Ctrl+L).
 					if row <= block.prompt {
 						block.prompt = row.saturating_sub(1);
 						block.input = block.prompt;
+						let top = block.prompt;
+						let moved = blocks.pop();
+						cut(&mut blocks, top);
+						blocks.extend(moved);
 					}
-					block.output = Some((row, marker.col));
-					block.command.clone_from(&marker.command);
 				}
 				Phase::Finished if block.output.is_some() && block.end.is_none() => {
 					block.end = Some(row);
@@ -89,6 +102,11 @@ impl ShellIntegration {
 				}
 				_ => {}
 			}
+		}
+		// A prompt that waits below the cursor was drawn again at the cursor.
+		let moved = |block: &mut Block| block.output.is_none() && block.prompt > cursor;
+		if blocks.pop_if(moved).is_some() {
+			cut(&mut blocks, cursor);
 		}
 		blocks.retain(|block| block.prompt <= cursor);
 		blocks
