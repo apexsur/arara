@@ -71,3 +71,26 @@ fn a_run_of_failing_shells_ends_after_one_replacement() {
 	}
 	assert_eq!(shells, 2);
 }
+
+/// How many of the last tabs closed at `moments`, in seconds from the
+/// start, Arara outlives before it quits.
+fn outlived(moments: &[u64]) -> usize {
+	let mut replaced: Option<u64> = None;
+	for (count, &now) in moments.iter().enumerate() {
+		let ago = replaced.map(|then| Duration::from_secs(now - then));
+		if !outlives_its_tabs(true, ago) {
+			return count;
+		}
+		replaced = Some(now);
+	}
+	moments.len()
+}
+
+#[test]
+fn a_day_of_closing_tabs_never_quits_but_a_shell_that_breaks_does() {
+	assert_eq!(outlived(&[0]), 1, "right after the start");
+	assert_eq!(outlived(&[5, 7, 60, 3600, 86_400]), 5);
+	// Time counts from the last replacement, not from the first.
+	assert_eq!(outlived(&[100, 200, 201]), 2);
+	assert_eq!(outlived(&[100, 101, 200]), 1, "it has quit by then");
+}

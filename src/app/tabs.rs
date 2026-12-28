@@ -162,10 +162,12 @@ impl App {
 		if index >= self.sessions.len() {
 			return;
 		}
+		// pr-check: window glue: hands the last tab to the tested decision
 		#[cfg(target_os = "macos")]
 		if self.sessions.len() == 1 {
 			self.replace_last_tab(event_loop);
 		}
+		// pr-check: end window glue
 		let session = self.sessions.remove(index);
 		self.end_session(session);
 		for other in self.splits.remove(index).into_others() {

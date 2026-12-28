@@ -49,11 +49,13 @@ impl App {
 	/// place and puts Arara away, unless closing it should quit.
 	pub(super) fn replace_last_tab(&mut self, event_loop: &ActiveEventLoop) {
 		let replaced = self.tab_replaced.map(|then| then.elapsed());
+		// pr-check: window glue: does what the tested outlives_its_tabs decided
 		if outlives_its_tabs(self.summon.is_some(), replaced) {
 			self.tab_replaced = Some(Instant::now());
 			self.add_tab();
 			self.close_to_summon(event_loop);
 		}
+		// pr-check: end window glue
 	}
 
 	/// A press of the chord: recorded while Settings waits for one, since

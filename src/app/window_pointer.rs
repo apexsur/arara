@@ -96,10 +96,12 @@ impl App {
 	pub(super) fn close_window(&mut self, event_loop: &ActiveEventLoop) {
 		self.refresh_directories(false);
 		self.persist_sessions();
+		// pr-check: window glue: a real app hides instead of quitting
 		#[cfg(target_os = "macos")]
 		if self.close_to_summon(event_loop) {
 			return;
 		}
+		// pr-check: end window glue
 		event_loop.exit();
 	}
 }
