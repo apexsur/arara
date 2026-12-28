@@ -176,7 +176,7 @@ impl Tree {
 
 /// The name of tab `tab`'s leaf: the tab, not the shell it runs, so the
 /// leaf exists before the shell does.
-fn leaf_name(tab: u64) -> String {
+pub(crate) fn leaf_name(tab: u64) -> String {
 	format!("tab-{tab}")
 }
 

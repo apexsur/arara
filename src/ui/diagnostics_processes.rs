@@ -1,9 +1,13 @@
-//! The Diagnostics page's Processes section: each shell's tab, program,
-//! PID and PTY backend, and on Linux its cgroup and use. Built from plain
-//! facts, so the page and the report only format what they are given.
+//! The Diagnostics page's Processes section: each tab's shell with its PID
+//! and PTY backend, on Linux its cgroup and use, and below it the tree of
+//! programs running in it. Built from plain facts, so the page and the
+//! report only format what they are given.
+use super::process_tree::guides;
+use crate::{
+	sys::process_tree::{MOST, Process},
+	warnings::clean,
+};
 use std::time::Duration;
-
-use crate::warnings::clean;
 
 /// How a shell's terminal is provided.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -71,6 +75,34 @@ impl Cgroup {
 	}
 }
 
+/// How a program stands to its tab's terminal.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum State {
+	/// It has the terminal: what is typed goes to it.
+	Foreground,
+	/// It left the shell that started it and runs on, as a server does.
+	Detached,
+}
+
+impl State {
+	pub(crate) fn name(self) -> &'static str {
+		match self {
+			Self::Foreground => "Foreground",
+			Self::Detached => "Detached",
+		}
+	}
+}
+
+/// A program running below a shell.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Program {
+	pub name: String,
+	pub pid: i32,
+	/// How far below the shell: 1 for a program it started itself.
+	pub depth: usize,
+	pub state: Option<State>,
+}
+
 /// One shell, as the page lists it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Shell {
@@ -79,8 +111,11 @@ pub(crate) struct Shell {
 	/// The program alone, without its path or arguments.
 	pub program: String,
 	pub pid: Option<u32>,
+	pub state: Option<State>,
 	pub backend: Backend,
 	pub cgroup: Option<Cgroup>,
+	/// What runs in it, each program before those it started.
+	pub programs: Vec<Program>,
 }
 
 impl Shell {
@@ -92,15 +127,27 @@ impl Shell {
 		}
 	}
 
-	/// The first line: program, PID and backend, as the report lists them.
-	pub(crate) fn line(&self) -> String {
-		format!(
-			"{} \u{b7} PID {} \u{b7} {}",
-			self.program,
-			self.pid_text(),
-			self.backend.name()
-		)
+	/// The line under the shell: its backend, and its cgroup's use before
+	/// the path, which is long and may be cut.
+	pub(crate) fn detail(&self) -> String {
+		let used = self.cgroup.as_ref().and_then(Cgroup::use_text);
+		let path = self.cgroup.as_ref().map(|cgroup| cgroup.path.clone());
+		let parts = [Some(self.backend.name().to_owned()), used, path];
+		let parts: Vec<String> = parts.into_iter().flatten().collect();
+		parts.join(" \u{b7} ")
 	}
+
+	/// The report's line for the shell itself.
+	pub(crate) fn line(&self) -> String {
+		let line = line(&self.program, &self.pid_text(), self.state);
+		format!("{line} \u{b7} {}", self.backend.name())
+	}
+}
+
+/// A program's line in the report.
+fn line(name: &str, pid: &str, state: Option<State>) -> String {
+	let state = state.map_or(String::new(), |state| format!(" \u{b7} {}", state.name()));
+	format!("{name} \u{b7} PID {pid}{state}")
 }
 
 /// What the app knows about a shell, before the page formats it.
@@ -112,6 +159,10 @@ pub(crate) struct Facts {
 	pub pid: Option<u32>,
 	pub backend: Backend,
 	pub cgroup: Option<Cgroup>,
+	/// The program that has the terminal in the shell's place, and its name.
+	pub job: Option<(i32, String)>,
+	/// What runs below the shell, with what each is called.
+	pub below: Vec<(Process, Option<String>)>,
 }
 
 /// Every shell, in tab order, with the program alone.
@@ -131,6 +182,8 @@ pub(crate) fn processes(mut facts: Vec<Facts>, delegation: Delegation) -> Proces
 			tab: fact.tab,
 			program: clean(&program(&fact.command)),
 			pid: fact.pid,
+			state: (fact.pid.is_some() && fact.job.is_none()).then_some(State::Foreground),
+			programs: programs(fact.below, fact.job),
 			backend: fact.backend,
 			cgroup: fact.cgroup.map(|cgroup| Cgroup {
 				path: clean(&cgroup.path),
@@ -139,6 +192,30 @@ pub(crate) fn processes(mut facts: Vec<Facts>, delegation: Delegation) -> Proces
 		})
 		.collect();
 	Processes { delegation, shells }
+}
+
+/// The programs `below` a shell, and the `job` that has its terminal, which
+/// is one of them unless the system does not list them.
+fn programs(below: Vec<(Process, Option<String>)>, job: Option<(i32, String)>) -> Vec<Program> {
+	let front = job.as_ref().map(|(pid, _)| *pid);
+	let listed = below.iter().any(|(process, _)| Some(process.pid) == front);
+	let missing = job.filter(|_| !listed).map(|(pid, name)| Program {
+		name: clean(&name),
+		pid,
+		depth: 1,
+		state: Some(State::Foreground),
+	});
+	let below = below.into_iter().map(|(process, name)| Program {
+		name: name.map_or_else(|| "A program".into(), |name| clean(&name)),
+		pid: process.pid,
+		depth: process.depth,
+		state: if Some(process.pid) == front {
+			Some(State::Foreground)
+		} else {
+			process.detached.then_some(State::Detached)
+		},
+	});
+	missing.into_iter().chain(below).collect()
 }
 
 /// The program a command names, without its directory or arguments.
@@ -211,6 +288,14 @@ pub(crate) fn rows(processes: &Processes) -> Vec<(String, String)> {
 				None => cgroup.path.clone(),
 			};
 			rows.push(("cgroup".into(), value));
+		}
+		let depths: Vec<usize> = shell.programs.iter().map(|program| program.depth).collect();
+		for (program, guide) in shell.programs.iter().zip(guides(&depths)) {
+			let line = line(&program.name, &program.pid.to_string(), program.state);
+			rows.push((String::new(), format!("{}{line}", guide.text())));
+		}
+		if shell.programs.len() >= MOST {
+			rows.push((String::new(), format!("at most {MOST} are listed")));
 		}
 	}
 	rows

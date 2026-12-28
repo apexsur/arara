@@ -43,23 +43,38 @@ pub(crate) fn standing(_shell: i32, group: i32) -> Option<i32> {
 /// The group process `pid` is in, unless it has ended.
 #[cfg(target_os = "linux")]
 fn group_of(pid: i32) -> Option<i32> {
-	living_group(&std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?)
+	stat(pid).map(|stat| stat.group)
 }
 
-/// The group in a `/proc/<pid>/stat` line, `pid (name) state parent group …`,
-/// unless the process is a zombie or gone. The name may hold anything,
-/// parentheses and spaces included.
+/// What `/proc/<pid>/stat` says of a running process.
 #[cfg(target_os = "linux")]
-fn living_group(stat: &str) -> Option<i32> {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Stat {
+	pub parent: i32,
+	pub group: i32,
+}
+
+/// Process `pid`'s parent and group, unless it has ended.
+#[cfg(target_os = "linux")]
+pub(super) fn stat(pid: i32) -> Option<Stat> {
+	living(&std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?)
+}
+
+/// The parent and group in a `/proc/<pid>/stat` line, `pid (name) state
+/// parent group …`, unless the process is a zombie or gone. The name may
+/// hold anything, parentheses and spaces included.
+#[cfg(target_os = "linux")]
+fn living(stat: &str) -> Option<Stat> {
 	let mut fields = stat.rsplit_once(')')?.1.split_ascii_whitespace();
 	let state = fields.next()?;
-	let group = fields.nth(1)?.parse().ok()?;
-	(!matches!(state, "Z" | "X" | "x")).then_some(group)
+	let mut number = || fields.next()?.parse().ok();
+	let (parent, group) = (number()?, number()?);
+	(!matches!(state, "Z" | "X" | "x")).then_some(Stat { parent, group })
 }
 
 /// Every process that `parent` started, from any of its threads.
 #[cfg(target_os = "linux")]
-fn children(parent: i32) -> impl Iterator<Item = i32> {
+pub(super) fn children(parent: i32) -> impl Iterator<Item = i32> {
 	let threads = std::fs::read_dir(format!("/proc/{parent}/task"))
 		.into_iter()
 		.flatten();
@@ -74,14 +89,22 @@ fn children(parent: i32) -> impl Iterator<Item = i32> {
 	})
 }
 
-/// The processes in `group`, at most 64 of them.
+/// The processes in `group`.
 #[cfg(target_os = "macos")]
 fn members(group: i32) -> Vec<i32> {
-	let mut pids = [0i32; 64];
-	let size = size_of_val(&pids) as i32;
-	// SAFETY: writes at most `size` bytes of process IDs into `pids`, and
-	// returns how many it wrote; 0 or less is an error.
-	let count = unsafe { libc::proc_listpgrppids(group, pids.as_mut_ptr().cast(), size) };
+	listed(|buffer, size| {
+		// SAFETY: `listed` gives a buffer of `size` bytes to write process
+		// IDs into; returns how many it wrote.
+		unsafe { libc::proc_listpgrppids(group, buffer, size) }
+	})
+}
+
+/// The process IDs `list` writes into the buffer it is given with its size
+/// in bytes, at most 256; it returns how many, or 0 or less for an error.
+#[cfg(target_os = "macos")]
+pub(super) fn listed(list: impl FnOnce(*mut libc::c_void, i32) -> i32) -> Vec<i32> {
+	let mut pids = [0i32; 256];
+	let count = list(pids.as_mut_ptr().cast(), size_of_val(&pids) as i32);
 	let count = usize::try_from(count).unwrap_or(0).min(pids.len());
 	pids[..count].to_vec()
 }

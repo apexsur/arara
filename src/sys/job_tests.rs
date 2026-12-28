@@ -186,22 +186,46 @@ fn programs_started_by_any_thread_are_children() {
 
 #[cfg(target_os = "linux")]
 #[test]
-fn a_stat_line_gives_the_group_whatever_the_program_is_called() {
-	use super::living_group;
-	for (line, group) in [
-		("77 (less) S 42 70 42 34816 70 4194304", Some(70)),
-		("77 (a b) S 42 70 42", Some(70)),
-		("77 (evil) S 1 2) R 42 70 42", Some(70)),
-		("77 (()) T 42 70 42", Some(70)),
+fn a_stat_line_gives_parent_and_group_whatever_the_program_is_called() {
+	use super::{Stat, living};
+	let less = Some(Stat {
+		parent: 42,
+		group: 70,
+	});
+	for (line, stat) in [
+		("77 (less) S 42 70 42 34816 70 4194304", less),
+		("77 (a b) S 42 70 42", less),
+		("77 (evil) S 1 2) R 42 70 42", less),
+		("77 (()) T 42 70 42", less),
 		// Ended, and not yet waited for.
 		("77 (seq) Z 42 70 42", None),
 		("77 (seq) X 42 70 42", None),
 		// Cut short, or not a line of the kind.
 		("77 (less) S 42", None),
 		("77 (less) S 42 group", None),
+		("77 (less) S parent 70", None),
 		("77 (less", None),
 		("", None),
 	] {
-		assert_eq!(living_group(line), group, "{line:?}");
+		assert_eq!(living(line), stat, "{line:?}");
 	}
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn our_own_stat_agrees_with_the_system() {
+	use super::stat;
+	let ours = std::process::id() as i32;
+	let found = stat(ours).unwrap();
+	assert_eq!(found.parent, std::os::unix::process::parent_id() as i32);
+	let mut child = std::process::Command::new("sleep")
+		.arg("30")
+		.spawn()
+		.unwrap();
+	let started = stat(child.id() as i32).unwrap();
+	assert_eq!(started.parent, ours);
+	assert_eq!(started.group, found.group, "it was given no other group");
+	child.kill().unwrap();
+	child.wait().unwrap();
+	assert_eq!(stat(child.id() as i32), None);
 }

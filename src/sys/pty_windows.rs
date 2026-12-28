@@ -487,6 +487,19 @@ fn descendants(
 	found
 }
 
+/// Every process below `shell` with the one that started it.
+pub(super) fn started_below(shell: i32) -> Vec<(i32, i32)> {
+	let Ok(root) = u32::try_from(shell) else {
+		return Vec::new();
+	};
+	let table = process_table().unwrap_or_default();
+	let below = descendants(&table, root, creation_time);
+	let ours = table.into_iter().filter(|(pid, _)| below.contains(pid));
+	ours
+		.map(|(pid, parent)| (pid as i32, parent as i32))
+		.collect()
+}
+
 /// The first of `pids` with the newest creation time; a process whose time
 /// is unknown is skipped.
 fn newest(pids: &[u32], creation: impl Fn(u32) -> Option<u64>) -> Option<u32> {

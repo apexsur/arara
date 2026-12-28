@@ -6,6 +6,7 @@ use super::{
 	settings_harpia,
 	settings_hit::SettingsTarget,
 	settings_pen::{Pen, footer_rect},
+	settings_processes::{INDENT, branch, table, table_end},
 };
 use crate::{
 	render::{
@@ -50,7 +51,7 @@ pub(super) const DEVICE_TOP: usize = FEATURES_TOP + 5 * ROW + 48;
 pub(super) const FACT_STRIDE: usize = 25;
 /// The Fonts rows: the distance between them.
 pub(super) const FONT_STRIDE: usize = 34;
-/// The Processes table's columns (tab, program, PID, backend), its header
+/// The Processes table's columns (tab, program, PID, state), its header
 /// under the delegation line, and the distance between its rows.
 pub(super) const PROCESS_COLUMNS: [usize; 4] = [24, 92, 330, 470];
 pub(super) const PROCESS_HEAD: usize = CONTENT_TOP + 30;
@@ -177,8 +178,8 @@ fn cards(diagnostics: &Diagnostics, section: Section, style: ButtonStyle, p: &mu
 			(device, device + diagnostics.facts.len() * FACT_STRIDE + 10),
 		],
 		Section::Processes => {
-			let (shells, top) = (diagnostics.processes.shells.len(), PROCESS_TOP);
-			Vec::from_iter((shells > 0).then_some((top - 5, top + shells * PROCESS_ROW)))
+			let end = table_end(&diagnostics.processes, p.height / style.scale);
+			Vec::from_iter(end.map(|end| (PROCESS_TOP - 5, end)))
 		}
 		Section::Fonts => {
 			let fonts = crate::ui::diagnostics_fonts::rows(&diagnostics.fonts).len();
@@ -329,8 +330,9 @@ fn log(diagnostics: &Diagnostics, colors: &DiagnosticsColors, p: &mut Scene, pen
 	}
 }
 
-/// The Processes table: the delegation over a table of each shell's tab,
-/// program, PID and backend, with its cgroup and use underneath.
+/// The Processes table: the delegation over a table of each tab's shell,
+/// with its backend, cgroup and use underneath, then the tree of programs
+/// running in it.
 fn processes(diagnostics: &Diagnostics, colors: &DiagnosticsColors, p: &mut Scene, pen: &mut Pen) {
 	let s = pen.scale;
 	let right = p.width.saturating_sub(24 * s);
@@ -340,7 +342,7 @@ fn processes(diagnostics: &Diagnostics, colors: &DiagnosticsColors, p: &mut Scen
 	);
 	let delegation = pen.fit(&delegation, right.saturating_sub(24 * s), SMALL);
 	pen.tinted(p, 24 * s, CONTENT_TOP, &delegation, SMALL, colors.muted);
-	for (label, x) in ["Tab", "Program", "PID", "Backend"]
+	for (label, x) in ["Tab", "Program", "PID", "State"]
 		.into_iter()
 		.zip(PROCESS_COLUMNS)
 	{
@@ -350,31 +352,46 @@ fn processes(diagnostics: &Diagnostics, colors: &DiagnosticsColors, p: &mut Scen
 		pen.tinted(p, 24 * s, PROCESS_TOP, "No shells.", BODY, colors.muted);
 		return;
 	}
-	for (i, shell) in diagnostics.processes.shells.iter().enumerate() {
-		let top = PROCESS_TOP + i * PROCESS_ROW;
-		let [tab_x, program_x, pid_x, backend_x] = PROCESS_COLUMNS.map(|x| x * s);
-		pen.text(p, tab_x, top, &shell.tab.to_string(), BODY);
-		let program = pen.fit(&shell.program, pid_x.saturating_sub(program_x), BODY);
-		pen.text(p, program_x, top, &program, BODY);
-		let pid = pen.fit(&shell.pid_text(), backend_x.saturating_sub(pid_x), BODY);
-		pen.text(p, pid_x, top, &pid, BODY);
-		let backend = pen.fit(shell.backend.name(), right.saturating_sub(backend_x), BODY);
-		pen.text(p, backend_x, top, &backend, BODY);
-		if let Some(cgroup) = &shell.cgroup {
-			let line = match cgroup.use_text() {
-				Some(used) => format!("{} \u{b7} {used}", cgroup.path),
-				None => cgroup.path.clone(),
-			};
-			let line = pen.fit(&line, right.saturating_sub(program_x), SMALL);
+	let [tab_x, program_x, pid_x, state_x] = PROCESS_COLUMNS.map(|x| x * s);
+	let mut top = PROCESS_TOP;
+	let mut rows = table(&diagnostics.processes, p.height / s)
+		.into_iter()
+		.peekable();
+	while let Some(row) = rows.next() {
+		let mut name_x = program_x;
+		if let Some(guide) = &row.guide {
+			branch(p, guide, (program_x, top), s, colors.muted);
+			name_x += (guide.passing.len() + 1) * INDENT * s;
+		}
+		if let Some(detail) = &row.detail {
+			let line = pen.fit(detail, right.saturating_sub(program_x), SMALL);
 			pen.tinted(p, program_x, top + 22, &line, SMALL, colors.muted);
 		}
-		p.rect(
-			tab_x,
-			(top + PROCESS_ROW - 1) * s,
-			right.saturating_sub(tab_x),
-			s,
-			colors.rule,
-		);
+		let (end, color) = match row.pid {
+			Some(_) => (pid_x - 8 * s, pen.color),
+			None => (right, colors.muted),
+		};
+		let height = row.height();
+		for (text, x, end) in [
+			(row.tab.map(|tab| tab.to_string()), tab_x, program_x),
+			(Some(row.name), name_x, end),
+			(row.pid, pid_x, state_x),
+			(
+				row.state.map(|state| state.name().to_owned()),
+				state_x,
+				right,
+			),
+		] {
+			if let Some(text) = text {
+				let text = pen.fit(&text, end.saturating_sub(x), BODY);
+				pen.tinted(p, x, top, &text, BODY, color);
+			}
+		}
+		top += height;
+		if rows.peek().is_none_or(|next| next.guide.is_none()) {
+			let width = right.saturating_sub(tab_x);
+			p.rect(tab_x, (top - 1) * s, width, s, colors.rule);
+		}
 	}
 }
 

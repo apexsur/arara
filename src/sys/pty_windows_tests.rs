@@ -1118,3 +1118,36 @@ fn closing_one_console_leaves_the_other_readable() {
 	child.wait().unwrap();
 	assert!(output.contains("still-here"), "{output:?}");
 }
+
+#[test]
+fn every_program_below_one_is_listed_with_who_started_it() {
+	use crate::sys::process_tree::{Process, below};
+	// The inner one waits for input that never comes, and both end with it.
+	let mut outer = std::process::Command::new("cmd.exe")
+		.args(["/C", "cmd.exe"])
+		.stdin(std::process::Stdio::piped())
+		.stdout(std::process::Stdio::null())
+		.spawn()
+		.unwrap();
+	let (ours, pid) = (std::process::id() as i32, outer.id() as i32);
+	let inner = (0..250).find_map(|_| {
+		std::thread::sleep(std::time::Duration::from_millis(20));
+		let below = started_below(ours);
+		let inner = below.iter().find(|(_, parent)| *parent == pid)?.0;
+		below.contains(&(pid, ours)).then_some(inner)
+	});
+	let tree = below(ours, &[]);
+	drop(outer.stdin.take());
+	outer.wait().unwrap();
+	let inner = inner.expect("the inner cmd.exe");
+	let at = tree.iter().position(|process| process.pid == pid).unwrap();
+	let process = |pid, depth| Process {
+		pid,
+		depth,
+		detached: false,
+	};
+	assert_eq!(tree[at], process(pid, 1));
+	assert_eq!(tree[at + 1], process(inner, 2), "right below it");
+	assert!(started_below(ours).iter().all(|(listed, _)| *listed != pid));
+	assert_eq!(started_below(-1), [], "no process has such an id");
+}

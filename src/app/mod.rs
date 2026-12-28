@@ -107,6 +107,7 @@ mod settings_pen_tests;
 mod settings_phone_tests;
 #[cfg(test)]
 mod settings_places_tests;
+mod settings_processes;
 #[cfg(test)]
 mod settings_record_tests;
 #[cfg(test)]

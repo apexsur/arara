@@ -37,7 +37,7 @@ impl Section {
 	pub(crate) fn footnote(self) -> &'static str {
 		match self {
 			Self::Graphics => "Updated each time the page opens.",
-			Self::Processes => "Commands show the program only.",
+			Self::Processes => "Programs without their arguments.",
 			Self::Fonts => "System fallbacks load as characters need them.",
 			Self::Log => "Environment variables appear by name only.",
 		}

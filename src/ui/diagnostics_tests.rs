@@ -7,7 +7,7 @@ use crate::ui::recent_frames::{FrameCounts, GpuTime};
 use crate::{
 	ui::{
 		diagnostics_fonts::fonts,
-		diagnostics_processes::{Backend, Cgroup, Delegation, Processes, Shell},
+		diagnostics_processes::{Backend, Cgroup, Delegation, Processes, Program, Shell, State},
 	},
 	warnings::{LONGEST, Warning},
 };
@@ -266,19 +266,36 @@ fn with_processes() -> Processes {
 				tab: 1,
 				program: "bash".into(),
 				pid: Some(10),
+				state: None,
 				backend: Backend::Pty,
 				cgroup: Some(Cgroup {
 					path: "/user.slice/tab-1".into(),
 					memory: Some(1536),
 					cpu: Some(Duration::from_secs(2)),
 				}),
+				programs: vec![
+					Program {
+						name: "make".into(),
+						pid: 11,
+						depth: 1,
+						state: Some(State::Foreground),
+					},
+					Program {
+						name: "cc".into(),
+						pid: 12,
+						depth: 2,
+						state: None,
+					},
+				],
 			},
 			Shell {
 				tab: 2,
 				program: "built-in shell".into(),
 				pid: None,
+				state: None,
 				backend: Backend::InProcess,
 				cgroup: None,
+				programs: Vec::new(),
 			},
 		],
 	}
@@ -298,6 +315,8 @@ Processes
   Delegation       systemd scope /user.slice/scope
   Tab 1            bash \u{b7} PID 10 \u{b7} Our PTY
   cgroup           /user.slice/tab-1 \u{b7} 1.5 KiB \u{b7} 2.0 s
+                   └─ make \u{b7} PID 11 \u{b7} Foreground
+                      └─ cc \u{b7} PID 12
   Tab 2            built-in shell \u{b7} PID \u{2014} \u{b7} In-process
 
 Log

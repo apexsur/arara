@@ -240,8 +240,14 @@ impl ApplicationHandler<UserEvent> for App {
 				.flatten()
 				.min();
 		}
-		// The foreground job names a tab the shell left unnamed.
+		// The foreground job names a tab the shell left unnamed, and the
+		// Processes page lists it.
+		let (open, settings) = (self.settings_window.is_some(), &self.settings_editor);
+		let watched = job_poll::watched(open, settings.page, settings.diagnostics_section);
 		if self.job_poll.due(now) {
+			if watched {
+				self.redraw_settings();
+			}
 			let mut changed = false;
 			for session in &mut self.sessions {
 				changed |= session.refresh_job_title();
@@ -261,7 +267,7 @@ impl ApplicationHandler<UserEvent> for App {
 		if self.pacer.due(now) {
 			self.request_redraw();
 		}
-		let jobs = self.job_poll.deadline();
+		let jobs = self.job_poll.deadline(watched);
 		let wake = [term_wake, self.pacer.deadline(), self.blink_deadline, jobs]
 			.into_iter()
 			.flatten()

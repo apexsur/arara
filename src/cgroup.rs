@@ -198,12 +198,11 @@ fn start_scope(pid: u32, memory_high: Option<u64>) -> Message {
 		("TasksAccounting", Value::Bool(true)),
 	];
 	properties.extend(memory_high.map(|bytes| ("MemoryHigh", Value::U64(bytes))));
-	scope(
-		format!("app-arara-{pid}.scope"),
-		"Arara shell",
-		pid,
-		properties,
-	)
+	scope(shell_scope_name(pid), "Arara shell", pid, properties)
+}
+
+fn shell_scope_name(pid: u32) -> String {
+	format!("app-arara-{pid}.scope")
 }
 
 /// The scope for the terminal process `pid`, delegated to us so that
