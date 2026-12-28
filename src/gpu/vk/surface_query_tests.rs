@@ -252,20 +252,17 @@ fn surfaces_no_swapchain_suits_are_unfit_errors() {
 #[test]
 fn a_failed_query_is_an_error_and_stops_the_plan() {
 	let calls = [
-		("vkGetPhysicalDeviceSurfaceCapabilitiesKHR", 1),
-		("vkGetPhysicalDeviceSurfaceFormatsKHR", 2),
-		("vkGetPhysicalDeviceSurfacePresentModesKHR", 4),
+		(c"vkGetPhysicalDeviceSurfaceCapabilitiesKHR", 1),
+		(c"vkGetPhysicalDeviceSurfaceFormatsKHR", 2),
+		(c"vkGetPhysicalDeviceSurfacePresentModesKHR", 4),
 	];
 	for (call, asked) in calls {
 		let mut driver = showing();
-		let name = format!("{call}\0");
-		let name: &'static std::ffi::CStr =
-			std::ffi::CStr::from_bytes_with_nul(name.leak().as_bytes()).unwrap();
 		// VK_ERROR_SURFACE_LOST_KHR
-		driver.fails = vec![(name, -1_000_000_000)];
+		driver.fails = vec![(call, -1_000_000_000)];
 		let made = planned(driver, Platform::Wayland, [10, 10]);
-		assert_eq!(made, Err(Error::Failed(-1_000_000_000)), "{call}");
-		assert_eq!(finish().surface_queries.len(), asked, "{call}");
+		assert_eq!(made, Err(Error::Failed(-1_000_000_000)), "{call:?}");
+		assert_eq!(finish().surface_queries.len(), asked, "{call:?}");
 	}
 }
 

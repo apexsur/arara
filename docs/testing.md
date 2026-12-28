@@ -84,15 +84,38 @@ Run mutation checks and slow differential tests with `cargo test --profile
 fast`: release-like speed, but the test binary rebuilds in seconds, where
 `--release` (fat LTO, one codegen unit) takes minutes per mutant.
 
-After changing `unsafe` code, or tests that hand raw pointers to it (the
-fake Vulkan driver's create infos), run the suite under AddressSanitizer.
-A pointer into a dropped temporary passes in debug builds, where the stack
-slot keeps its bytes, and fails only under optimization:
+## Safety runs
+
+`scripts/safety.sh` runs the tests in four ways that catch what a passing
+test can hide:
+
+| Run | What it finds | What it covers |
+|-----|---------------|----------------|
+| `miri` | Undefined behavior in `unsafe` code, by interpreting it | The Vulkan renderer, against its fake driver, and `cpu` |
+| `threads` | Data races (ThreadSanitizer) | The modules that share state between threads |
+| `address` | Memory used after it is freed, or past its end (AddressSanitizer) | Every unit test |
+| `layouts` | Code that counts on how Rust lays out a type | Every test |
+
+`.github/workflows/safety.yml` does all four every Saturday, and in pull
+requests that move the toolchain. After changing `unsafe` code, or tests
+that hand raw pointers to it (the fake Vulkan driver's create infos), run
+the ones that cover it yourself, with a filter to save time:
 
 ```sh
-RUSTFLAGS=-Zsanitizer=address ASAN_OPTIONS=detect_leaks=0 CARGO_TARGET_DIR=target/asan \
-	cargo test --target x86_64-unknown-linux-gnu
+rustup component add miri rust-src && rustup target add x86_64-pc-windows-msvc
+sh scripts/safety.sh miri gpu::vk::features_tests
+sh scripts/safety.sh address gpu::
 ```
+
+A pointer into a dropped temporary passes in debug builds, where the stack
+slot keeps its bytes, and fails only under optimization or in these runs.
+
+Miri runs the tests as Windows, whichever system you are on: on Linux
+softbuffer's `tiny-xlib` opens libX11 before `main`, which Miri cannot. It
+cannot call C either, so tests that open a window, a file mapping or the
+system's Vulkan are out of its reach. Under Miri and the sanitizers memory
+comes from the system's allocator instead of mimalloc (`src/lib.rs`), as
+they only follow what that one hands out.
 
 ## Fuzzing
 

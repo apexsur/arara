@@ -390,11 +390,10 @@ least as fast.
   run time, MIT-SHM by descriptor, else `PutImage`). **Done: X11 windows
   show frames through it** (`app::x11`), with softbuffer only as the
   fallback when the presenter cannot open or loses the server. Next: macOS
-  CALayer, and drop the crate. Dropping it also unblocks Miri: softbuffer's
-  `tiny-xlib` registers a constructor that `dlopen`s libX11 at startup,
-  which Miri cannot run, so no test runs under it yet. Then run the pure
-  modules (`term`, `parser`, `vt`, `inflate`, `graphics`) under `cargo miri
-  test` in CI.
+  CALayer, and drop the crate. Dropping it also lets Miri run the tests as
+  Linux: softbuffer's `tiny-xlib` registers a constructor that `dlopen`s
+  libX11 at startup, which Miri cannot run, so `scripts/safety.sh miri` runs
+  them as Windows, without the Unix halves of `pty`, `present` and `dbus`.
 
 Kept for now: `winit` (windowing, IME and DPI are too much risk for the
 gain), `image` (wallpapers and iTerm2 inline images need JPEG and WebP), and `rfd`.

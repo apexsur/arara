@@ -1,0 +1,51 @@
+name: Safety
+
+# The tests again, in four ways that find what a passing test can hide:
+# undefined behavior (Miri), data races, use of freed memory, and code that
+# counts on a type's layout. Weekly, as they take too long for every pull
+# request; one that changes how they run, or the compiler, runs them too.
+on:
+  schedule:
+    - cron: "0 3 * * 6"
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/safety.yml
+      - rust-toolchain.toml
+      - scripts/safety.sh
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safety-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  safety:
+    name: Safety (${{ matrix.mode }})
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [miri, threads, address, layouts]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Nothing here pushes: keep the token out of .git/config.
+          persist-credentials: false
+
+      - name: Install the libraries the tests use
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libx11-dev libxkbcommon-dev libwayland-dev zsh fish
+
+      # Miri and ThreadSanitizer build the standard library too.
+      - name: Install Rust
+        run: |
+          rustup toolchain install --profile minimal
+          rustup component add miri rust-src
+          rustup target add x86_64-pc-windows-msvc
+
+      - name: Run the tests
+        run: sh scripts/safety.sh ${{ matrix.mode }}
