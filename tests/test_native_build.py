@@ -1,6 +1,7 @@
 """Host CPU tuning is local to macOS; cross builds and packages stay portable."""
 import json
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -250,6 +251,35 @@ class X86_64BaselineTests(BuildScript):
         built = self.build('--release', RUSTFLAGS='', CI='true', TEST_OS='Darwin',
                            TEST_HOST='x86_64-apple-darwin')
         self.assertEqual(built['flags'], '-Ctarget-feature=+sse3,+ssse3,+sse4.1,+sse4.2,+popcnt,+cmpxchg16b')
+
+
+class FrontEndThreads(unittest.TestCase):
+    """rustc's parallel front end is for development builds: what ships is
+    built as rustc does by default. Cargo's own plan says who gets it."""
+    CONFIG = (ROOT / '.cargo/config.toml').read_text()
+
+    def profiles(self, text):
+        """The rustflags line of every profile table in a TOML file's text."""
+        tables = re.split(r'(?m)^\[(.+)\]$', text)
+        return {name: re.findall(r'(?m)^rustflags = (.*)$', body)
+                for name, body in zip(tables[1::2], tables[2::2], strict=True) if name.startswith('profile.')}
+
+    def test_only_the_development_profile_has_flags_of_its_own(self):
+        # Test and clippy builds inherit it; release and its relatives do not.
+        self.assertEqual(self.profiles(self.CONFIG), {'profile.dev': ['["-Zthreads=8"]']})
+        listed = self.profiles((ROOT / 'Cargo.toml').read_text())
+        self.assertIn('profile.release', listed)
+        self.assertEqual({name: flags for name, flags in listed.items() if flags}, {})
+
+    def test_cargo_is_told_to_read_them(self):
+        # Without the opt-in cargo only warns, and builds without the flags.
+        self.assertRegex(self.CONFIG, r'(?m)^\[unstable\]\nprofile-rustflags = true$')
+
+    def test_the_way_to_turn_it_off_names_the_same_flag(self):
+        # rustc refuses `-Zthreads` beside `--jobs-frontend`, and a second
+        # `--jobs-frontend`; a later `-Zthreads` wins.
+        self.assertIn('CARGO_PROFILE_DEV_RUSTFLAGS=-Zthreads=1', self.CONFIG)
+        self.assertNotIn('"--jobs-frontend', self.CONFIG)
 
 
 if __name__ == '__main__':
