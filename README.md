@@ -62,15 +62,15 @@ brew tap apexsur/arara https://github.com/apexsur/arara.git
 brew install apexsur/arara/arara
 ```
 
-Homebrew builds both the `ara` command and an `Arara.app` bundle in
-its managed prefix. Open it, or link it into your Applications folder; the
-link follows Homebrew upgrades:
+That builds the `ara` command. Then put the app into `~/Applications`, and
+drag it from there to the Dock if you like:
 
 ```sh
-open "$(brew --prefix)/opt/arara/Arara.app"
-mkdir -p ~/Applications
-ln -sfn "$(brew --prefix)/opt/arara/Arara.app" ~/Applications/Arara.app
+ara --install-app
 ```
+
+`brew upgrade` is all it takes to update: the app takes the new version over
+the next time you open it, in the same place, so it stays in the Dock.
 
 Put Homebrew's `shellenv` in `~/.zprofile` so shells launched from the app
 find your tools; see [macOS app bundle](docs/configuration.md#macos-app-bundle).

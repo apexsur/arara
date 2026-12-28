@@ -30,6 +30,12 @@ class Formula(unittest.TestCase):
         # macOS keeps permissions and window state by it.
         self.assertIn('<key>CFBundleIdentifier</key><string>labs.poopterm.app</string>', FORMULA)
 
+    def test_mac_users_are_told_how_to_get_an_app_that_stays_in_the_dock(self):
+        caveats = FORMULA.partition('def caveats')[2]
+        self.assertIn('ara --install-app', caveats)
+        # The versioned app must not be what people open and pin.
+        self.assertNotIn('Arara.app. Open', caveats)
+
     @unittest.skipUnless(shutil.which('ruby'), 'needs ruby')
     def test_it_is_valid_ruby(self):
         subprocess.run(['ruby', '-c', str(ROOT / 'Formula/arara.rb')], check=True, capture_output=True)

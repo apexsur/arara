@@ -65,6 +65,6 @@ class Arara < Formula
   def caveats
     return unless OS.mac?
 
-    "The app bundle is installed at #{opt_prefix}/Arara.app. Open it with:\n  open #{opt_prefix}/Arara.app"
+    "To put Arara.app into ~/Applications, where it stays in the Dock and follows upgrades:\n  ara --install-app"
   end
 end

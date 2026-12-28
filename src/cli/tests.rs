@@ -43,6 +43,7 @@ fn everything_but_a_window_prints_where_it_was_started() {
 		"-h",
 		"--version",
 		"-V",
+		"--install-app",
 		"--print-terminfo",
 		"--benchmark",
 		"--bench-corpus",
@@ -65,6 +66,7 @@ fn each_option_and_its_short_form_parse() {
 	assert_eq!(parse(args(&["-h"])), Ok(Command::Help));
 	assert_eq!(parse(args(&["--version"])), Ok(Command::Version));
 	assert_eq!(parse(args(&["-V"])), Ok(Command::Version));
+	assert_eq!(parse(args(&["--install-app"])), Ok(Command::InstallApp));
 	assert_eq!(
 		parse(args(&["--print-terminfo"])),
 		Ok(Command::PrintTerminfo(Terminfo::Full))
@@ -381,6 +383,7 @@ fn every_documented_option_is_accepted() {
 			"-V",
 			"--version",
 			"--app-id",
+			"--install-app",
 			"--print-terminfo",
 			"--print-shell-integration",
 			"--benchmark",

@@ -563,6 +563,12 @@ shell on macOS, Linux, and BSD. For zsh, this loads both `~/.zprofile` and
 
 ## macOS app bundle
 
+`ara --install-app` copies `Arara.app` from Homebrew to `~/Applications`. The
+copy checks Homebrew's version when it starts and replaces itself if that has
+changed. If you linked the app there before, or its Dock icon is a question
+mark, run the command once, remove the old icon and drag the app to the Dock.
+To uninstall, delete the app as well as running `brew uninstall arara`.
+
 Put Homebrew's `shellenv` setup in `~/.zprofile` so GUI-launched shells inherit
 its PATH. For Apple Silicon:
 
