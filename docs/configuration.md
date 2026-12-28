@@ -610,6 +610,9 @@ name keeps working:
   `arara` directory already, that one is used and the old one is left as it
   is. An older Poopterm no longer finds a renamed directory: to go back, close
   Arara and rename it, for example `mv ~/.config/arara ~/.config/poopterm`.
+- **What `make install` put on the system.** The old command, menu entry,
+  icons and terminfo entry stay until you run `make migrate`; see
+  [below](#removing-what-is-left).
 - **Variables.** `POOPTERM_CONFIG`, `POOPTERM_THEME` and the others are read
   where the `ARARA_` one is not set. Each prints one warning, with its new name.
 - **Theme.** `theme = "poop"` is gone. A configuration that still says it opens
@@ -624,10 +627,28 @@ These changed, and may need you:
   `arara`, so rules for `poopterm` no longer match, and a pinned launcher has
   to be pinned again. Change the rules, or start Arara with
   `ara --app-id poopterm`.
-- **`TERM` is `xterm-arara`.** Both names are in the terminfo entry Arara
-  installs. A remote host that has only `xterm-poopterm` matters if you set
+- **`TERM` is `xterm-arara`.** The packages' terminfo entry has both names;
+  `make install` keeps the old one where it is already. A remote host that has only `xterm-poopterm` matters if you set
   `ARARA_SSH_KEEP_TERM=1`: install the entry there again, or put
   `term = "xterm-poopterm"` in `config.toml`.
+
+### Removing what is left
+
+If you installed Poopterm with `make install`, install Arara the same way and
+then run, in Arara:
+
+```sh
+make migrate
+```
+
+It removes the old command, menu entry, icons and terminfo entries, from the
+system and from your home directory, and lists them. It asks for root only if
+one of them needs it. Files of a package are left to its package manager.
+
+An old directory of yours beside an `arara` one goes only if there is nothing
+in it, or if it is the cache; any other is named and kept. The terminfo entry
+stays if `term` in your `config.toml` still names it. While a Poopterm is
+running, nothing is removed.
 
 ### Upgrading the Debian package
 

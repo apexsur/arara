@@ -62,8 +62,9 @@ ALLOWED = [
     ('scripts/package-*.sh', r'[Pp]oopterm', PACKAGES),
     ('scripts/release.*', r'poopterm', PACKAGES),
     ('.github/workflows/ci.yml', r'dist/poopterm_\*\.deb', PACKAGES),
-    ('scripts/install.sh', r'poopterm', 'uninstalls what an older version installed'),
+    ('scripts/install.sh', r'[Pp]oopterm', 'removes what an older version installed'),
     ('AGENTS.md', r'`poopterm`', PACKAGES),
+    ('README.md', r'\bPoopterm\b', 'tells people how to remove it'),
     ('docs/configuration.md', r'\b(?:poopterm|xterm-poopterm|Poopterm|POOPTERM_\w+)\b|"poop"|poopterm-to-arara', 'tells people what the rename means for them'),
     ('docs/configuration.md', r'/pooplabs-apt-repo/', 'the old address of the package feed, to be removed'),
     ('tests/test_formula.py', r'poopterm', TESTS),
@@ -73,6 +74,7 @@ ALLOWED = [
     ('tests/test_release*.py', r'poopterm', TESTS),
     ('tests/test_ci_workflow.py', r'poopterm', TESTS),
     ('tests/test_install.py', r'poopterm\w*', TESTS),
+    ('tests/test_migrate.py', r'[Pp]oopterm\w*', TESTS),
     ('tests/test_repository_urls.py', r'poopterm(?:-labs)?|poopware-laboratories|pooplabs-apt-repo', TESTS),
     ('tests/test_old_name.py', r'.*', 'this list'),
 ]

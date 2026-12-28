@@ -174,6 +174,8 @@ make install
 make uninstall
 ```
 
+If you had it as Poopterm, `make migrate` removes what that left behind.
+
 `make install` makes the best build your system can have and says which
 before it starts:
 
