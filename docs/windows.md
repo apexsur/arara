@@ -19,6 +19,16 @@ For an optimized binary, `python scripts/pgo.py dist` makes a profile-guided
 build at `target\release\ara.exe` (after `rustup component add
 llvm-tools`); BOLT does not exist for Windows.
 
+`build.rs` gives the executable its icon and version details, which Explorer,
+the Task Manager and the installed-apps list show. `build/windows_resources.rs`
+writes them as a compiled resource file (`.res`), which the linker takes as it
+is, so no resource compiler is involved. The icon file,
+`assets/icon.windows/arara.ico`, holds the pictures of `assets/icon.linux`:
+bitmaps up to 64 pixels, which every reader knows, and a PNG at 256. The
+sizes only Windows asks for (20, 24 and 40) are scaled from the 48 pixel one,
+whose feather is drawn simpler to stay clear when small. Window
+title bars, the taskbar and notifications use the same icon.
+
 ## The shape of the port
 
 Arara already separates the platform-neutral core from the platform layer:

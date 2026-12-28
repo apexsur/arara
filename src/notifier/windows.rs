@@ -25,6 +25,8 @@ const TICK: u32 = 100;
 const USER_DATA: i32 = -21;
 /// `HWND_MESSAGE`: a message-only window, never shown.
 const MESSAGE_WINDOW: Handle = -3isize as Handle;
+/// Our icon's number in the executable (`build/windows_resources.rs`).
+const OWN_ICON: *const u16 = ptr::without_provenance(1);
 /// `IDI_APPLICATION`: the default application icon.
 const APPLICATION_ICON: *const u16 = 32512 as *const u16;
 /// `ERROR_CLASS_ALREADY_EXISTS`.
@@ -152,8 +154,7 @@ fn pump(queue: mpsc::Receiver<Command>, report: Report, shell: bool) {
 	if window.is_null() {
 		return;
 	}
-	// SAFETY: loads the shared default icon; nothing is owned.
-	let icon = unsafe { LoadIconW(ptr::null_mut(), APPLICATION_ICON) };
+	let icon = icon_of(instance);
 	let state = Box::into_raw(Box::new(State {
 		report,
 		shown: Vec::new(),
@@ -342,6 +343,17 @@ fn fill(buffer: &mut [u16], text: &str) {
 	buffer[used] = 0;
 }
 
+/// The icon `module` carries, or Windows' default one if it has none.
+fn icon_of(module: Handle) -> Handle {
+	// SAFETY: names an icon by number; a loaded icon is shared, not owned.
+	let own = unsafe { LoadIconW(module, OWN_ICON) };
+	if !own.is_null() {
+		return own;
+	}
+	// SAFETY: as above, for an icon every Windows has.
+	unsafe { LoadIconW(ptr::null_mut(), APPLICATION_ICON) }
+}
+
 /// `text` as a NUL-terminated wide string.
 fn wide(text: &str) -> Vec<u16> {
 	text.encode_utf16().chain(std::iter::once(0)).collect()
@@ -500,6 +512,16 @@ mod tests {
 		let mut buffer = [0xFFFFu16; 4];
 		fill(&mut buffer, "a😀");
 		assert_eq!(buffer, [b'a' as u16, 0xD83D, 0xDE00, 0]);
+	}
+
+	#[test]
+	fn the_balloon_shows_our_icon_or_else_the_default_one() {
+		// SAFETY: asks for this program's own module, which stays loaded.
+		let own = icon_of(unsafe { GetModuleHandleW(ptr::null()) });
+		// Windows itself has no icon number 1.
+		let default = icon_of(ptr::null_mut());
+		assert!(!own.is_null() && !default.is_null());
+		assert_ne!(own, default);
 	}
 
 	#[test]
