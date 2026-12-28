@@ -13,3 +13,17 @@ rustflags = ["-C", "target-feature=-crt-static"]
 # the same flag when it is set; src/cpu_baseline.rs refuses older CPUs.
 [target.'cfg(target_arch = "x86_64")']
 rustflags = ["-C", "target-feature=+sse3,+ssse3,+sse4.1,+sse4.2,+popcnt,+cmpxchg16b"]
+
+# Development, test and clippy builds run rustc's front end on eight threads,
+# where this nightly uses two. A type check of this crate takes 1.2 s instead
+# of 2.1 on twelve CPU threads, and 1.6 s instead of 2.0 on four; a test
+# build 15.7 s instead of 23.3 on twelve. Cargo's job server still limits how
+# many run at once. Not for release builds, whose time goes to LLVM. The
+# parallel front end is young: if rustc crashes,
+# CARGO_PROFILE_DEV_RUSTFLAGS=-Zthreads=1 runs it on one thread.
+# (`--jobs-frontend`, the flag's new name, cannot be overridden like that.)
+[unstable]
+profile-rustflags = true
+
+[profile.dev]
+rustflags = ["-Zthreads=8"]
