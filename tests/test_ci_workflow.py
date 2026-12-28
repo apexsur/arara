@@ -53,6 +53,8 @@ class DebianPackage(unittest.TestCase):
                             ('Check the full arm64 build kept every optimization', 'with profile-guided optimization')]:
             self.assertIn("if: steps.changed.outputs.full == 'true'", step(name))
             self.assertIn(f"grep '{built}'", step(name))
+            # Nothing warns when the standard library is not compiled.
+            self.assertIn('''grep '"std": "rebuilt"' target/pgo/manifest.json''', step(name))
         for name in ['debian-package', 'debian-package-arm']:
             package = job(name)
             self.assertLess(package.index('run: bash scripts/package-deb-container.sh'),

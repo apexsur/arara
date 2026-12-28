@@ -353,6 +353,13 @@ class Doctor(FakeToolchain):
         self.assertRegex(report, r'llvm-nm +missing')
         self.assertIn('rustup component add llvm-tools', report)
 
+    def test_the_standard_library_is_reported_where_it_can_be_compiled(self):
+        healthy, report = self.report()
+        self.assertTrue(healthy)
+        self.assertRegex(report, r'standard library +as Rust ships it; .*rustup component add rust-src')
+        for host in [MACOS, FREEBSD, WINDOWS, 'x86_64-unknown-linux-musl']:
+            self.assertNotIn('rust-src', self.report(host)[1], host)
+
     def test_optional_tools_are_listed_and_never_needed(self):
         healthy, report = self.report(path=['llvm-symbolizer'])
         self.assertTrue(healthy)

@@ -153,7 +153,7 @@ class InsideTheContainer(unittest.TestCase):
 
     def test_a_release_package_is_built_with_the_fetched_bolt(self):
         log = self.build('dist')
-        self.assertIn('rustup component add llvm-tools', log)
+        self.assertIn('rustup component add llvm-tools rust-src', log)
         self.assertEqual(log[-2], f'python3 scripts/pgo.py dist bolt={self.root}/target/bolt-tools/bin/llvm-bolt')
         self.assertEqual(log[-1], 'package')
 
@@ -165,14 +165,14 @@ class InsideTheContainer(unittest.TestCase):
 
     def test_arm64_fetches_no_bolt_because_dist_does_not_use_it(self):
         log = self.build('dist', machine='aarch64')
-        self.assertIn('rustup component add llvm-tools', log)
+        self.assertIn('rustup component add llvm-tools rust-src', log)
         self.assertTrue(log[-2].startswith('python3 scripts/pgo.py dist'), log)
         self.assertFalse((self.root / 'target/bolt-tools').exists())
 
     def test_a_pull_requests_package_is_one_plain_build(self):
         log = self.build('release')
         self.assertEqual(log[-2:], ['cargo build --release --locked', 'package'])
-        self.assertFalse([line for line in log if 'llvm-tools' in line])
+        self.assertFalse([line for line in log if 'llvm-tools' in line or 'rust-src' in line])
 
 
 @unittest.skipUnless(sys.platform == 'linux', 'runs in Linux containers, and uses sha256sum')

@@ -149,8 +149,8 @@ The profile includes generating the corpus; look at the costs under
 
 `scripts/pgo.py` (or the `make pgo*` targets) builds an instrumented
 binary, trains it, merges the profiles with the toolchain's own
-`llvm-profdata` (from the `llvm-tools` component, added if missing) and
-rebuilds with them. No other tools are needed.
+`llvm-profdata` (from the `llvm-tools` component) and rebuilds with them. No
+other tools are needed.
 
 ```sh
 make pgo             # instrument, train on the benchmark corpus, build optimized
@@ -216,6 +216,24 @@ llvm-tools`); nothing installs it for you. It works on Linux, macOS, FreeBSD
 and Windows (`python scripts/pgo.py dist`, without `make`); BOLT works on
 64-bit Linux only. CI makes these builds on all four when a pull request
 changes the build itself (`scripts/build-changed.sh`), and on `main`.
+
+On 64-bit Linux with glibc, both profiled builds also compile Rust's standard
+library (`-Zbuild-std`), when its source is there (`rustup component add
+rust-src`). The one Rust ships was compiled without our profile. Without the
+source, and on other systems, that one is used; `make doctor` and the manifest
+say which. The training build links the profiling runtime from the
+toolchain's own `libprofiler_builtins`, because rustc would add it as a crate
+that brings a second `core`. Compiling the library downloads the few crates it
+uses. The Debian packages and the RPM are built this way; Nix, whose sandbox
+has no network, is not.
+
+Measured on a Ryzen 5 5600XT against the same PGO + BOLT build with the
+shipped library (nightly-2026-12-27, 17 workloads, medians of five alternating
+runs, geometric means): 1.9% fewer CPU cycles and 1.6% fewer instructions, and
+the binary is 113 KB smaller. Interactive output is the same, and frames in a
+window the same within the noise of a few percent. The first scan of the
+installed fonts, when there is no font cache yet, takes about 85 million cycles
+more, once.
 
 On an i3-N305 (headless, medians
 of three alternating runs) the trained build is 5% faster overall: cursor

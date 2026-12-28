@@ -17,6 +17,7 @@ EXTERNAL = {'llvm-bolt': 'LLVM_BOLT', 'merge-fdata': 'MERGE_FDATA', 'perf2bolt':
 # `pgo.py audit` and curious people; no build needs them.
 OPTIONAL = ['llvm-objdump', 'llvm-symbolizer', 'llvm-cov', 'llvm-bolt-heatmap', 'llvm-ar', 'llvm-ranlib',
             'opt', 'ld.lld']
+SHIPPED_STD = 'as Rust ships it; to compile it as releases do: rustup component add rust-src'
 # As in .cargo/config.toml, which these flags replace, and scripts/build.sh.
 X86_64_V2 = '-Ctarget-feature=+sse3,+ssse3,+sse4.1,+sse4.2,+popcnt,+cmpxchg16b'
 SYSTEMS = {'-linux-': ('linux', 'elf'), '-apple-darwin': ('macos', 'mach-o'),
@@ -64,6 +65,8 @@ class Target:
         # BOLT, which moves the code again, does not. The arm64 package is for
         # phones and boards, many of which have one.
         self.ships_bolt = self.bolt and self.arch == 'x86_64'
+        # Compiling the standard library with the profile is tried here only.
+        self.compiles_std = self.bolt and triple.endswith('-gnu')
         self.binary = 'ara.exe' if self.system == 'windows' else 'ara'
 
 
@@ -127,7 +130,8 @@ class Tools:
         self.target = Target(about['host'])
         self.rustc = lines[0].removeprefix('rustc ')
         self.llvm = about['LLVM version']
-        self.bin = Path(run(['rustc', '--print', 'sysroot']).strip()) / 'lib/rustlib' / self.target.triple / 'bin'
+        self.rustlib = Path(run(['rustc', '--print', 'sysroot']).strip()) / 'lib/rustlib'
+        self.bin = self.rustlib / self.target.triple / 'bin'
 
     def component(self, name):
         """A tool of the toolchain's llvm-tools component."""
@@ -135,6 +139,15 @@ class Tools:
         if not path.exists():
             raise MissingComponent(f'no {name}; run: rustup component add llvm-tools')
         return path
+
+    def profiler(self):
+        """The profiling runtime, LLVM's own as rustc ships it, for a build
+        that compiles the standard library too; None where that cannot be
+        done."""
+        source = self.rustlib / 'src/rust/library/Cargo.lock'
+        if not self.target.compiles_std or not source.exists():
+            return None
+        return next((self.rustlib / self.target.triple / 'lib').glob('libprofiler_builtins-*.rlib'), None)
 
     def name(self, tool):
         return self.env.get(EXTERNAL[tool]) or tool
@@ -190,6 +203,9 @@ class Tools:
         problem = self.bolt_problem() if self.target.bolt else None
         state = f'{problem}; builds stop at PGO' if problem else 'ready'
         out(f"{'BOLT':<18} {state if self.target.bolt else 'not available here: it rewrites 64-bit Linux binaries'}")
+        if self.target.compiles_std:
+            state = 'compiled with the profile' if self.profiler() else SHIPPED_STD
+            out(f"{'standard library':<18} {state}")
         for name in OPTIONAL:
             path = shutil.which(name, path=self.env.get('PATH'))
             out(f"{name:<18} {self.version(path) if path else 'not installed (optional)'}")
