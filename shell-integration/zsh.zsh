@@ -40,6 +40,14 @@ _arara_url_encode() {
 _arara_precmd() {
 	# `status` is read-only and `path` is tied to $PATH in zsh; use other names.
 	local exit_code=$? REPLY
+	# Not when this file is read: that may be before the line editor is
+	# there, which refuses the hook, and before ~/.zshrc sets a widget of its
+	# own (Oh My Zsh does), which would replace ours instead of joining it.
+	if (( ! ${+__ARARA_LINE_INIT} )); then
+		typeset -g __ARARA_LINE_INIT=1
+		zmodload zsh/zle 2>/dev/null &&
+			add-zle-hook-widget zle-line-init _arara_line_init
+	fi
 	print -rn -- $'\e]133;D;'"$exit_code"$'\a'
 	# Clicks in the input line may move the cursor with arrow keys.
 	print -rn -- $'\e]133;A;cl=line\a'
@@ -62,5 +70,4 @@ _arara_line_init() {
 PS2=$'%{\e]133;A;k=s\a%}'"$PS2"
 add-zsh-hook precmd _arara_precmd
 add-zsh-hook preexec _arara_preexec
-add-zle-hook-widget zle-line-init _arara_line_init
 # <<< arara shell integration <<<

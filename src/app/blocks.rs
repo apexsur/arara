@@ -69,6 +69,8 @@ impl App {
 		let width = |text: &str| text_width(text, |ch| fonts.advance(ch, px));
 		let used = |row| used_columns(frame, row);
 		self.blocks = blocks(&found, place, used, width, self.cursor_pos);
+		let said = |&prompt: &usize| self.blocks.say_copied(prompt);
+		self.copied_block = self.copied_block.filter(said);
 	}
 
 	/// Draws the blocks over the grid, their words only on `rows` if given.
@@ -123,12 +125,15 @@ impl App {
 	}
 
 	// pr-check: window glue: puts the tested output text on the system's clipboard
-	fn copy_block(&self, blocks: &[Block], prompt: usize) {
+	fn copy_block(&mut self, blocks: &[Block], prompt: usize) {
 		let block = blocks.iter().find(|block| block.prompt == prompt);
-		if let Some((start, end)) = block.and_then(|block| block.output.zip(block.end))
-			&& let Err(error) = clipboard_write(&self.active_term().output_text(start, end))
-		{
-			crate::warnings::warning!("could not copy command output: {error}");
+		let Some((start, end)) = block.and_then(|block| block.output.zip(block.end)) else {
+			return;
+		};
+		let text = self.active_term().output_text(start, end);
+		match clipboard_write(&text) {
+			Ok(()) => self.copied_block = Some(prompt),
+			Err(error) => crate::warnings::warning!("could not copy command output: {error}"),
 		}
 	}
 	// pr-check: end window glue
