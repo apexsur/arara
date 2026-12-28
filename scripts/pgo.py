@@ -120,8 +120,9 @@ class Runner:
         self.profiles.mkdir(parents=True, exist_ok=True)
         # rustc adds the profiling runtime as a crate, built with the standard
         # library Rust ships: beside our own that makes two of `core`. So the
-        # linker gets it instead.
-        runtime = ['-Zno-profiler-runtime', f'-Clink-arg={self.std}',
+        # linker gets it instead, and libc once more after it: GNU ld, arm64's
+        # linker, does not go back for what the runtime calls.
+        runtime = ['-Zno-profiler-runtime', f'-Clink-arg={self.std}', '-Clink-arg=-lc',
                    '-Clink-arg=-Wl,-u,__llvm_profile_runtime'] if self.std else []
         return self.cargo('instrumented', f'-Cprofile-generate={self.profiles}', *runtime, shipping=shipping,
                           symbols=self.target.bolt, std=self.std)

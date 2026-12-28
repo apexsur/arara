@@ -596,7 +596,9 @@ class StandardLibrary(Runner):
         self.source()
         self.runner().dist(2)
         trained, optimized = (build['flags'] for build in self.machine.builds)
-        self.assertEqual(trained[-3:], ['-Zno-profiler-runtime', f'-Clink-arg={self.runtime}',
+        # Then libc again, for GNU ld: the runtime calls `atexit`, which glibc
+        # links statically.
+        self.assertEqual(trained[-4:], ['-Zno-profiler-runtime', f'-Clink-arg={self.runtime}', '-Clink-arg=-lc',
                                         '-Clink-arg=-Wl,-u,__llvm_profile_runtime'])
         self.assertFalse([flag for flag in optimized if 'profiler' in flag or '__llvm_profile' in flag])
 
@@ -1186,6 +1188,11 @@ pub fn main() {
     def test_the_standard_library_is_in_the_profile_too(self):
         if not self.profiler:
             self.skipTest("needs rustup's rust-src, on 64-bit Linux")
+        # GNU ld takes from an archive only what is still missing when it
+        # comes to it, so the order counts; rustc's own lld, the default on
+        # x86-64 but not on arm64, does not mind.
+        if shutil.which('ld.bfd'):
+            self.runner.env['RUSTFLAGS'] = '-Clink-arg=-fuse-ld=bfd'
         self.runner.std = self.profiler
         self.runner.train(1)
         self.runner.build()
