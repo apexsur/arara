@@ -426,3 +426,41 @@ fn no_two_words_share_a_place_after_the_prompt_moved_up() {
 		}
 	}
 }
+
+/// Two commands with output, the pointer on `Copy output` of the first.
+fn on_copy(pointer: Option<(f64, f64)>) -> Blocks {
+	let found = [done(102, 105), done(105, 108)];
+	let (x, y, wide, high) = lay(&found, place()).words[1].rect;
+	let middle = ((x + wide / 2) as f64, (y + high / 2) as f64);
+	lay_at(&found, place(), 10, pointer.unwrap_or(middle))
+}
+
+#[test]
+fn the_word_that_copied_says_so_and_no_other() {
+	let mut laid = on_copy(None);
+	let before = laid.clone();
+	assert!(laid.say_copied(102));
+	let wanted = ["12 ms", "Copied", "Use again"];
+	assert_eq!(labels(&laid)[..3], wanted);
+	assert_eq!(labels(&laid)[3..], ["12 ms", "Copy output", "Use again"]);
+	assert_ne!(laid.stamp(), before.stamp(), "so it is drawn");
+	for (now, then) in laid.words.iter().zip(&before.words) {
+		assert_eq!(
+			(now.rect, now.action),
+			(then.rect, then.action),
+			"nothing moves"
+		);
+	}
+}
+
+#[test]
+fn copied_goes_away_with_the_pointer_and_with_the_block() {
+	let mut away = on_copy(Some(AWAY));
+	assert!(!away.say_copied(102), "the pointer left");
+	assert_eq!(labels(&away)[1], "Copy output");
+	let mut other = on_copy(None);
+	assert!(!other.say_copied(105), "the pointer is on another block's");
+	assert!(!other.say_copied(7), "a block that is gone");
+	assert_eq!(other, on_copy(None));
+	assert!(!Blocks::default().say_copied(102));
+}

@@ -284,6 +284,8 @@ pub(crate) struct App {
 	hovered_link: Option<String>,
 	/// The command blocks drawn over the grid.
 	blocks: crate::ui::blocks::Blocks,
+	/// The block, by its prompt's row, whose output was just copied.
+	copied_block: Option<usize>,
 	/// The pointer shape last set on the window.
 	pointer_icon: winit::window::CursorIcon,
 	/// Whether typing hid the pointer (XTSMPOINTER).
@@ -657,6 +659,7 @@ pub(crate) fn run() -> Result<(), Box<dyn Error>> {
 		notifications: notifications::Notifications::default(),
 		hovered_link: None,
 		blocks: Default::default(),
+		copied_block: None,
 		pointer_icon: winit::window::CursorIcon::Default,
 		pointer_hiding: Default::default(),
 		drawing: crate::ui::diagnostics::Drawing::Gpu,
