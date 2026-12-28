@@ -1,7 +1,7 @@
 # Builds and installs system-wide. `make install` makes the best build this
-# system can have, the one releases ship: LTO and PGO, laid out by BOLT on
-# x86-64 Linux (scripts/pgo.py). Run it as yourself; it asks for root only to
-# copy files. Works with GNU and BSD make; on Windows, run
+# system can have, as releases do but for this CPU alone: LTO and PGO, laid
+# out by BOLT on x86-64 Linux (scripts/pgo.py). Run it as yourself; it asks
+# for root only to copy files. Works with GNU and BSD make; on Windows, run
 # `python scripts/pgo.py` directly.
 #
 #   make                 plain release build, quicker to make
@@ -20,8 +20,8 @@ DESTDIR ?=
 # MiB per benchmark workload when training.
 PGO_MIB ?= 8
 ARARA_PORTABLE ?= 0
-# install: native tunes for this CPU, portable runs on any. Empty is
-# native on macOS and portable elsewhere; ARARA_PORTABLE=1 beats both.
+# install: native tunes for this CPU, portable runs on any. Empty is native,
+# and portable in CI and with DESTDIR; ARARA_PORTABLE=1 beats both.
 TUNE ?=
 # 1 adds the sessions saved by pgo-use to install's own training.
 SESSIONS ?= 0

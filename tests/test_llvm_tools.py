@@ -93,6 +93,11 @@ class Targets(unittest.TestCase):
             self.assertEqual(llvm_tools.Target(target).binary, 'ara')
 
 
+SYSTEMS = [LINUX, MACOS, FREEBSD, WINDOWS]
+# What `make install` passes when nobody chooses anything.
+INSTALL = {'ARARA_PORTABLE': '0', 'TUNE': '', 'DESTDIR': ''}
+
+
 class Tuning(unittest.TestCase):
     def tuning(self, target, shipping=False, **env):
         return llvm_tools.tuning(env, llvm_tools.Target(target), shipping)
@@ -102,11 +107,27 @@ class Tuning(unittest.TestCase):
         for target in [LINUX, FREEBSD, WINDOWS]:
             self.assertEqual(self.tuning(target), 'portable', target)
 
-    def test_what_ships_is_portable_unless_asked_otherwise(self):
-        self.assertEqual(self.tuning(MACOS, shipping=True), 'portable')
-        # `make pgo-install` says 0: a local build, so the system's default.
-        self.assertEqual(self.tuning(MACOS, shipping=True, ARARA_PORTABLE='0'), 'native')
-        self.assertEqual(self.tuning(LINUX, shipping=True, ARARA_PORTABLE='0'), 'portable')
+    def test_what_ships_is_portable_on_every_system(self):
+        for target in SYSTEMS:
+            with self.subTest(target):
+                self.assertEqual(self.tuning(target, shipping=True), 'portable')
+                self.assertEqual(self.tuning(target, shipping=True, CI='true'), 'portable')
+
+    def test_what_make_installs_here_is_native_on_every_system(self):
+        for target in SYSTEMS:
+            with self.subTest(target):
+                self.assertEqual(self.tuning(target, shipping=True, **INSTALL), 'native')
+
+    def test_an_install_for_other_machines_stays_portable(self):
+        # In CI, staged for a package, or asked for.
+        for elsewhere in [{'CI': 'true'}, {'DESTDIR': '/tmp/stage'}, {'TUNE': 'portable'}, {'ARARA_PORTABLE': '1'}]:
+            for target in SYSTEMS:
+                with self.subTest(target, **elsewhere):
+                    self.assertEqual(self.tuning(target, shipping=True, **{**INSTALL, **elsewhere}), 'portable')
+
+    def test_only_a_plain_0_says_the_build_is_for_this_machine(self):
+        for value in ['', '1', '2', 'no', '00']:
+            self.assertEqual(self.tuning(LINUX, shipping=True, ARARA_PORTABLE=value), 'portable', value)
 
     def test_native_is_there_for_the_asking_everywhere(self):
         for target in [LINUX, MACOS, FREEBSD, WINDOWS]:

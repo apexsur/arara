@@ -4,7 +4,10 @@
 use super::Cell;
 
 /// Sets every cell of `cells` to `cell`, a pair of cells per store.
-#[inline(always)]
+// Where the whole build may use AVX2 (`make install`), a function of its own
+// keeps the pairs whole: inlined, they are stored field by field again.
+#[cfg_attr(target_feature = "avx2", inline(never))]
+#[cfg_attr(not(target_feature = "avx2"), inline(always))]
 pub(super) fn pairs(cells: &mut [Cell], cell: Cell) {
 	let (pairs, rest) = cells.as_chunks_mut::<2>();
 	pairs.fill([cell; 2]);

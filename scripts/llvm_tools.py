@@ -71,16 +71,19 @@ class Target:
 
 
 def tuning(env, target, shipping):
-    """`native` or `portable`. What ships is portable unless told otherwise;
-    local macOS builds tune to this machine, as scripts/build.sh does."""
+    """`native` or `portable`. What ships is portable unless told otherwise.
+    `make install` says ARARA_PORTABLE=0, a build for this machine, which is
+    native outside CI and packages (DESTDIR); so are local macOS builds, as in
+    scripts/build.sh."""
     choice = env.get('TUNE', '')
     if choice not in ('', 'native', 'portable'):
         raise BuildError(f'TUNE is {choice!r}; use native or portable')
     portable = env.get('ARARA_PORTABLE', '1' if shipping and not choice else '0')
     if portable == '1':
         return 'portable'
-    local = target.system == 'macos' and not env.get('CI') and not env.get('DESTDIR')
-    return choice or ('native' if local else 'portable')
+    here = target.system == 'macos' or env.get('ARARA_PORTABLE') == '0'
+    elsewhere = env.get('CI') or env.get('DESTDIR')
+    return choice or ('native' if here and not elsewhere else 'portable')
 
 
 def rustflags(env, target, level, extra=()):

@@ -186,8 +186,9 @@ Run it as yourself, without `sudo`: it builds as you, then asks for root
 (sudo or doas) only to copy the binary to `/usr/local/bin`, the desktop
 entry and icons to `/usr/local/share`, and the terminfo entry to
 `/usr/local/share/terminfo`, so every user, desktop and `sudo` finds them.
-`PREFIX` and `DESTDIR` are honored, and `TUNE=native` builds for your CPU
-alone. It needs Python 3.10 and takes minutes; `scripts/install.sh` installs
+`PREFIX` and `DESTDIR` are honored. The binary is built for your CPU alone;
+`TUNE=portable` makes one that runs on others too, as releases and packages
+(`DESTDIR`) do. It needs Python 3.10 and takes minutes; `scripts/install.sh` installs
 a plain release build sooner and needs neither.
 
 </details>
@@ -263,7 +264,7 @@ make                        # local macOS: automatically tune for this CPU
 # binary: target/release/ara
 ```
 
-Local `make`, `make install` and PGO builds detect macOS and use
+`make install`, and on macOS every local `make` and PGO build, uses
 `-Ctarget-cpu=native`, letting rustc select the host CPU's instruction set
 and scheduling. Set `ARARA_PORTABLE=1` for a transferable build, or use
 `cargo build --release` for the portable defaults. CI, staged packages and
@@ -296,7 +297,7 @@ built-in benchmark (about 5% faster than a plain release build, 13% on
 interactive output) and, with Xvfb and libXtst installed on Linux or FreeBSD,
 in a real window on a hidden display. `make pgo-use` trains further on your
 own sessions, `make bolt` adds BOLT on Linux (about 3% more), and
-`make install` does all of it and installs what releases ship. They need Python
+`make install` does all of it for your CPU and installs the result. They need Python
 3.10 and `rustup component add llvm-tools rust-src` (`rust-src` lets Linux builds
 compile Rust's standard library with the profile too; the rest works without
 it). `make doctor` shows what is missing. On Windows, run
