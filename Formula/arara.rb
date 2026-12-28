@@ -2,9 +2,9 @@ class Arara < Formula
   desc "Hardware-accelerated terminal emulator"
   homepage "https://github.com/apexsur/arara"
   url "https://github.com/apexsur/arara.git",
-      tag: "v26.12.8",
+      tag: "v26.12.9",
       using: :git
-  version "26.12.8"
+  version "26.12.9"
   license "AGPL-3.0-or-later"
 
   depends_on "rustup" => :build
