@@ -246,3 +246,25 @@ fn a_job_that_succeeds_leaves_the_shell_unasked() {
 	);
 	assert_eq!(asked.get(), 1);
 }
+
+#[test]
+fn a_pipelines_directory_is_read_once_its_first_program_has_ended() {
+	use crate::sys::{job::standing, pty, spawn};
+	let pair = pty::open(pty::WindowSize::default()).unwrap();
+	let command = spawn::Command::new("/bin/sh")
+		.env("ENV", "/dev/null")
+		.arg("-i")
+		.arg("-c")
+		.arg("cd /tmp; true | (cd / && exec sleep 5); :");
+	let mut shell = crate::busy_tests::retry_busy(|| spawn::spawn(&command, &pair.slave)).unwrap();
+	let pid = shell.id();
+	let found = (0..300).find_map(|_| {
+		std::thread::sleep(std::time::Duration::from_millis(10));
+		let group = pty::foreground(&pair.master).ok()?;
+		let job = standing(pid as i32, group).filter(|&job| job != group)?;
+		remembered(pid, Some(job), cwd_of).filter(|cwd| cwd == std::path::Path::new("/"))
+	});
+	shell.hang_up().unwrap();
+	shell.wait().unwrap();
+	assert_eq!(found, Some(PathBuf::from("/")), "the shell's is /tmp");
+}

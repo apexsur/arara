@@ -240,10 +240,8 @@ impl ApplicationHandler<UserEvent> for App {
 				.flatten()
 				.min();
 		}
-		// The foreground job names a tab the shell left unnamed, but
-		// `tcgetpgrp` is a syscall: ask twice a second, not every wake.
-		if now.duration_since(self.job_poll) >= std::time::Duration::from_millis(500) {
-			self.job_poll = now;
+		// The foreground job names a tab the shell left unnamed.
+		if self.job_poll.due(now) {
 			let mut changed = false;
 			for session in &mut self.sessions {
 				changed |= session.refresh_job_title();
@@ -263,7 +261,8 @@ impl ApplicationHandler<UserEvent> for App {
 		if self.pacer.due(now) {
 			self.request_redraw();
 		}
-		let wake = [term_wake, self.pacer.deadline(), self.blink_deadline]
+		let jobs = self.job_poll.deadline();
+		let wake = [term_wake, self.pacer.deadline(), self.blink_deadline, jobs]
 			.into_iter()
 			.flatten()
 			.min();
