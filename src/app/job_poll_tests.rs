@@ -1,6 +1,7 @@
 //! When the tabs are asked what runs in them: soon after a sign, not in a
 //! rush, and not at all once nothing can have changed.
-use super::{EVERY, JobPoll};
+use super::{EVERY, JobPoll, watched};
+use crate::{app::settings_hit::SettingsPage, ui::diagnostics_page::Section};
 use std::time::{Duration, Instant};
 
 const MS: Duration = Duration::from_millis(1);
@@ -9,7 +10,7 @@ const MS: Duration = Duration::from_millis(1);
 /// times; returns when it asked, in milliseconds since `start`.
 fn asked(poll: &mut JobPoll, start: Instant, most: usize) -> Vec<u128> {
 	let mut times = Vec::new();
-	while let Some(wake) = poll.deadline() {
+	while let Some(wake) = poll.deadline(false) {
 		assert!(poll.due(wake), "woken for nothing");
 		times.push((wake - start).as_millis());
 		if times.len() == most {
@@ -26,7 +27,7 @@ fn quiet() -> (JobPoll, Instant) {
 	asked(&mut poll, start, 9);
 	let now = start + 10 * EVERY;
 	assert!(poll.due(now));
-	assert_eq!(poll.deadline(), None, "an idle window sleeps");
+	assert_eq!(poll.deadline(false), None, "an idle window sleeps");
 	(poll, now)
 }
 
@@ -101,7 +102,7 @@ fn an_answer_is_never_older_than_the_last_output_nor_asked_for_in_a_rush() {
 			// Long rests, bursts, and everything between.
 			let longest = [5, 200, 700, 4000][random(4) as usize];
 			output = now + random(longest) as u32 * MS;
-			while let Some(wake) = poll.deadline().filter(|&wake| wake < output) {
+			while let Some(wake) = poll.deadline(false).filter(|&wake| wake < output) {
 				assert!(poll.due(wake), "seed {seed}: woken for nothing");
 				asks.push(wake);
 			}
@@ -111,7 +112,7 @@ fn an_answer_is_never_older_than_the_last_output_nor_asked_for_in_a_rush() {
 				asks.push(now);
 			}
 		}
-		while let Some(wake) = poll.deadline() {
+		while let Some(wake) = poll.deadline(false) {
 			assert!(poll.due(wake));
 			asks.push(wake);
 		}
@@ -120,5 +121,28 @@ fn an_answer_is_never_older_than_the_last_output_nor_asked_for_in_a_rush() {
 		assert!(last <= output + 2 * EVERY, "seed {seed}: and is seen soon");
 		let hurried = asks.windows(2).find(|pair| pair[1] - pair[0] < EVERY);
 		assert_eq!(hurried, None, "seed {seed}");
+	}
+}
+
+#[test]
+fn a_page_showing_the_answers_keeps_asking() {
+	let (mut poll, now) = quiet();
+	for asks in 1..5 {
+		let wake = poll.deadline(true).expect("watched");
+		assert_eq!(wake, now + asks * EVERY);
+		assert!(poll.due(wake));
+	}
+	assert_eq!(poll.deadline(false), None, "the page was closed");
+}
+
+#[test]
+fn only_the_open_processes_section_is_watched() {
+	use SettingsPage::{Diagnostics, Main};
+	assert!(watched(true, Diagnostics, Section::Processes));
+	assert!(!watched(false, Diagnostics, Section::Processes), "closed");
+	// The section stays chosen while another page shows.
+	assert!(!watched(true, Main, Section::Processes));
+	for section in [Section::Graphics, Section::Fonts, Section::Log] {
+		assert!(!watched(true, Diagnostics, section), "{section:?}");
 	}
 }

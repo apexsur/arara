@@ -21,7 +21,7 @@ use crate::{
 		diagnostics_colors::DiagnosticsColors,
 		diagnostics_fonts::fonts,
 		diagnostics_page::{Section, copied},
-		diagnostics_processes::{Backend, Cgroup, Delegation, Processes, Shell},
+		diagnostics_processes::{Backend, Cgroup, Delegation, Processes, Program, Shell, State},
 	},
 	warnings::Warning,
 };
@@ -52,23 +52,54 @@ struct Line {
 	mono: bool,
 }
 
+/// tmux in a tab: its client, and its server with two panes.
+fn tmux() -> Vec<Program> {
+	[
+		("tmux: client", 1, Some(State::Foreground)),
+		("tmux: server", 1, Some(State::Detached)),
+		("zsh", 2, None),
+		("btop", 3, None),
+		("zsh", 2, None),
+		("cargo", 3, None),
+		("rustc", 4, None),
+	]
+	.into_iter()
+	.enumerate()
+	.map(|(i, (name, depth, state))| Program {
+		name: name.into(),
+		pid: 4180 + i as i32,
+		depth,
+		state,
+	})
+	.collect()
+}
+
 /// [`sample`] with two shells and the fonts of an ordinary window.
 pub(super) fn busy(drawing: Drawing, warnings: usize) -> Diagnostics {
 	let shell = |tab, program: &str| Shell {
 		tab,
 		program: program.into(),
 		pid: Some(4100 + tab as u32),
+		state: Some(State::Foreground),
 		backend: Backend::Pty,
 		cgroup: Some(Cgroup {
 			path: format!("/user.slice/arara/tab-{tab}"),
 			memory: Some(48 << 20),
 			cpu: Some(Duration::from_millis(1840)),
 		}),
+		programs: Vec::new(),
 	};
 	Diagnostics {
 		processes: Processes {
 			delegation: Delegation::Tree("/user.slice/arara".into()),
-			shells: vec![shell(1, "bash"), shell(2, "vim")],
+			shells: vec![
+				Shell {
+					state: None,
+					programs: tmux(),
+					..shell(1, "zsh")
+				},
+				shell(2, "bash"),
+			],
 		},
 		fonts: fonts("DejaVu Sans Mono", &["Noto Color Emoji".into()], &[]),
 		..sample(drawing, warnings)
@@ -127,7 +158,12 @@ pub(super) fn draw_in(
 	})
 }
 
-fn draw(scale: usize, diagnostics: &Diagnostics, section: Section, status: &str) -> Vec<Command> {
+pub(super) fn draw(
+	scale: usize,
+	diagnostics: &Diagnostics,
+	section: Section,
+	status: &str,
+) -> Vec<Command> {
 	let size = (SIZE.0 * scale, SIZE.1 * scale);
 	draw_in(scale, size, diagnostics, section, status, &|_, _, _, _| {
 		false
@@ -135,7 +171,11 @@ fn draw(scale: usize, diagnostics: &Diagnostics, section: Section, status: &str)
 }
 
 /// The text drawn with its top-left corner at logical `(x, y)`.
-fn text_at(commands: &[Command], scale: usize, (x, y): (usize, usize)) -> Option<String> {
+pub(super) fn text_at(
+	commands: &[Command],
+	scale: usize,
+	(x, y): (usize, usize),
+) -> Option<String> {
 	line_at(commands, scale, (x, y)).map(|line| line.text)
 }
 
@@ -168,7 +208,7 @@ fn round_rects(commands: &[Command]) -> Vec<(Rect, usize, u32)> {
 	commands.iter().filter_map(round).collect()
 }
 
-fn rects(commands: &[Command]) -> Vec<(Rect, u32)> {
+pub(super) fn rects(commands: &[Command]) -> Vec<(Rect, u32)> {
 	let rect = |command: &Command| match *command {
 		Command::Rect(rect, color) => Some((rect, color)),
 		_ => None,
@@ -381,7 +421,7 @@ fn graphics_on_a_cpu_device_marks_each_feature_in_yellow_and_says_limited() {
 }
 
 #[test]
-fn processes_lists_each_shell_with_its_pid_backend_and_cgroup() {
+fn processes_lists_each_shell_with_its_pid_state_backend_and_cgroup() {
 	let cgroup = Cgroup {
 		path: "/user.slice/tab-1".into(),
 		memory: Some(1536),
@@ -395,15 +435,19 @@ fn processes_lists_each_shell_with_its_pid_backend_and_cgroup() {
 					tab: 1,
 					program: "bash".into(),
 					pid: Some(10),
+					state: Some(State::Foreground),
 					backend: Backend::Pty,
 					cgroup: Some(cgroup),
+					programs: Vec::new(),
 				},
 				Shell {
 					tab: 2,
 					program: "built-in shell".into(),
 					pid: None,
+					state: None,
 					backend: Backend::InProcess,
 					cgroup: None,
+					programs: Vec::new(),
 				},
 			],
 		},
@@ -414,7 +458,7 @@ fn processes_lists_each_shell_with_its_pid_backend_and_cgroup() {
 		text_at(&commands, 1, (24, CONTENT_TOP)).as_deref(),
 		Some("Delegation: systemd scope /user.slice/scope")
 	);
-	for (label, x) in ["Tab", "Program", "PID", "Backend"]
+	for (label, x) in ["Tab", "Program", "PID", "State"]
 		.into_iter()
 		.zip(PROCESS_COLUMNS)
 	{
@@ -423,36 +467,23 @@ fn processes_lists_each_shell_with_its_pid_backend_and_cgroup() {
 			Some(label)
 		);
 	}
-	let [tab_x, program_x, pid_x, backend_x] = PROCESS_COLUMNS;
+	let [tab_x, program_x, pid_x, state_x] = PROCESS_COLUMNS;
+	let text = |x, y| text_at(&commands, 1, (x, y));
 	let first = PROCESS_TOP;
-	assert_eq!(text_at(&commands, 1, (tab_x, first)).as_deref(), Some("1"));
+	assert_eq!(text(tab_x, first).as_deref(), Some("1"));
+	assert_eq!(text(program_x, first).as_deref(), Some("bash"));
+	assert_eq!(text(pid_x, first).as_deref(), Some("10"));
+	assert_eq!(text(state_x, first).as_deref(), Some("Foreground"));
 	assert_eq!(
-		text_at(&commands, 1, (program_x, first)).as_deref(),
-		Some("bash")
-	);
-	assert_eq!(text_at(&commands, 1, (pid_x, first)).as_deref(), Some("10"));
-	assert_eq!(
-		text_at(&commands, 1, (backend_x, first)).as_deref(),
-		Some("Our PTY")
-	);
-	assert_eq!(
-		text_at(&commands, 1, (program_x, first + 22)).as_deref(),
-		Some("/user.slice/tab-1 \u{b7} 1.5 KiB \u{b7} 2.0 s")
+		text(program_x, first + 22).as_deref(),
+		Some("Our PTY \u{b7} 1.5 KiB \u{b7} 2.0 s \u{b7} /user.slice/tab-1")
 	);
 	let second = first + PROCESS_ROW;
-	assert_eq!(text_at(&commands, 1, (tab_x, second)).as_deref(), Some("2"));
-	assert_eq!(
-		text_at(&commands, 1, (program_x, second)).as_deref(),
-		Some("built-in shell")
-	);
-	assert_eq!(
-		text_at(&commands, 1, (pid_x, second)).as_deref(),
-		Some("\u{2014}")
-	);
-	assert_eq!(
-		text_at(&commands, 1, (backend_x, second)).as_deref(),
-		Some("In-process")
-	);
+	assert_eq!(text(tab_x, second).as_deref(), Some("2"));
+	assert_eq!(text(program_x, second).as_deref(), Some("built-in shell"));
+	assert_eq!(text(pid_x, second).as_deref(), Some("\u{2014}"));
+	assert_eq!(text(state_x, second), None);
+	assert_eq!(text(program_x, second + 22).as_deref(), Some("In-process"));
 }
 
 #[test]
@@ -493,12 +524,14 @@ fn a_long_program_and_cgroup_are_cut_to_their_columns() {
 				tab: 1,
 				program: "p".repeat(400),
 				pid: Some(10),
+				state: Some(State::Foreground),
 				backend: Backend::Pty,
 				cgroup: Some(Cgroup {
 					path: "/c".repeat(300),
 					memory: None,
 					cpu: None,
 				}),
+				programs: Vec::new(),
 			}],
 		},
 		..sample(Drawing::Gpu, 0)
@@ -529,12 +562,14 @@ fn every_shell_has_a_rule_under_its_cgroup_line_at_every_scale() {
 			tab,
 			program: "bash".into(),
 			pid: Some(10 + tab as u32),
+			state: Some(State::Foreground),
 			backend: Backend::Pty,
 			cgroup: Some(Cgroup {
 				path: format!("/tab-{tab}"),
 				memory: None,
 				cpu: None,
 			}),
+			programs: Vec::new(),
 		})
 		.collect();
 	let diagnostics = Diagnostics {
@@ -568,7 +603,7 @@ fn every_shell_has_a_rule_under_its_cgroup_line_at_every_scale() {
 }
 
 #[test]
-fn a_shell_without_a_cgroup_draws_no_cgroup_line() {
+fn a_shell_without_a_cgroup_says_only_its_backend() {
 	let diagnostics = Diagnostics {
 		processes: Processes {
 			delegation: Delegation::FallingBack,
@@ -576,8 +611,10 @@ fn a_shell_without_a_cgroup_draws_no_cgroup_line() {
 				tab: 1,
 				program: "bash".into(),
 				pid: Some(10),
+				state: Some(State::Foreground),
 				backend: Backend::Pty,
 				cgroup: None,
+				programs: Vec::new(),
 			}],
 		},
 		..sample(Drawing::Gpu, 0)
@@ -588,8 +625,8 @@ fn a_shell_without_a_cgroup_draws_no_cgroup_line() {
 		Some("bash")
 	);
 	assert_eq!(
-		text_at(&commands, 1, (PROCESS_COLUMNS[1], PROCESS_TOP + 22)),
-		None
+		text_at(&commands, 1, (PROCESS_COLUMNS[1], PROCESS_TOP + 22)).as_deref(),
+		Some("Our PTY")
 	);
 }
 
@@ -603,38 +640,42 @@ fn the_processes_page_and_the_report_name_the_same_shells() {
 					tab: 1,
 					program: "bash".into(),
 					pid: Some(10),
+					state: Some(State::Foreground),
 					backend: Backend::Pty,
 					cgroup: Some(Cgroup {
 						path: "/tab-1".into(),
 						memory: Some(1536),
 						cpu: None,
 					}),
+					programs: Vec::new(),
 				},
 				Shell {
 					tab: 2,
 					program: "shell".into(),
 					pid: None,
+					state: None,
 					backend: Backend::InProcess,
 					cgroup: None,
+					programs: Vec::new(),
 				},
 			],
 		},
 		..sample(Drawing::Gpu, 0)
 	};
 	let commands = draw(1, &diagnostics, Section::Processes, "");
-	let [tab_x, program_x, pid_x, backend_x] = PROCESS_COLUMNS;
+	let [tab_x, program_x, pid_x, _] = PROCESS_COLUMNS;
 	for (i, shell) in diagnostics.processes.shells.iter().enumerate() {
 		let top = PROCESS_TOP + i * PROCESS_ROW;
 		let line = [
 			text_at(&commands, 1, (tab_x, top)).unwrap(),
 			text_at(&commands, 1, (program_x, top)).unwrap(),
 			text_at(&commands, 1, (pid_x, top)).unwrap(),
-			text_at(&commands, 1, (backend_x, top)).unwrap(),
+			text_at(&commands, 1, (program_x, top + 22)).unwrap(),
 		];
 		assert_eq!(line[0], shell.tab.to_string());
 		assert_eq!(line[1], shell.program);
 		assert_eq!(line[2], shell.pid_text());
-		assert_eq!(line[3], shell.backend.name());
+		assert_eq!(line[3], shell.detail());
 		let text = report(&diagnostics);
 		assert!(text.contains(&shell.line()), "{text}");
 		if let Some(cgroup) = &shell.cgroup {
@@ -1049,7 +1090,7 @@ fn the_footer_shows_the_sections_footnote_until_a_copy() {
 	for s in [1, 2] {
 		for (section, footnote) in [
 			(Section::Graphics, "Updated each time the page opens."),
-			(Section::Processes, "Commands show the program only."),
+			(Section::Processes, "Programs without their arguments."),
 			(
 				Section::Fonts,
 				"System fallbacks load as characters need them.",

@@ -31,6 +31,7 @@ pub(crate) mod known_folder;
 #[cfg(unix)]
 pub(crate) mod mem;
 pub(crate) mod process;
+pub(crate) mod process_tree;
 #[cfg(unix)]
 pub(crate) mod pty;
 #[cfg(windows)]

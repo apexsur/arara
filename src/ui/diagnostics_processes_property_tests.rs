@@ -141,6 +141,8 @@ fn every_fact_reaches_the_list_exactly_once_in_tab_order() {
 				Backend::InProcess
 			},
 			cgroup: None,
+			job: None,
+			below: Vec::new(),
 		});
 	}
 	let before: Vec<(usize, Option<u32>, String)> = facts
@@ -185,6 +187,8 @@ fn rows_pair_every_shell_with_its_cgroup_and_nothing_else() {
 					memory: (random.below(2) == 0).then(|| random.next()),
 					cpu: (random.below(2) == 0).then(|| Duration::from_millis(random.next() % 5000)),
 				}),
+				job: None,
+				below: Vec::new(),
 			});
 		}
 		let listed = processes(facts, Delegation::FallingBack);
@@ -248,6 +252,8 @@ fn a_hostile_command_or_path_stays_clean_on_the_page_and_in_the_report() {
 			memory: None,
 			cpu: None,
 		}),
+		job: None,
+		below: Vec::new(),
 	}];
 	let listed = processes(facts, Delegation::Tree("/scope\u{1b}[0m".into()));
 	for text in [
@@ -273,4 +279,70 @@ fn memory_and_cpu_text_are_the_only_things_use_text_joins() {
 		cpu: Some(Duration::from_millis(1500)),
 	};
 	assert_eq!(group.use_text().unwrap(), "1.0 KiB \u{b7} 1.5 s");
+}
+
+#[test]
+fn every_program_reaches_the_report_once_under_its_own_tab() {
+	let mut random = Random(0x0123_4567_89ab_cdef);
+	for _ in 0..200 {
+		let mut pid = 0;
+		let mut facts = Vec::new();
+		for tab in 1..=1 + random.below(4) as usize {
+			let mut below = Vec::new();
+			let mut depth = 0;
+			for _ in 0..random.below(12) {
+				pid += 1;
+				depth = 1 + random.below(depth + 1);
+				let process = Process {
+					pid,
+					depth: depth as usize,
+					detached: random.below(9) == 0,
+				};
+				below.push((process, Some(format!("p{pid}"))));
+			}
+			let front = below.len() as u64;
+			facts.push(Facts {
+				tab,
+				command: "/bin/sh".into(),
+				pid: Some(1000 + tab as u32),
+				backend: Backend::Pty,
+				cgroup: None,
+				job: (front > 0 && random.below(2) == 0).then(|| {
+					let (process, name) = &below[random.below(front) as usize];
+					(process.pid, name.clone().unwrap())
+				}),
+				below,
+			});
+		}
+		let expected: Vec<(usize, i32)> = (facts.iter())
+			.flat_map(|fact| {
+				fact
+					.below
+					.iter()
+					.map(|(process, _)| (fact.tab, process.pid))
+			})
+			.collect();
+		let jobs = facts.iter().filter(|fact| fact.job.is_some()).count();
+		let tabs = facts.len();
+		let (mut seen, mut tab) = (Vec::new(), 0);
+		let (mut foreground, mut text) = (0, String::new());
+		for (label, line) in rows(&processes(facts, Delegation::Unsupported)) {
+			foreground += line.matches("Foreground").count();
+			match label.strip_prefix("Tab ") {
+				Some(number) => tab = number.parse().unwrap(),
+				None => {
+					let (name, rest) = line.split_once(" \u{b7} PID ").unwrap();
+					let pid: i32 = rest.split(' ').next().unwrap().parse().unwrap();
+					assert!(name.ends_with(&format!(" p{pid}")), "{line}");
+					seen.push((tab, pid));
+				}
+			}
+			text += &line;
+		}
+		assert_eq!(seen, expected, "{text}");
+		assert_eq!(
+			foreground, tabs,
+			"one has each terminal, {jobs} of them jobs"
+		);
+	}
 }

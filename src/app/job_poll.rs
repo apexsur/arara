@@ -1,6 +1,8 @@
 //! When to ask the tabs what runs in them. Nothing tells a terminal that a
 //! job started or ended, so it looks: at most twice a second, and only
 //! while there is a reason to, so that an idle window sleeps.
+use super::settings_hit::SettingsPage;
+use crate::ui::diagnostics_page::Section;
 use std::time::{Duration, Instant};
 
 /// How long one answer is good for.
@@ -39,10 +41,16 @@ impl JobPoll {
 		true
 	}
 
-	/// When to wake up to ask, after a sign.
-	pub(super) fn deadline(&self) -> Option<Instant> {
-		self.stirred.map(|_| self.last + EVERY)
+	/// When to wake up to ask: after a sign, and always while `watched`, on
+	/// a page that shows the answers.
+	pub(super) fn deadline(&self, watched: bool) -> Option<Instant> {
+		(watched || self.stirred.is_some()).then(|| self.last + EVERY)
 	}
+}
+
+/// Whether the Settings window, while `open`, shows what runs in the tabs.
+pub(super) fn watched(open: bool, page: SettingsPage, section: Section) -> bool {
+	open && page == SettingsPage::Diagnostics && section == Section::Processes
 }
 
 #[cfg(test)]

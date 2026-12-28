@@ -9,6 +9,7 @@ use super::{
 	settings_harpia::card_ground,
 	settings_hit::SettingsTarget,
 	settings_pen_tests::{STYLE, record_in, texts},
+	settings_processes::{PROGRAM_ROW, table_end},
 };
 use crate::{
 	render::{
@@ -131,7 +132,8 @@ fn graphics_has_its_features_and_its_device_on_two_cards() {
 #[test]
 fn processes_and_fonts_have_one_card_as_long_as_their_rows() {
 	let commands = page(&data(), Section::Processes, 900);
-	let bottom = PROCESS_TOP + 2 * PROCESS_ROW;
+	let programs = data().processes.shells[0].programs.len();
+	let bottom = PROCESS_TOP + 2 * PROCESS_ROW + programs * PROGRAM_ROW;
 	assert_eq!(cards(&commands, 900), [(PROCESS_TOP - 5, bottom)]);
 	let commands = page(&data(), Section::Fonts, 900);
 	let [(top, bottom)] = cards(&commands, 900)[..] else {
@@ -140,6 +142,35 @@ fn processes_and_fonts_have_one_card_as_long_as_their_rows() {
 	assert_eq!(top, CONTENT_TOP + HEADING_GAP);
 	assert_eq!((bottom - top) % FONT_STRIDE, 0, "whole rows");
 	assert!(bottom > top);
+}
+
+#[test]
+fn a_cut_trees_card_ends_with_its_last_row_at_every_scale() {
+	let mut data = data();
+	let programs = &mut data.processes.shells[0].programs;
+	*programs = programs.iter().cycle().take(200).cloned().collect();
+	let end = table_end(&data.processes, HEIGHT).unwrap();
+	let theme = Theme::from_kind(ThemeKind::Arara);
+	for scale in [1, 2, 3] {
+		let style = ButtonStyle {
+			scale,
+			..style(&theme)
+		};
+		let colors = page_colors(&theme, style);
+		let commands = record_in((900, HEIGHT), scale, |pen, p, _| {
+			let away = |_: usize, _: usize, _: usize, _: usize| false;
+			compose_diagnostics(&data, Section::Processes, "", &colors, style, p, pen, &away);
+		});
+		let cards: Vec<Rect> = (commands.iter())
+			.filter_map(|command| match *command {
+				Command::RoundRect(rect, round, _) if round == PANEL * scale => Some(rect),
+				_ => None,
+			})
+			.collect();
+		let top = PROCESS_TOP - 5;
+		let card = [12, top, 876, end - top].map(|side| side * scale);
+		assert_eq!(cards, [card.into()], "x{scale}");
+	}
 }
 
 #[test]

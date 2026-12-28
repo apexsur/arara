@@ -282,8 +282,10 @@ fn gathered_diagnostics_carry_the_processes_it_was_given() {
 			tab: 1,
 			program: "shell".into(),
 			pid: None,
+			state: None,
 			backend: crate::ui::diagnostics_processes::Backend::InProcess,
 			cgroup: None,
+			programs: Vec::new(),
 		}],
 	};
 	let diagnostics = gather(
