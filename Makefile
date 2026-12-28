@@ -6,6 +6,7 @@
 #
 #   make                 plain release build, quicker to make
 #   make install         best build for this system, installed to $(PREFIX)
+#   make migrate         remove what the program left under its old name
 #   make pgo             instrument, train on the benchmark, build optimized
 #   make pgo-use         run the instrumented terminal; your session trains it
 #   make pgo-build       rebuild optimized from every profile so far
@@ -42,6 +43,9 @@ pgo-install: install
 uninstall:
 	PREFIX=$(PREFIX) DESTDIR=$(DESTDIR) sh scripts/install.sh --uninstall
 
+migrate:
+	PREFIX=$(PREFIX) DESTDIR=$(DESTDIR) sh scripts/install.sh --migrate
+
 pgo:
 	sh scripts/pgo.sh all $(PGO_MIB)
 
@@ -69,4 +73,4 @@ doctor:
 clean:
 	cargo clean
 
-.PHONY: all run install uninstall pgo pgo-use pgo-build bolt pgo-install pgo-compare pgo-clean pgo-clean-all doctor clean
+.PHONY: all run install uninstall migrate pgo pgo-use pgo-build bolt pgo-install pgo-compare pgo-clean pgo-clean-all doctor clean
