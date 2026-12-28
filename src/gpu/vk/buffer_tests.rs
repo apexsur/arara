@@ -247,7 +247,7 @@ unsafe extern "system" fn map(
 		if let Some(code) = driver.failing(c"vkMapMemory") {
 			return code;
 		}
-		let mut backing = vec![0xa5; bytes as usize].into_boxed_slice();
+		let mut backing = vec![0xa5_u8; bytes as usize];
 		// SAFETY: the bindings pass a writable pointer.
 		unsafe { data.write(backing.as_mut_ptr().cast()) };
 		driver.mapped.push((memory, backing));

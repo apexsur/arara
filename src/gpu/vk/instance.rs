@@ -223,7 +223,7 @@ impl Instance {
 	pub(crate) fn has_feature(&self, physical: RawPhysicalDevice, s_type: i32) -> bool {
 		let mut asked = Features::none_with(&[s_type]);
 		// SAFETY: the device is live, and the chain is valid and writable.
-		unsafe { (self.functions.features)(physical, &mut asked.head) };
+		unsafe { (self.functions.features)(physical, asked.chain()) };
 		asked.extra[0].enabled != 0
 	}
 
@@ -244,11 +244,11 @@ impl Instance {
 		}
 		let mut supported = Features::none();
 		// SAFETY: the device is live, and the chain is valid and writable.
-		unsafe { (self.functions.features)(physical, &mut supported.head) };
+		unsafe { (self.functions.features)(physical, supported.chain()) };
 		if let Some(feature) = supported.missing() {
 			return Err(Error::Lacks(feature));
 		}
-		let enabled = Features::needed(features);
+		let mut enabled = Features::needed(features);
 		let names: Vec<_> = extensions.iter().map(|name| name.as_ptr()).collect();
 		let priority = 1.0;
 		let queue = DeviceQueueCreateInfo {
@@ -261,7 +261,7 @@ impl Instance {
 		};
 		let info = DeviceCreateInfo {
 			s_type: STRUCTURE_TYPE_DEVICE_CREATE_INFO,
-			next: (&raw const enabled.head).cast(),
+			next: enabled.chain().cast(),
 			flags: 0,
 			queue_create_info_count: 1,
 			queue_create_infos: &queue,

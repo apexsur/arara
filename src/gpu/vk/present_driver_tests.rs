@@ -398,8 +398,11 @@ fn the_fake_driver_reports_images_presented_against_the_rules() {
 		let expected: Vec<_> = broken.iter().flat_map(|broken| rule(broken)).collect();
 		assert_eq!(call(queue, &info), (0, expected), "{broken:?}");
 	}
+	let (images, twice) = ([zero; 2], [swapchain; 2]);
 	let two = PresentInfo {
 		swapchain_count: 2,
+		swapchains: twice.as_ptr(),
+		image_indices: images.as_ptr(),
 		..good(&zero, &swapchains)
 	};
 	assert_eq!(call(queue, &two), (-3, rule("one swapchain")));
