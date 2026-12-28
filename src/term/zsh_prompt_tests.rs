@@ -1,6 +1,9 @@
 //! A real, interactive zsh with the hooks loaded as Arara loads them: it
 //! says when its prompt takes a command, whatever the user's files do.
-use super::{Term, pty_harness_tests::drive};
+use super::{
+	Term,
+	pty_harness_tests::{drive, screen},
+};
 use crate::{
 	parser::Parser,
 	shell_integration::{
@@ -45,6 +48,9 @@ fn prompts(name: &str, zshrc: &str, lines: &[&str]) -> Option<(Prompts, Term)> {
 	}
 	let home = Home::new(name, zshrc);
 	let mut command = Command::new("zsh")
+		// Without the system's own files: Debian's may stop to ask whether
+		// to trust the directories completions come from.
+		.arg("-d")
 		.env("HOME", &home.0)
 		.env("TERM", "xterm-256color")
 		.cwd(&home.0);
@@ -67,6 +73,7 @@ fn prompts(name: &str, zshrc: &str, lines: &[&str]) -> Option<(Prompts, Term)> {
 				waited += 1;
 				return Some(Vec::new());
 			}
+			assert!(shown, "no prompt: {:?}", screen(term));
 			let row = term.history_base + term.scrollback.len() + term.cy;
 			seen.push((term.shell.phase, term.shell.input_start(row)));
 			lines.next().map(|line| format!("{line}\r").into_bytes())
