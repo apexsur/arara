@@ -86,6 +86,8 @@ pub(crate) enum Command {
 	},
 	Help,
 	Version,
+	/// Put the app into the Applications folder, on macOS.
+	InstallApp,
 	PrintTerminfo(Terminfo),
 	ShellIntegration(String),
 	Benchmark(Vec<String>),
@@ -109,6 +111,7 @@ pub(crate) fn parse(mut args: impl Iterator<Item = String>) -> Result<Command, S
 		"--app-id" => return run_with_app_id(args.next(), args),
 		"--help" | "-h" => Command::Help,
 		"--version" | "-V" => Command::Version,
+		"--install-app" => Command::InstallApp,
 		"--print-terminfo" => Command::PrintTerminfo(match args.next().as_deref() {
 			None | Some("full") => Terminfo::Full,
 			Some("small") => Terminfo::Small,

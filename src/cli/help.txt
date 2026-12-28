@@ -12,6 +12,9 @@ OPTIONS
       --app-id NAME	Open the window with this Wayland app id and
 	X11 class instead of arara, so compositor
 	rules can single it out, as for a dropdown.
+      --install-app	On macOS, put Arara.app into ~/Applications.
+	It updates itself after `brew upgrade` and
+	stays pinned to the Dock.
       --print-terminfo [small]	Print Arara's terminfo entry, which tells
 	programs what it can draw. Shells get
 	TERM=xterm-arara once it is installed for

@@ -67,6 +67,8 @@ mod ios_window;
 mod jit;
 #[cfg(target_os = "macos")]
 mod mac_hotkey;
+#[cfg(target_os = "macos")]
+mod mac_install;
 #[cfg(all(test, target_os = "macos"))]
 mod mac_keys_tests;
 #[cfg(target_os = "macos")]
@@ -189,16 +191,36 @@ fn show_output() {
 	sys::console::attach_to_parent();
 }
 
+/// `ara --install-app`: puts the app into `~/Applications`.
+#[cfg(target_os = "macos")]
+fn install_app() -> Result<(), Box<dyn Error>> {
+	let home = env::home_dir().ok_or("there is no home directory")?;
+	let app = mac_install::install(&env::current_exe()?, &home.join("Applications"))?;
+	println!(
+		"Installed {}. It follows Homebrew's upgrades.",
+		app.display()
+	);
+	Ok(())
+}
+
+#[cfg(not(target_os = "macos"))]
+fn install_app() -> Result<(), Box<dyn Error>> {
+	Err("--install-app is for macOS; packages for other systems add a launcher".into())
+}
+
 fn run(command: Command) -> Result<(), Box<dyn Error>> {
 	let paint = Paint::of(&stdout());
 	match command {
 		Command::Run { app_id } => {
+			#[cfg(target_os = "macos")]
+			mac_install::refresh(&env::current_exe()?);
 			if let Some(id) = app_id {
 				platform::set_app_id(id);
 			}
 			config::rename_old_dirs();
 			app::run()?;
 		}
+		Command::InstallApp => install_app()?,
 		Command::Help => print!("{}", cli::help(paint)),
 		Command::Version => println!("{}", cli::version(paint)),
 		Command::PrintTerminfo(cli::Terminfo::Full) => print!("{}", terminfo::SOURCE),
