@@ -1,3 +1,4 @@
+#![feature(cfg_sanitize)]
 #![feature(portable_simd)]
 #![feature(stmt_expr_attributes)]
 //! Arara: a small software-rendered terminal emulator.
@@ -8,7 +9,16 @@
 //! - `app`: winit event loop, input handling and frame composition.
 //! - `render`, `ui`, `input`: pure helpers for pixels, layout and key encoding.
 
-#[global_allocator]
+// Miri runs no C, and the sanitizers follow only memory that the system's
+// allocator hands out (docs/testing.md).
+#[cfg_attr(
+	not(any(miri, sanitize = "address", sanitize = "thread")),
+	global_allocator
+)]
+#[cfg_attr(
+	any(miri, sanitize = "address", sanitize = "thread"),
+	expect(dead_code)
+)]
 static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 #[cfg(target_os = "macos")]

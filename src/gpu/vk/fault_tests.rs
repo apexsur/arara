@@ -330,9 +330,8 @@ fn a_drivers_text_is_kept_to_one_line_and_to_its_nul() {
 
 #[test]
 fn a_text_filling_its_field_stops_at_its_end() {
-	let long: &'static [u8] = Box::leak(vec![b'x'; 400].into_boxed_slice());
 	let faults = Faults {
-		description: long,
+		description: &[b'x'; 400],
 		..Faults::default()
 	};
 	let device = device(faulty(false, faults));
