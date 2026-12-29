@@ -2,7 +2,7 @@
 //! terminals, and of the lines Linux describes processes with.
 use super::standing;
 use crate::{
-	busy_tests::retry_busy,
+	busy_tests::{read_all, retry_busy},
 	sys::{
 		process,
 		pty::{self, Pair, WindowSize},
@@ -15,7 +15,7 @@ use std::time::{Duration, Instant};
 const LISTED: bool = cfg!(any(target_os = "linux", target_os = "macos"));
 
 /// `script` in an interactive shell, which gives each job a group of its
-/// own and that group the terminal.
+/// own and that group the terminal. What it prints is read, as a window does.
 fn interactive(script: &str) -> (Pair, Child) {
 	let pair = pty::open(WindowSize::default()).unwrap();
 	let shell = Command::new("/bin/sh")
@@ -23,6 +23,7 @@ fn interactive(script: &str) -> (Pair, Child) {
 		.arg("-i")
 		.arg("-c")
 		.arg(script);
+	read_all(&pair.master);
 	let shell = retry_busy(|| spawn(&shell, &pair.slave)).unwrap();
 	(pair, shell)
 }

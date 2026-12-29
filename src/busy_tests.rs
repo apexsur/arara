@@ -99,3 +99,24 @@ fn a_script_written_while_others_fork_still_runs() {
 		fork.join().unwrap();
 	}
 }
+
+/// Reads what programs print on the terminal of `master` until it closes,
+/// on a thread of its own. macOS keeps a shell that ends, or takes the
+/// terminal back, waiting until its output has been read.
+pub(crate) fn read_all(master: &impl std::os::fd::AsFd) {
+	let master = master.as_fd().try_clone_to_owned().unwrap();
+	std::thread::spawn(move || {
+		let (mut master, mut buffer) = (std::fs::File::from(master), [0; 4096]);
+		loop {
+			match std::io::Read::read(&mut master, &mut buffer) {
+				Ok(0) => break,
+				Ok(_) => {}
+				Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
+					std::thread::sleep(std::time::Duration::from_millis(5));
+				}
+				Err(error) if error.kind() == std::io::ErrorKind::Interrupted => {}
+				Err(_) => break,
+			}
+		}
+	});
+}
