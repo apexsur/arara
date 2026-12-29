@@ -93,13 +93,15 @@ fn foreground_other_than(master: &impl std::os::fd::AsFd, shell: i32) -> Option<
 
 /// An interactive shell (-i), which has job control as at a prompt:
 /// each job runs in a group of its own that the shell gives the terminal.
-/// `ENV` names the startup file it would read.
+/// `ENV` names the startup file it would read. What it prints is read, as
+/// a window does.
 fn interactive(pair: &device::Pair, script: &str) -> spawn::Child {
 	let shell = Command::new("/bin/sh")
 		.env("ENV", "/dev/null")
 		.arg("-i")
 		.arg("-c")
 		.arg(script);
+	crate::busy_tests::read_all(&pair.master);
 	crate::busy_tests::retry_busy(|| spawn::spawn(&shell, &pair.slave)).unwrap()
 }
 
