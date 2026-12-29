@@ -332,6 +332,16 @@ class ArchPackage(unittest.TestCase):
         self.assertLess(arch.index('Install Arch packaging tools'), arch.index('actions/checkout@'))
         self.assertIn('fetch-depth: 0', arch)
 
+    def test_every_dependency_is_installed_by_name(self):
+        # makepkg stops at a missing one, and the image drops packages over
+        # time, as it did gcc-libs. Only glibc is sure to be there.
+        pkgbuild = (Path(__file__).parents[1] / 'packaging/arch/PKGBUILD').read_text()
+        needed = {name for group in re.findall(r'(?m)^(?:make)?depends=\((.*?)\)', pkgbuild)
+                  for name in re.findall(r"'([^']+)'", group)}
+        self.assertLessEqual({'gcc-libs', 'rustup'}, needed)
+        installed = set(step('Install Arch packaging tools').split())
+        self.assertEqual(needed - installed - {'glibc'}, set())
+
     def test_pull_requests_build_their_own_code_not_the_released_tag(self):
         build = step('Build the Arch package from this checkout')
         self.assertIn('git branch -f arch-ci HEAD', build)
