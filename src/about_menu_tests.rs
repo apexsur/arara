@@ -11,14 +11,14 @@ use std::sync::{
 /// Tests that install a callback take turns: there is one per process.
 static SERIAL: Mutex<()> = Mutex::new(());
 
-fn serial() -> MutexGuard<'static, ()> {
+pub(super) fn serial() -> MutexGuard<'static, ()> {
 	SERIAL
 		.lock()
 		.unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
 /// A callback counting its calls into `counter`.
-fn counting(counter: &Arc<AtomicUsize>) -> super::Wake {
+pub(super) fn counting(counter: &Arc<AtomicUsize>) -> super::Wake {
 	let counter = counter.clone();
 	Box::new(move || {
 		counter.fetch_add(1, Ordering::Relaxed);
@@ -31,13 +31,13 @@ fn choose() {
 }
 
 /// A new, empty `NSMenu`, owned.
-fn menu() -> Object {
+pub(super) fn menu() -> Object {
 	// SAFETY: `NSMenu` descends from `NSObject` and `init` takes nothing.
 	unsafe { class(c"NSMenu").unwrap().instance() }.unwrap()
 }
 
 /// A new `NSMenuItem` titled `title` that sends `action`, added to `menu`.
-fn item(menu: &Object, title: &str, action: Option<Sel>) -> Object {
+pub(super) fn item(menu: &Object, title: &str, action: Option<Sel>) -> Object {
 	let title = string(title).unwrap();
 	let empty = string("").unwrap();
 	let item = class(c"NSMenuItem").unwrap();
@@ -59,27 +59,27 @@ fn item(menu: &Object, title: &str, action: Option<Sel>) -> Object {
 }
 
 /// Makes `submenu` the submenu of `item`.
-fn nest(item: &Object, submenu: &Object) {
+pub(super) fn nest(item: &Object, submenu: &Object) {
 	// SAFETY: `setSubmenu:` takes an `NSMenu`.
 	unsafe { item.send::<()>(c"setSubmenu:", (submenu.raw(),)) }
 }
 
 /// The selector `item` sends, if any.
-fn action(item: &Object) -> Option<Sel> {
+pub(super) fn action(item: &Object) -> Option<Sel> {
 	// SAFETY: `action` takes nothing and returns a selector or null.
 	let action: Sel = unsafe { item.send(c"action", ()) };
 	(action != Sel::NULL).then_some(action)
 }
 
 /// The object `item` sends its action to; nil for the first responder.
-fn receiver(item: &Object) -> Raw {
+pub(super) fn receiver(item: &Object) -> Raw {
 	// SAFETY: `target` takes nothing and returns an object or nil.
 	unsafe { item.send(c"target", ()) }
 }
 
 /// A menu bar like winit's: an app menu holding About, a separator, Hide
 /// and Quit.
-fn menu_bar() -> (Object, Object) {
+pub(super) fn menu_bar() -> (Object, Object) {
 	let bar = menu();
 	let app = item(&bar, "", None);
 	let app_menu = menu();
@@ -190,14 +190,14 @@ fn choosing_the_item_runs_the_installed_callback_each_time() {
 	};
 	let _serial = serial();
 	// Before the app installs one, choosing the item does nothing.
-	set_wake(None);
+	set_wake(&WAKE, None);
 	choose();
 	let chosen = Arc::new(AtomicUsize::new(0));
-	set_wake(Some(counting(&chosen)));
+	set_wake(&WAKE, Some(counting(&chosen)));
 	choose();
 	choose();
 	assert_eq!(chosen.load(Ordering::Relaxed), 2);
-	set_wake(None);
+	set_wake(&WAKE, None);
 	choose();
 	assert_eq!(chosen.load(Ordering::Relaxed), 2);
 }
@@ -206,14 +206,14 @@ fn choosing_the_item_runs_the_installed_callback_each_time() {
 fn installing_a_callback_replaces_the_one_before() {
 	let _serial = serial();
 	let (first, second) = (Arc::new(AtomicUsize::new(0)), Arc::new(AtomicUsize::new(0)));
-	set_wake(Some(counting(&first)));
+	set_wake(&WAKE, Some(counting(&first)));
 	choose();
-	set_wake(Some(counting(&second)));
+	set_wake(&WAKE, Some(counting(&second)));
 	choose();
 	choose();
 	assert_eq!(first.load(Ordering::Relaxed), 1);
 	assert_eq!(second.load(Ordering::Relaxed), 2);
-	set_wake(None);
+	set_wake(&WAKE, None);
 }
 
 #[test]
@@ -226,10 +226,10 @@ fn a_callback_that_panicked_elsewhere_does_not_stop_the_item() {
 	});
 	assert!(poisoner.join().is_err());
 	let chosen = Arc::new(AtomicUsize::new(0));
-	set_wake(Some(counting(&chosen)));
+	set_wake(&WAKE, Some(counting(&chosen)));
 	choose();
 	assert_eq!(chosen.load(Ordering::Relaxed), 1);
-	set_wake(None);
+	set_wake(&WAKE, None);
 	choose();
 	assert_eq!(chosen.load(Ordering::Relaxed), 1);
 }
@@ -238,13 +238,13 @@ fn a_callback_that_panicked_elsewhere_does_not_stop_the_item() {
 fn the_callback_runs_on_whichever_thread_chooses_the_item() {
 	let _serial = serial();
 	let chosen = Arc::new(AtomicUsize::new(0));
-	set_wake(Some(counting(&chosen)));
+	set_wake(&WAKE, Some(counting(&chosen)));
 	let threads: Vec<_> = (0..4).map(|_| std::thread::spawn(choose)).collect();
 	for thread in threads {
 		thread.join().unwrap();
 	}
 	assert_eq!(chosen.load(Ordering::Relaxed), 4);
-	set_wake(None);
+	set_wake(&WAKE, None);
 }
 
 #[test]
@@ -346,8 +346,8 @@ fn the_target_outlives_the_menus_pointed_at_it() {
 	let target = unsafe { Object::retained(target) }.unwrap();
 	assert!(target.responds(OURS));
 	let chosen = Arc::new(AtomicUsize::new(0));
-	set_wake(Some(counting(&chosen)));
+	set_wake(&WAKE, Some(counting(&chosen)));
 	choose();
 	assert_eq!(chosen.load(Ordering::Relaxed), 1);
-	set_wake(None);
+	set_wake(&WAKE, None);
 }

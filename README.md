@@ -309,7 +309,8 @@ it). `make doctor` shows what is missing. On Windows, run
 
 ## Configuration
 
-Open **Settings** with the menu button (☰) by the tabs, or edit
+Open **Settings** with the menu button (☰) by the tabs, **Arara → Settings…**
+in the macOS menu bar or its [shortcut](#keyboard-shortcuts), or edit
 `~/.config/arara/config.toml` (`~/Library/Application Support/arara/config.toml`
 on macOS). Settings edits the same file and keeps your comments and unknown
 keys.
