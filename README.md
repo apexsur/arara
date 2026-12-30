@@ -13,6 +13,7 @@
   <a href="https://github.com/apexsur/arara/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/apexsur/arara/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/apexsur/arara/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/apexsur/arara"></a>
   <a href="LICENSE"><img alt="License: AGPL-3.0-or-later" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-blue"></a>
+  <a href="https://fluxer.gg/WEYbeUX0"><img alt="Chat on Fluxer" src="https://img.shields.io/badge/chat-on%20Fluxer-blue"></a>
 </p>
 
 ![Arara showing a cargo build, a benchmark table, styled text and a truecolor gradient in the Arara theme](assets/screenshot.png)
@@ -308,7 +309,8 @@ it). `make doctor` shows what is missing. On Windows, run
 
 ## Configuration
 
-Open **Settings** with the menu button (☰) by the tabs, or edit
+Open **Settings** with the menu button (☰) by the tabs, **Arara → Settings…**
+in the macOS menu bar or its [shortcut](#keyboard-shortcuts), or edit
 `~/.config/arara/config.toml` (`~/Library/Application Support/arara/config.toml`
 on macOS). Settings edits the same file and keeps your comments and unknown
 keys.
@@ -401,6 +403,7 @@ and AI coding agents alike), then read about the
 [performance](docs/performance.md) and [unsafe code](docs/unsafe.md). CI
 checks Linux, macOS and a real FreeBSD VM.
 
+Questions and ideas are welcome [on Fluxer](https://fluxer.gg/WEYbeUX0), where we chat.
 Want to help? Read [CONTRIBUTING.md](CONTRIBUTING.md) and the
 [Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately as
 described in [SECURITY.md](SECURITY.md), never in a public issue.

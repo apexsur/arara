@@ -745,7 +745,7 @@ jobs:
     steps:
       # Before checkout, which needs git to clone rather than download.
       - name: Install Arch packaging tools
-        run: pacman -Syu --noconfirm --needed base-devel git rustup ncurses libxkbcommon
+        run: pacman -Syu --noconfirm --needed base-devel gcc-libs git rustup ncurses libxkbcommon
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -415,7 +415,9 @@ above are for macOS. Selecting tabs 1 to 9 with **Cmd** / **Ctrl** and a
 digit is a fixed binding.
 
 **Cmd+,** on macOS or **Ctrl+,** elsewhere opens Settings or focuses its
-existing window. Change `shortcut_settings` on the Clipboard page.
+existing window. Change `shortcut_settings` on the Clipboard page. On macOS
+**Arara → Settings…** in the menu bar opens it too, whatever the chord is and
+with the menu button hidden.
 A chord the config gives to one action is taken from any other action it is the
 default of, which then has none until you bind it.
 
